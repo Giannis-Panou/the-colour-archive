@@ -4,6 +4,19 @@ A personal archive for miniature paint mixes. Record the paints and drop ratios 
 
 It works straight away in the browser with no account, and can be installed as an app that opens offline. Sign in to sync your archive to the cloud and use it on any device.
 
+## Latest update (November 2026)
+
+**My paints, by brand and range.**
+
+- **Brand cards:** My paints now opens on one card per brand, showing that brand's logo. Open a card to see its paints, with the brand name as the page title.
+- **Grouped by range:** a brand's paints are grouped into their ranges, such as Warpaints Fanatic, Base or Layer. Each group uses the range you chose for the paint, or else the built-in list's best guess.
+- **Brand and range menus:** the paint form picks the brand and the range from menus instead of text boxes. Choosing a range switches to that version's colour when a paint comes in several. When you edit a paint, its range is already selected.
+- **Your own ranges:** if a range is too new for the built-in list, choose **Add a new range…** and type it in. It is offered again for that brand's other paints. You can delete a range you added from its group or from the paint form, and its paints stay on your list without a range.
+- **Paint colours filled in for you:** a built-in list of 3,768 paints from six brands suggests names as you type and fills in each paint's swatch.
+- **Paint profiles:** click any paint to see its colour, brand and range, and every mix, recipe, collection and project that uses it.
+
+Signed-in users need the paints' new `range` column. To add it, run [`supabase/schema.sql`](supabase/schema.sql) again (see [Connecting Supabase](#connecting-supabase-for-accounts-sync-and-short-links)).
+
 ## Screenshots
 
 ![My archive: summary cards, search, colour-family filters and the mix cards](docs/screenshots/archive.jpg)
