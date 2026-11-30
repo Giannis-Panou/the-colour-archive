@@ -32,6 +32,10 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
+## Brand logos
+
+`public/brands/` holds the logos of The Army Painter, Citadel (Games Workshop), Vallejo, AK Interactive, Scale75 and Monument Hobbies (Pro Acryl), taken from the same [miniature-paints](https://github.com/Arcturus5404/miniature-paints) repository. They are trademarks of their owners, not covered by the MIT licence above, and are shown only to identify each brand in this non-commercial project.
+
 ## Base styles
 
 `src/styles/reset.css` is adapted from [Tailwind CSS](https://github.com/tailwindlabs/tailwindcss)'s preflight (MIT License, Copyright (c) Tailwind Labs, Inc.).

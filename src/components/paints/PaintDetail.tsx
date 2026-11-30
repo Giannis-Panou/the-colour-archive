@@ -17,7 +17,7 @@ interface PaintDetailProps {
   onEdit: (paint: OwnedPaint) => void;
   onSetStatus: (paint: OwnedPaint, status: PaintStatus) => void;
   /** Adds a paint that isn't on My paints yet. */
-  onAdd: (paint: PaintRef & { swatch: string }, status: PaintStatus) => void;
+  onAdd: (paint: PaintRef & { range: string; swatch: string }, status: PaintStatus) => void;
   onClose: () => void;
 }
 
@@ -27,7 +27,7 @@ export function PaintDetail({ paint, archive, shelf, busy, onViewMix, onEdit, on
   const owned = shelf.find(paint.brand, paint.name);
   const brand = owned?.brand || paint.brand;
   // The built-in list's entry: by brand when known, else the only paint with this name.
-  const listed = catalog?.find(brand, paint.name) ?? (brand ? undefined : catalog?.findByName(paint.name).at(0));
+  const listed = catalog?.find(brand, paint.name, owned?.range ?? "") ?? catalog?.find(brand, paint.name) ?? (brand ? undefined : catalog?.findByName(paint.name).at(0));
   const usage = useMemo(() => paintUsage({ brand: owned?.brand ?? paint.brand, name: paint.name }, archive), [owned?.brand, paint.brand, paint.name, archive]);
   // My paints holds your own colour; otherwise the list's, else what a mix saved, else none yet.
   const mixSwatch = usage.mixes.flatMap(({ mix }) => mix.paints.find((item) => item.name.trim().toLowerCase() === paint.name.trim().toLowerCase())?.swatch ?? []).at(0);
@@ -35,7 +35,7 @@ export function PaintDetail({ paint, archive, shelf, busy, onViewMix, onEdit, on
   const fromList = !owned && Boolean(listed);
   const displayName = owned?.name ?? listed?.name ?? paint.name;
   const displayBrand = owned?.brand || listed?.brand || paint.brand;
-  const range = listed?.range;
+  const range = owned?.range || listed?.range;
   const status = owned ? STATUS_LABELS[owned.status] : "Not on your shelf";
 
   const uses = [
@@ -129,8 +129,8 @@ export function PaintDetail({ paint, archive, shelf, busy, onViewMix, onEdit, on
           <>
             <span />
             <div>
-              <button className="cancel-button" onClick={() => onAdd({ brand: displayBrand, name: displayName, swatch: swatch || "#8593aa" }, "want")} disabled={busy}><ShoppingCart size={15} /> Wishlist</button>
-              <button className="primary-button save-button" onClick={() => onAdd({ brand: displayBrand, name: displayName, swatch: swatch || "#8593aa" }, "have")} disabled={busy}><Check size={15} /> I own it</button>
+              <button className="cancel-button" onClick={() => onAdd({ brand: displayBrand, name: displayName, range: range ?? "", swatch: swatch || "#8593aa" }, "want")} disabled={busy}><ShoppingCart size={15} /> Wishlist</button>
+              <button className="primary-button save-button" onClick={() => onAdd({ brand: displayBrand, name: displayName, range: range ?? "", swatch: swatch || "#8593aa" }, "have")} disabled={busy}><Check size={15} /> I own it</button>
             </div>
           </>
         )}

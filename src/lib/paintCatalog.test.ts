@@ -38,4 +38,14 @@ describe("the built-in paint list", () => {
     expect(startsDark[0]).toBe(false);
     expect(startsDark.indexOf(true)).toBeGreaterThan(startsDark.lastIndexOf(false));
   });
+
+  it("lists a brand's ranges, and finds a paint in a given range", () => {
+    expect(catalog.rangesFor("Citadel")).toEqual(expect.arrayContaining(["Base", "Layer", "Shade", "Contrast"]));
+    expect(catalog.rangesFor("Army Painter")[0]).toBeTruthy();
+    expect(catalog.rangesFor("Two Thin Coats")).toEqual([]);
+    expect(catalog.rangesOf("The Army Painter", "Absolution Green")).toEqual(expect.arrayContaining(["Speedpaint Set", "Speedpaint Set 2.0"]));
+    expect(catalog.find("The Army Painter", "Absolution Green", "Speedpaint Set")?.swatch).toBe("#22311f");
+    expect(catalog.find("The Army Painter", "Absolution Green", "Speedpaint Set 2.0")?.swatch).toBe("#214a28");
+    expect(catalog.find("Citadel", "Nuln Oil", "Layer")).toBeUndefined();
+  });
 });

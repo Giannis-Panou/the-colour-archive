@@ -188,6 +188,8 @@ create table if not exists public.paints (
   created_at  timestamptz not null default now()
 );
 create unique index if not exists paints_user_brand_name_idx on public.paints (user_id, lower(btrim(brand)), lower(btrim(name)));
+-- The brand's range a paint belongs to ("Warpaints Fanatic", "Base", ...); empty when not known.
+alter table public.paints add column if not exists range text not null default '' check (char_length(range) <= 60);
 
 -- A paint scheme. steps: [{ "role": "Base", "mixId": "<mix id>" | null, "paint": "Nuln Oil", "note": "" }, ...]
 create table if not exists public.recipes (

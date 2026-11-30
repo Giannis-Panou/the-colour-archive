@@ -40,6 +40,12 @@ describe("localStore", () => {
     expect(read(PAINTS_KEY).map((paint: { name: string }) => paint.name)).toEqual(["Two"]);
   });
 
+  it("saves a paint's range and keeps it when the paint is edited", async () => {
+    const saved = await localStore.savePaint({ name: "The Darkness", brand: "The Army Painter", range: "John Blanche Masterclass", swatch: "#1a1a24", status: "have" }, null);
+    await localStore.savePaint({ ...saved, status: "low" }, saved);
+    expect(readLocalArchive().archive.paints[0]).toMatchObject({ range: "John Blanche Masterclass", status: "low" });
+  });
+
   it("stars a mix, and editing it keeps the star", async () => {
     const created = await localStore.saveMix(recipe, null);
     const starred = await localStore.setFavorite(created, true);

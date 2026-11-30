@@ -39,6 +39,8 @@ export type PaintStatus = "have" | "low" | "want";
 export interface PaintInput {
   name: string;
   brand: string;
+  /** The brand's range, e.g. "Warpaints Fanatic" or "Base". Empty or missing when not known. */
+  range?: string;
   swatch: string;
   status: PaintStatus;
 }

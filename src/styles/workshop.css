@@ -604,3 +604,42 @@ textarea.text-input { height: auto; min-height: 76px; }
 .paint-detail-empty { margin-top: 16px; }
 .paint-detail-credit { margin: 18px 0 0; max-width: none; }
 .paint-detail .mix-detail-footer .status-select { height: var(--control-h); margin-left: 0; }
+
+/* ---------- My paints: one card per brand ---------- */
+.brand-card .project-cover { aspect-ratio: 16 / 7; }
+.brand-grid { margin-top: 4px; }
+
+/* Brand logos sit on a white panel, so each brand's own colours read well in light and dark mode. */
+.brand-logo { flex: none; display: inline-grid; place-items: center; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; vertical-align: middle; }
+.brand-logo.small { width: 44px; height: 32px; padding: 3px; }
+.brand-logo.large { width: 64px; height: 46px; padding: 5px; }
+.brand-logo img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.brand-logo.initial { background: var(--chip); color: var(--muted); font: 600 15px var(--display); }
+.brand-card-body { flex-direction: row; align-items: center; gap: 11px; }
+.brand-card-copy { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.brand-card-copy strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink); font: 600 17px var(--display); letter-spacing: .2px; text-transform: uppercase; }
+.brand-card-copy small { color: var(--muted); font-size: 11px; }
+.paint-group h3 .brand-logo { margin-right: 6px; }
+.brand-select { width: 100%; }
+.brand-select select { width: 100%; max-width: none; font-size: 13px; }
+/* The paint form's fields are evenly spaced by the form itself; the swatch doesn't need the mix form's margin. */
+.paint-modal .color-field-label { margin-top: 0; }
+/* The brand's logo sits over its colours on the card's cover. */
+.brand-cover-logo { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
+.brand-logo.cover { width: 112px; height: 68px; padding: 8px 10px; border: 0; box-shadow: 0 6px 18px -6px rgba(0,0,0,.45); }
+.brand-logo.cover.initial { background: #fff; color: #1d2421; font-size: 30px; }
+.brand-card:hover .brand-logo.cover { transform: translateY(-2px); transition: transform var(--t-med) var(--ease); }
+@media (max-width: 599px) { .brand-logo.cover { width: 92px; height: 56px; } }
+/* The card's cover is the brand's logo alone, on white so every logo reads as designed, in light and dark mode. */
+.brand-cover { background: #fff; border-bottom: 1px solid var(--line); }
+.brand-cover .brand-logo.cover { width: 62%; height: 68%; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+.brand-cover .brand-logo.cover.initial { width: 72px; height: 72px; border-radius: var(--radius); background: var(--green-light); color: var(--green); font-size: 34px; }
+@media (max-width: 599px) { .brand-cover .brand-logo.cover { width: 62%; height: 68%; } }
+/* Flex, not grid, so the image's max size resolves against the panel and the logo always fits whole. */
+.brand-logo:not(.initial) { display: inline-flex; align-items: center; justify-content: center; }
+.brand-logo img { width: auto; height: auto; max-width: 100%; max-height: 100%; object-fit: contain; }
+
+/* Deleting a range you added */
+.paint-group h3 .group-delete { margin-left: auto; font: 500 11px var(--body); letter-spacing: 0; text-transform: none; }
+.delete-range { align-self: flex-start; margin-top: -6px; padding: 2px 0; display: inline-flex; align-items: center; gap: 5px; color: var(--danger-text); font-size: 11px; }
+.delete-range:hover { color: var(--danger); }

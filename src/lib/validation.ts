@@ -59,6 +59,7 @@ export function isValidOwnedPaint(paint: unknown): paint is OwnedPaint {
     && isId(paint.id)
     && typeof paint.name === "string" && paint.name.trim() !== ""
     && typeof paint.brand === "string"
+    && (paint.range === undefined || typeof paint.range === "string")
     && typeof paint.swatch === "string" && HEX_COLOR.test(paint.swatch)
     && PAINT_STATUSES.includes(paint.status as OwnedPaint["status"])
     && isDate(paint.createdAt);

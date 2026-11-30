@@ -29,6 +29,12 @@ test.afterAll(async () => {
 
 const titles = () => page.locator(".mix-card h3");
 const card = (name: string) => page.locator(".mix-card", { has: page.getByRole("heading", { name, exact: true }) });
+/** Opens My paints, then one brand's paints from its card. */
+async function openBrand(brand: string) {
+  await page.getByRole("navigation", { name: "Workshop" }).getByRole("link", { name: "My paints" }).click();
+  await page.locator(".brand-card", { hasText: brand }).click();
+  await expect(page).toHaveURL((url) => url.pathname === "/paints" && url.searchParams.get("brand") === brand);
+}
 
 // ---------- Favourites, filters and sorting ----------
 
@@ -191,16 +197,25 @@ test("paints can be added from the mixes and by hand", async () => {
   await page.getByRole("button", { name: /Add paint/ }).first().click();
   const dialog = page.getByRole("dialog");
   await dialog.getByLabel("Paint name").fill("Kraken Ink");
-  await dialog.getByLabel("Brand").fill("The Army Painter");
+  // A new paint starts with no brand chosen, and every brand is offered.
+  await expect(dialog.getByLabel("Brand", { exact: true })).toHaveValue("");
+  await dialog.getByLabel("Brand", { exact: true }).selectOption("The Army Painter");
   await dialog.getByLabel("Paint swatch colour").fill("#2f4a5f");
   await dialog.getByLabel("Wishlist").check();
   await dialog.getByRole("button", { name: "Add paint" }).click();
   await expect(dialog).toBeHidden();
+  // My paints opens on one card per brand.
+  await expect(page.locator(".brand-card")).toHaveText([/Citadels*1 paint/, /The Army Painters*1 paint · 1 on the wishlist/]);
+  // Each card shows its brand's logo, over its colours.
+  await expect(page.locator(".brand-card", { hasText: "Citadel" }).locator(".project-cover .brand-logo img")).toHaveAttribute("src", "/brands/citadel.png");
+  await expect(page.locator(".brand-card", { hasText: "The Army Painter" }).locator(".brand-logo img")).toHaveAttribute("src", "/brands/the-army-painter.png");
+  await openBrand("The Army Painter");
   await expect(page.locator(".paint-row", { hasText: "Kraken Ink" })).toBeVisible();
+  await expect(page.locator(".paint-row", { hasText: "Nuln Oil" })).toHaveCount(0);
   // The same paint can't be added twice.
   await page.getByRole("button", { name: /Add paint/ }).first().click();
   await page.getByRole("dialog").getByLabel("Paint name").fill("kraken ink");
-  await page.getByRole("dialog").getByLabel("Brand").fill("the army painter");
+  await page.getByRole("dialog").getByLabel("Brand", { exact: true }).selectOption("The Army Painter");
   await page.getByRole("dialog").getByRole("button", { name: "Add paint" }).click();
   await expect(page.getByRole("dialog").getByText("already on your list")).toBeVisible();
   await page.keyboard.press("Escape");
@@ -222,12 +237,24 @@ test("the paint form suggests paints from the built-in list and fills in their c
   await name.press("ArrowDown");
   await name.press("Enter");
   await expect(name).toHaveValue("Hexed Violet");
-  await expect(dialog.getByLabel("Brand")).toHaveValue("The Army Painter");
+  await expect(dialog.getByLabel("Brand", { exact: true })).toHaveValue("The Army Painter");
   await expect(dialog.getByLabel("Paint swatch colour")).toHaveValue("#8d81be");
   await expect(dialog.getByText("Approximate colour for Hexed Violet (Warpaints Fanatic)")).toBeVisible();
+  // The range comes with it, and choosing another range switches to that version's colour.
+  await expect(dialog.getByLabel("Range", { exact: true })).toHaveValue("Warpaints Fanatic");
+  await name.fill("Absolution Green");
+  await expect(dialog.getByLabel("Range", { exact: true })).toHaveValue("Speedpaint Set 2.0");
+  await expect(dialog.getByLabel("Paint swatch colour")).toHaveValue("#214a28");
+  await dialog.getByLabel("Range", { exact: true }).selectOption("Speedpaint Set");
+  await expect(dialog.getByLabel("Paint swatch colour")).toHaveValue("#22311f");
+  // The ranges with this paint come first in the menu.
+  await expect(dialog.getByLabel("Range", { exact: true }).locator("optgroup").first()).toHaveAttribute("label", "Absolution Green comes in");
+  await dialog.getByLabel("Range", { exact: true }).selectOption({ label: "Not sure" });
 
   // Typing an exact name for the brand applies its colour too, including other ways of writing the brand.
-  await dialog.getByLabel("Brand").fill("GW");
+  // A brand that isn't in the menu is typed after choosing Other; other spellings still match the list.
+  await dialog.getByLabel("Brand", { exact: true }).selectOption({ label: "Other…" });
+  await dialog.getByLabel("Brand name").fill("GW");
   await name.fill("Abaddon Black");
   await expect(dialog.getByLabel("Paint swatch colour")).toHaveValue("#000000");
   // A colour picked by hand is never replaced.
@@ -242,7 +269,117 @@ test("the paint form suggests paints from the built-in list and fills in their c
   await expect(page.getByRole("dialog")).toHaveCount(0);
 });
 
+test("a range typed under Other is saved, and the brand's page groups the paint under it", async () => {
+  await page.getByRole("button", { name: /Add paint/ }).first().click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("combobox", { name: "Paint name" }).fill("The Darkness");
+  await dialog.getByLabel("Brand", { exact: true }).selectOption("The Army Painter");
+  await dialog.getByLabel("Range", { exact: true }).selectOption({ label: "Add a new range…" });
+  await dialog.getByLabel("Range name").fill("John Blanche Masterclass");
+  await dialog.getByLabel("Paint swatch colour").fill("#1a1a24");
+  await dialog.getByRole("button", { name: "Add paint" }).click();
+  await expect(dialog).toBeHidden();
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("the-colour-archive-paints") || "[]").find((paint: { name: string }) => paint.name === "The Darkness"));
+  expect(saved).toMatchObject({ brand: "The Army Painter", range: "John Blanche Masterclass", swatch: "#1a1a24" });
+  await openBrand("The Army Painter");
+  await expect(page.locator(".paint-group", { hasText: "The Darkness" }).locator("h3")).toHaveText(/John Blanche Masterclass\s*1/);
+  // Editing keeps the range, and its profile shows it.
+  await page.getByRole("button", { name: "View paint The Darkness" }).click();
+  await expect(page.getByRole("dialog", { name: /The Darkness/ })).toContainText("THE ARMY PAINTER · JOHN BLANCHE MASTERCLASS");
+  await page.keyboard.press("Escape");
+  // The new range is offered again for the next Army Painter paint, under Your ranges.
+  await page.getByRole("button", { name: /Add paint/ }).first().click();
+  const next = page.getByRole("dialog");
+  await expect(next.getByLabel("Brand", { exact: true })).toHaveValue("The Army Painter");
+  await expect(next.getByLabel("Range", { exact: true }).locator("optgroup[label=\"Your ranges\"] option")).toHaveText(["John Blanche Masterclass"]);
+  await next.getByLabel("Range", { exact: true }).selectOption("John Blanche Masterclass");
+  await expect(next.getByLabel("Range name")).toHaveCount(0);
+  await page.keyboard.press("Escape");
+
+  // A range you added can be deleted from its group heading: the paint stays, without the range.
+  await page.getByRole("button", { name: "Delete range John Blanche Masterclass" }).click();
+  await expect(page.getByRole("dialog")).toContainText("taken off the 1 paint that uses it");
+  await page.getByRole("dialog").getByRole("button", { name: "Delete range" }).click();
+  await expect(page.getByText("Range “John Blanche Masterclass” deleted. 1 paint moved out of it.")).toBeVisible();
+  await expect(page.locator(".paint-group", { hasText: "The Darkness" }).locator("h3")).toHaveText(/Other paints/);
+  const darkness = () => page.evaluate(() => JSON.parse(localStorage.getItem("the-colour-archive-paints") || "[]").find((paint: { name: string }) => paint.name === "The Darkness"));
+  expect((await darkness()).range).toBe("");
+
+  // …or from the paint form, when one of your ranges is chosen.
+  await page.getByRole("button", { name: "Edit The Darkness" }).click();
+  const form = page.getByRole("dialog");
+  await form.getByLabel("Range", { exact: true }).selectOption({ label: "Add a new range…" });
+  await form.getByLabel("Range name").fill("Masterclass");
+  await form.getByRole("button", { name: "Save paint" }).click();
+  await expect(form).toBeHidden();
+  await page.getByRole("button", { name: "Edit The Darkness" }).click();
+  await expect(form.getByLabel("Range", { exact: true })).toHaveValue("Masterclass");
+  await form.getByRole("button", { name: /Delete this range/ }).click();
+  await page.getByRole("dialog", { name: "Delete this range?" }).getByRole("button", { name: "Delete range" }).click();
+  await expect(page.getByRole("dialog", { name: "Delete this range?" })).toHaveCount(0);
+  await expect(form.getByLabel("Range", { exact: true })).toHaveValue("");
+  await expect(form.getByLabel("Range", { exact: true }).locator("optgroup[label=\"Your ranges\"]")).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  expect((await darkness()).range).toBe("");
+  // Remove it again so the later tests see My paints as before.
+  await page.getByRole("button", { name: "Remove The Darkness" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Remove paint" }).click();
+  await expect(page.getByRole("button", { name: "View paint The Darkness" })).toHaveCount(0);
+});
+
+test("editing a paint saved before ranges starts on the range it's grouped under", async () => {
+  // Nuln Oil as an older paint: no range saved.
+  await page.evaluate(() => {
+    const paints = JSON.parse(localStorage.getItem("the-colour-archive-paints") || "[]") as { name: string; range?: string }[];
+    for (const paint of paints) if (paint.name === "Nuln Oil") delete paint.range;
+    localStorage.setItem("the-colour-archive-paints", JSON.stringify(paints));
+  });
+  await page.reload();
+  await openBrand("Citadel");
+  await expect(page.locator(".paint-group", { hasText: "Nuln Oil" }).locator("h3")).toHaveText(/Shade/);
+  await page.getByRole("button", { name: "Edit Nuln Oil" }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByLabel("Range", { exact: true })).toHaveValue("Shade");
+  await dialog.getByRole("button", { name: "Save paint" }).click();
+  await expect(dialog).toBeHidden();
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("the-colour-archive-paints") || "[]").find((paint: { name: string }) => paint.name === "Nuln Oil"));
+  expect(saved.range).toBe("Shade");
+  // Choosing Not sure still clears it.
+  await page.getByRole("button", { name: "Edit Nuln Oil" }).click();
+  await dialog.getByLabel("Range", { exact: true }).selectOption({ label: "Not sure" });
+  await dialog.getByRole("button", { name: "Save paint" }).click();
+  await expect(dialog).toBeHidden();
+  const cleared = await page.evaluate(() => JSON.parse(localStorage.getItem("the-colour-archive-paints") || "[]").find((paint: { name: string }) => paint.name === "Nuln Oil"));
+  expect(cleared.range).toBe("");
+});
+
+test("searching and status filters look across every brand, and All brands goes back", async () => {
+  await page.getByRole("link", { name: "All brands" }).click();
+  await expect(page.locator(".brand-card")).toHaveCount(2);
+  // Search covers names and brands: "a" matches Kraken Ink and Nuln Oil (by its brand, Citadel).
+  await page.getByLabel("Search paints").fill("a");
+  await expect(page.locator(".paint-groups .paint-row")).toHaveText([/Nuln Oil/, /Kraken Ink/]);
+  await page.getByLabel("Search paints").fill("");
+  await page.getByRole("group", { name: "Filter by status" }).getByRole("button", { name: /Wishlist/ }).click();
+  await expect(page.locator(".paint-groups .paint-row")).toHaveText([/Kraken Ink/]);
+  await page.getByRole("group", { name: "Filter by status" }).getByRole("button", { name: "All", exact: true }).click();
+  await expect(page.locator(".brand-card")).toHaveCount(2);
+  // The browser's Back button returns from a brand to the cards.
+  await page.locator(".brand-card", { hasText: "Citadel" }).click();
+  // On a brand's page the title is the brand, and Add paint starts with that brand chosen.
+  await expect(page.locator("h1")).toHaveText(/^Citadel/);
+  await expect(page.locator(".breadcrumb strong")).toHaveText("My paints · Citadel");
+  await page.getByRole("button", { name: /Add paint/ }).first().click();
+  await expect(page.getByRole("dialog").getByLabel("Brand", { exact: true })).toHaveValue("Citadel");
+  await page.keyboard.press("Escape");
+  await page.goBack();
+  await expect(page.locator(".brand-card")).toHaveCount(2);
+});
+
 test("changing a paint's status moves it onto the shopping list", async () => {
+  await openBrand("Citadel");
+  // On a brand's page, paints are grouped by the range they belong to.
+  await expect(page.locator(".paint-group", { hasText: "Nuln Oil" }).locator("h3")).toHaveText(/^\s*Shade\s*1$/);
   await page.getByLabel("Status of Nuln Oil").selectOption({ label: "Running low" });
   await expect(page.getByText("Nuln Oil: running low")).toBeVisible();
   await page.getByRole("link", { name: /Shopping list/ }).click();
@@ -271,7 +408,7 @@ test("Bought takes a paint off the list and Copy list copies it as text", async 
 });
 
 test("a paint's profile shows its colour and every mix that uses it, and leads on to them", async () => {
-  await page.getByRole("navigation", { name: "Workshop" }).getByRole("link", { name: "My paints" }).click();
+  await openBrand("Citadel");
   // A click on the row opens the profile.
   await page.locator(".paint-groups .paint-row", { hasText: "Nuln Oil" }).locator(".paint-row-copy small").click();
   const profile = page.getByRole("dialog", { name: /Nuln Oil/ });
@@ -299,6 +436,7 @@ test("a paint's profile shows its colour and every mix that uses it, and leads o
   await expect(leadbelcher).toContainText("On the shelf");
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toHaveCount(0);
+  await openBrand("Citadel");
   await expect(page.locator(".paint-groups .paint-row", { hasText: "Leadbelcher" })).toBeVisible();
   // Put My paints back as the later tests expect it.
   await page.locator(".paint-groups .paint-row", { hasText: "Leadbelcher" }).getByRole("button", { name: "Remove Leadbelcher" }).click();
@@ -492,19 +630,20 @@ test("Select all only picks what the filters show, and Escape leaves select mode
 });
 
 test("several paints can be removed from My paints together", async () => {
-  await page.getByRole("link", { name: "My paints" }).click();
-  for (const name of ["Greenskin", "Flat Earth"]) await page.getByRole("button", { name: `I own ${name}` }).click();
-  await expect(page.locator(".paint-groups .paint-row")).toHaveCount(4);
+  await page.getByRole("navigation", { name: "Workshop" }).getByRole("link", { name: "My paints" }).click();
+  for (const name of ["Greenskin", "Army Green"]) await page.getByRole("button", { name: `I own ${name}` }).click();
+  await openBrand("The Army Painter");
+  await expect(page.locator(".paint-groups .paint-row")).toHaveCount(3);
   await page.getByRole("button", { name: "Select", exact: true }).click();
   // A click anywhere on a row picks it.
   await page.locator(".paint-groups .paint-row", { hasText: "Greenskin" }).click();
-  await page.getByRole("checkbox", { name: "Select Flat Earth" }).check();
+  await page.getByRole("checkbox", { name: "Select Army Green" }).check();
   const bar = page.getByRole("region", { name: "Selection" });
   await expect(bar).toContainText("2 paints selected");
   await bar.getByRole("button", { name: "Delete" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Remove 2 paints" }).click();
   await expect(page.getByText("2 paints removed from My paints.")).toBeVisible();
-  await expect(page.locator(".paint-groups .paint-row")).toHaveCount(2);
+  await expect(page.locator(".paint-groups .paint-row")).toHaveCount(1);
   await expect(page.locator(".paint-groups")).not.toContainText("Greenskin");
 });
 

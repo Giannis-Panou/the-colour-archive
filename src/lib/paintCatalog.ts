@@ -61,6 +61,10 @@ export class PaintCatalog {
   readonly brands: string[];
   /** The preferred entry for each brand and name. */
   private readonly preferred = new Map<string, CatalogPaint>();
+  /** Every entry, by brand, name and range. */
+  private readonly exact = new Map<string, CatalogPaint>();
+  /** Each brand's ranges, biggest first. */
+  private readonly ranges = new Map<string, string[]>();
   /** The preferred entries, each with its searchable name, for search. */
   private readonly index: { paint: CatalogPaint; text: string }[] = [];
 
@@ -73,12 +77,35 @@ export class PaintCatalog {
       if (!current || rangeRank(paint.range) < rangeRank(current.range)) this.preferred.set(key, paint);
     }
     for (const paint of this.preferred.values()) this.index.push({ paint, text: searchable(paint.name) });
+    const counts = new Map<string, Map<string, number>>();
+    for (const paint of this.paints) {
+      this.exact.set(`${brandKey(paint.brand)}|${normalise(paint.name)}|${normalise(paint.range)}`, paint);
+      if (!paint.range) continue;
+      const brandCounts = counts.get(brandKey(paint.brand)) ?? new Map<string, number>();
+      brandCounts.set(paint.range, (brandCounts.get(paint.range) ?? 0) + 1);
+      counts.set(brandKey(paint.brand), brandCounts);
+    }
+    for (const [brand, brandCounts] of counts) this.ranges.set(brand, [...brandCounts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([range]) => range));
   }
 
-  /** The paint with exactly this brand and name (ignoring case and spacing), if the list has it. */
-  find(brand: string, name: string): CatalogPaint | undefined {
+  /**
+   * The paint with exactly this brand and name (ignoring case and spacing), if the list has it. With a
+   * range, that range's version of the paint; otherwise the one people usually mean (see rangeRank).
+   */
+  find(brand: string, name: string, range = ""): CatalogPaint | undefined {
     if (!name.trim()) return undefined;
+    if (range.trim()) return this.exact.get(`${brandKey(brand)}|${normalise(name)}|${normalise(range)}`);
     return this.preferred.get(`${brandKey(brand)}|${normalise(name)}`);
+  }
+
+  /** A brand's ranges in the list, biggest first; [] for a brand the list doesn't have. */
+  rangesFor(brand: string): string[] {
+    return this.ranges.get(brandKey(brand)) ?? [];
+  }
+
+  /** The ranges a brand's paint with this name is in, e.g. both Speedpaint ranges for Absolution Green. */
+  rangesOf(brand: string, name: string): string[] {
+    return this.rangesFor(brand).filter((range) => this.find(brand, name, range));
   }
 
   /** Every brand's paint with exactly this name; used when the brand isn't known yet. */

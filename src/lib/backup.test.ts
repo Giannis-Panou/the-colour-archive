@@ -6,7 +6,7 @@ const date = "2026-11-01T10:00:00.000Z";
 const mix = { id: "m1", createdAt: date, name: "Bone white", color: "#d9cfb4", notes: "", image: "", paints: [] };
 const recipe = { id: "r1", createdAt: date, name: "Bone armour", notes: "", steps: [{ role: "Base", mixId: "m1", paint: "", note: "" }] };
 const project = { id: "p1", createdAt: date, name: "Skeletons", notes: "", recipeIds: ["r1"], mixIds: [], photos: [{ id: "ph1", image: "data:image/png;base64,iVBORw0KGgo=", caption: "Primed", addedAt: date }] };
-const paint = { id: "pa1", createdAt: date, name: "Wraithbone", brand: "Citadel", swatch: "#e8dcc0", status: "have" };
+const paint = { id: "pa1", createdAt: date, name: "Wraithbone", brand: "Citadel", range: "Base", swatch: "#e8dcc0", status: "have" };
 const backup = (overrides: object = {}) => JSON.stringify({ app: "the-colour-archive", version: 2, mixes: [mix], collections: [{ id: "c1", name: "Bases", mixIds: ["m1"] }], recipes: [recipe], projects: [project], paints: [paint], ...overrides });
 
 describe("parseBackup", () => {
@@ -16,7 +16,7 @@ describe("parseBackup", () => {
     expect(archive.collections[0].name).toBe("Bases");
     expect(archive.recipes[0].steps[0].mixId).toBe("m1");
     expect(archive.projects[0].photos[0].caption).toBe("Primed");
-    expect(archive.paints[0].status).toBe("have");
+    expect(archive.paints[0]).toMatchObject({ status: "have", range: "Base" });
   });
 
   it("still reads version 1 backups, which only had mixes and collections", () => {
@@ -34,6 +34,7 @@ describe("parseBackup", () => {
     ["a damaged recipe", backup({ recipes: [{ ...recipe, steps: [{ role: "Base" }] }] }), "damaged recipe data"],
     ["a project photo that isn't an image", backup({ projects: [{ ...project, photos: [{ ...project.photos[0], image: "https://example.com/x.png" }] }] }), "damaged project data"],
     ["a paint with an unknown status", backup({ paints: [{ ...paint, status: "stolen" }] }), "damaged paint data"],
+    ["a paint whose range isn't text", backup({ paints: [{ ...paint, range: 7 }] }), "damaged paint data"],
   ])("refuses %s", (_label, text, message) => {
     expect(() => parseBackup(text)).toThrow(message);
   });

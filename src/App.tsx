@@ -92,6 +92,8 @@ export default function App() {
   const onProjects = Boolean(useMatch("/projects"));
   const onPaints = Boolean(useMatch("/paints"));
   const onShopping = Boolean(useMatch("/paints/shopping"));
+  // The brand open on My paints (/paints?brand=Citadel), shown in the top bar.
+  const paintsBrand = onPaints ? new URLSearchParams(location.search).get("brand") : null;
   const selectedCollection = archive.collections.find((collection) => collection.id === collectionMatch?.params.collectionId) || null;
   const openProject = archive.projects.find((project) => project.id === projectMatch?.params.projectId);
 
@@ -101,7 +103,7 @@ export default function App() {
 
   const sectionTitle = onProfile && auth.user ? "Profile"
     : selectedCollection?.name
-    ?? (onCollections ? "Collections" : onRecipes ? "Recipes" : onProjects ? "Projects" : projectMatch ? openProject?.name ?? "Project" : onPaints ? "My paints" : onShopping ? "Shopping list" : null);
+    ?? (onCollections ? "Collections" : onRecipes ? "Recipes" : onProjects ? "Projects" : projectMatch ? openProject?.name ?? "Project" : onPaints ? (paintsBrand ? `My paints · ${paintsBrand}` : "My paints") : onShopping ? "Shopping list" : null);
   const closeDialog = useCallback(() => setDialog(null), []);
 
   // After signing in, offer once to move this browser's archive into the account.
@@ -155,8 +157,8 @@ export default function App() {
     if (await archive.savePaint({ ...paint, status }, paint)) showNotice(`${paint.name}: ${STATUS_LABELS[status].toLowerCase()}.`);
   }
 
-  async function addPaint(paint: PaintRef & { swatch: string }, status: PaintStatus) {
-    const saved = await archive.savePaint({ name: paint.name, brand: paint.brand, swatch: paint.swatch, status }, null);
+  async function addPaint(paint: PaintRef & { range: string; swatch: string }, status: PaintStatus) {
+    const saved = await archive.savePaint({ name: paint.name, brand: paint.brand, range: paint.range, swatch: paint.swatch, status }, null);
     if (saved) showNotice(status === "want" ? `${paint.name} added to your wishlist.` : `${paint.name} added to My paints.`);
   }
 
@@ -542,6 +544,11 @@ export default function App() {
           busy={busy}
           saveError={dialogError}
           onSave={savePaintEdit}
+          onDeleteRange={async (brand, range) => {
+            const changed = await archive.deleteRange(brand, range);
+            if (changed !== null) showNotice(`Range “${range}” deleted. ${plural(changed, "paint")} moved out of it.`);
+            return changed;
+          }}
           onClose={() => { if (!busy) closeDialog(); }}
         />
       )}

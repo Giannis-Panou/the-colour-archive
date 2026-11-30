@@ -45,7 +45,7 @@ The screenshots use [`sample-workshop.json`](sample-workshop.json), so you can i
 
 - **Recipes:** a whole paint scheme in order: primer, base, wash, shade, layer, highlight, glaze and so on. Each step uses a saved mix or a single paint, with an optional note. Steps can be reordered.
 - **Projects:** a model or an army. Link the recipes and mixes it uses, and keep up to 12 progress photos with captions.
-- **My paints:** the paints you own, grouped by brand, each marked as on the shelf, running low or wishlist. One click adds the paints your mixes already use. Paint names autocomplete in the mix form and fill in the brand.
+- **My paints:** the paints you own, with one card per brand showing the brand's logo. Open a card to see that brand's paints, with the brand as the page title, grouped by range (Warpaints Fanatic, Base, Layer and so on): the range chosen in the paint form, or the built-in paint list's best guess; searching and status filters look across every brand. Each paint is marked as on the shelf, running low or wishlist. In the paint form, the brand and range are chosen from menus; choosing a range switches to that version's colour when a paint comes in several. A brand or range the list doesn't have yet (such as a new release) can be typed in, and a range you add is offered again for that brand's other paints. A range you added can be deleted from its group on the brand's page or from the paint form; its paints stay, without the range. One click adds the paints your mixes already use. Paint names autocomplete in the mix form and fill in the brand.
 - **Paint profiles:** click a paint on My paints, the shopping list, a mix or a recipe to see its colour, brand and range, and every mix (with drops), recipe, collection and project that uses it. Change its status, or add a paint you don't own yet, from there.
 - **Paint colours filled in for you:** start typing a paint name and the app suggests matches from a built-in list of 3,768 paints from The Army Painter, Citadel, Vallejo, AK Interactive, Scale75 and Pro Acryl, each with its swatch. Picking one, or typing an exact name for the chosen brand, fills in the colour. The colours come from the community-made [miniature-paints](https://github.com/Arcturus5404/miniature-paints) list (MIT); no brand publishes official colour values, so they are approximate and you can always change them. Paints the list doesn't have yet, such as new releases, work as before: you pick the colour yourself.
 - **Not owned:** once My paints has something on it, mixes and recipes mark any paint you don't own.
@@ -125,7 +125,7 @@ Without any configuration the app runs in browser-only mode: everything works ex
 1. Create a free project at [supabase.com](https://supabase.com/).
 2. In the project's **SQL Editor**, run [`supabase/schema.sql`](supabase/schema.sql). It creates the tables, row-level security policies, the `get_share` function and both storage buckets, and is safe to run again.
 
-   **Updating an existing project:** run the whole file again. It only adds what's missing: the favourite column, and the `paints`, `recipes` and `projects` tables. Until then, signed-in users see a note saying the database needs updating, and mixes and collections keep working.
+   **Updating an existing project:** run the whole file again. It only adds what's missing: the favourite column, the `paints`, `recipes` and `projects` tables, and the paints' `range` column. Until then, signed-in users see a note saying the database needs updating, and mixes and collections keep working.
 3. Under **Authentication → URL Configuration**, set the **Site URL** to your deployed address. Then add `http://localhost:5173/**` and `https://<your-site>/**` to **Redirect URLs**, so sign-in and password-reset links can return to the app.
 4. Create `.env.local` in the project root with your project's URL and publishable key (from **Project Settings → API Keys**):
 
@@ -153,9 +153,9 @@ npm run paints:update  # rebuild the built-in paint list (see scripts/build-pain
 
 | Suite | Tests | What it covers |
 |---|---|---|
-| Unit (`src/**/*.test.ts`) | 88 | Validation, backups (old and new versions), compressed links (including a "zip bomb" link), both stores, rollback when browser storage is full, CIEDE2000 against published reference values, colour families, paint matching and the shopping list, both sample files, the built-in paint list (lookup, brand spellings, search order), where a paint is used |
+| Unit (`src/**/*.test.ts`) | 91 | Validation, backups (old and new versions), compressed links (including a "zip bomb" link), both stores, rollback when browser storage is full, CIEDE2000 against published reference values, colour families, paint matching and the shopping list, both sample files, the built-in paint list (lookup, brand spellings, search order), where a paint is used |
 | `e2e/archive.spec.ts` | 32 | The whole app signed out: mixes, photo sampling by mouse and keyboard, collections, search, sort, sharing, backups, addresses, phone layout |
-| `e2e/workshop.spec.ts` | 34 | Favourites, colour and paint filters, colour matching, mix details, paint profiles, select mode, paint suggestions and colours from the built-in list, My paints, the shopping list, recipes, projects with photos, the theme switch, phone tabs |
+| `e2e/workshop.spec.ts` | 37 | Favourites, colour and paint filters, colour matching, mix details, paint profiles, select mode, paint suggestions and colours from the built-in list, My paints, the shopping list, recipes, projects with photos, the theme switch, phone tabs |
 | `e2e/account.spec.ts` | 13 | Sign-in dialog, profile page and sign-out against a mocked account; keyboard focus in dialogs; a database without the latest update |
 | `e2e/security.spec.ts` | 16 | The production build under the `netlify.toml` headers: script injection (including in recipes, projects and paints), prototype pollution, frame blocking, no policy violations, the manifest, opening offline |
 | `e2e/live/cloud.spec.ts` | 10 | Against Supabase: sync, stored photos, short links with photos, imports, export, profile |
@@ -172,7 +172,7 @@ npm run paints:update  # rebuild the built-in paint list (see scripts/build-pain
 
 ```
 ├── index.html                # HTML entry, fonts, manifest and meta tags
-├── public/                   # sw.js (service worker), manifest, icons, theme.js
+├── public/                   # sw.js (service worker), manifest, icons, theme.js, brands/ (brand logos)
 ├── scripts/                  # build-paint-catalog.mjs: the built-in paint list
 ├── THIRD_PARTY_NOTICES.md    # Licences for included third-party material
 ├── docs/screenshots/         # The screenshots in this README

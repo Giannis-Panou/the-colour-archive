@@ -1,12 +1,16 @@
-import { Check, LoaderCircle, X } from "lucide-react";
+import { Check, ChevronDown, LoaderCircle, Trash2, X } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import type { OwnedPaint, PaintInput, PaintStatus } from "../../types";
 import { usePaintCatalog } from "../../hooks/usePaintCatalog";
 import { CATALOG_CREDIT, type CatalogPaint } from "../../lib/paintCatalog";
 import { DEFAULT_BRANDS, STATUS_LABELS } from "../../lib/paints";
 import { paintKey } from "../../lib/validation";
+import { ConfirmDialog } from "../ConfirmDialog";
 import { Modal } from "../Modal";
 import { PaintNameField } from "./PaintNameField";
+
+/** The brand and range menus' last choice: type one that isn't listed. */
+const OTHER_CHOICE = "__other";
 
 interface PaintFormProps {
   /** The paint to edit, or null to add one. `initial` pre-fills a new one. */
@@ -16,25 +20,56 @@ interface PaintFormProps {
   busy: boolean;
   saveError: string;
   onSave: (values: PaintInput) => void;
+  /** Deletes a range you added, from every paint of the brand; resolves to how many changed, or null. */
+  onDeleteRange?: (brand: string, range: string) => Promise<number | null>;
   onClose: () => void;
 }
 
-export function PaintForm({ paint, initial, paints, busy, saveError, onSave, onClose }: PaintFormProps) {
+export function PaintForm({ paint, initial, paints, busy, saveError, onSave, onDeleteRange, onClose }: PaintFormProps) {
+  const [confirmingRange, setConfirmingRange] = useState<string | null>(null);
   const [name, setName] = useState(paint?.name ?? initial?.name ?? "");
-  const [brand, setBrand] = useState(paint?.brand ?? initial?.brand ?? "Citadel");
+  // A new paint starts with no brand chosen, so the whole list of brands is offered.
+  const [brand, setBrand] = useState(paint?.brand ?? initial?.brand ?? "");
   const [swatch, setSwatch] = useState(paint?.swatch ?? (initial?.swatch || "#8593aa"));
   const [status, setStatus] = useState<PaintStatus>(paint?.status ?? initial?.status ?? "have");
   const [error, setError] = useState("");
-  const brands = [...new Set([...DEFAULT_BRANDS, ...paints.map((item) => item.brand).filter(Boolean)])];
+  // The brands to choose from: the usual ones and any already on My paints. Anything else is typed
+  // in after choosing Other.
+  const brands = [...new Set([...DEFAULT_BRANDS.filter((option) => option !== "Other"), ...paints.map((item) => item.brand.trim()).filter(Boolean)])];
+  const [typingBrand, setTypingBrand] = useState(() => Boolean(brand) && !brands.includes(brand));
   const catalog = usePaintCatalog();
   // Where the swatch came from: the built-in list (shown as a note), or picked by hand, which the
   // list never overwrites.
   const [listedPaint, setListedPaint] = useState<CatalogPaint | null>(null);
   const [pickedByHand, setPickedByHand] = useState(false);
+  // The range: filled in from the list for a known paint, until one is chosen by hand.
+  const [range, setRange] = useState(paint?.range ?? initial?.range ?? "");
+  const [rangeChosen, setRangeChosen] = useState(Boolean(paint?.range));
+  const [typingRange, setTypingRange] = useState(false);
+  const listRanges = catalog?.rangesFor(brand) ?? [];
+  // Ranges typed for this brand on your paints (newer than the list), offered again next time.
+  const yourRanges = [...new Set(paints
+    .filter((item) => item.brand.trim().toLowerCase() === brand.trim().toLowerCase() && item.range?.trim())
+    .map((item) => (item.range ?? "").trim()))]
+    .filter((option) => !listRanges.includes(option))
+    .sort((a, b) => a.localeCompare(b));
+  const brandRanges = [...yourRanges, ...listRanges];
+  const paintRanges = catalog?.rangesOf(brand, name) ?? [];
+  const otherRanges = listRanges.filter((option) => !paintRanges.includes(option));
+  // A range that isn't in the menu (typed under Other) shows in the text field.
+  // Until a range is chosen, a paint the list knows shows the range My paints groups it under, so
+  // editing an older paint (saved before ranges) starts on the right one. The list loads after the
+  // form opens, so this is worked out on each render rather than set once.
+  const shownRange = rangeChosen || typingRange ? range : range || catalog?.find(brand, name)?.range || "";
+  const customRange = typingRange || (Boolean(shownRange) && !brandRanges.includes(shownRange));
 
-  /** Uses the list's colour for this brand and name, if it has the paint and the colour wasn't picked by hand. */
-  function applyListColour(nextBrand: string, nextName: string) {
-    const match = catalog?.find(nextBrand, nextName);
+  /**
+   * Uses the list's entry for this brand and name: its colour (unless one was picked by hand) and, if
+   * no range was chosen, its range. With a chosen range, that range's version of the paint.
+   */
+  function applyList(nextBrand: string, nextName: string, nextRange: string, chosen: boolean) {
+    const match = chosen && nextRange ? catalog?.find(nextBrand, nextName, nextRange) : catalog?.find(nextBrand, nextName);
+    if (match && !chosen) setRange(match.range);
     if (match && !pickedByHand) {
       setSwatch(match.swatch);
       setListedPaint(match);
@@ -45,17 +80,49 @@ export function PaintForm({ paint, initial, paints, busy, saveError, onSave, onC
 
   function typeName(value: string) {
     setName(value);
-    applyListColour(brand, value);
+    applyList(brand, value, range, rangeChosen);
   }
 
   function typeBrand(value: string) {
     setBrand(value);
-    applyListColour(value, name);
+    // A range from the previous brand doesn't carry over.
+    const keepRange = customRange || !range || (catalog?.rangesFor(value) ?? []).includes(range);
+    if (!keepRange) {
+      setRange("");
+      setRangeChosen(false);
+    }
+    applyList(value, name, keepRange ? range : "", keepRange && rangeChosen);
+  }
+
+  function chooseRange(value: string) {
+    setRangeChosen(true);
+    if (value === OTHER_CHOICE) {
+      setTypingRange(true);
+      setRange("");
+      return;
+    }
+    setTypingRange(false);
+    setRange(value);
+    applyList(brand, name, value, true);
+  }
+
+  function chooseBrand(value: string) {
+    if (value === OTHER_CHOICE) {
+      setTypingBrand(true);
+      typeBrand("");
+    } else {
+      setTypingBrand(false);
+      typeBrand(value);
+    }
   }
 
   function pickFromList(paint: CatalogPaint) {
     setName(paint.name);
     setBrand(paint.brand);
+    setTypingBrand(!brands.includes(paint.brand));
+    setRange(paint.range);
+    setRangeChosen(false);
+    setTypingRange(false);
     setSwatch(paint.swatch);
     setListedPaint(paint);
     setPickedByHand(false);
@@ -69,7 +136,7 @@ export function PaintForm({ paint, initial, paints, busy, saveError, onSave, onC
     if (paints.some((item) => item.id !== paint?.id && paintKey(item.brand, item.name) === key)) {
       return setError("That paint is already on your list.");
     }
-    onSave({ name: name.trim(), brand: brand.trim(), swatch, status });
+    onSave({ name: name.trim(), brand: brand.trim(), range: shownRange.trim(), swatch, status });
   }
 
   return (
@@ -93,9 +160,54 @@ export function PaintForm({ paint, initial, paints, busy, saveError, onSave, onC
             />
           </label>
           <label className="field-label">Brand
-            <input className="text-input" value={brand} onChange={(event) => typeBrand(event.target.value)} list="paint-brands" maxLength={40} autoComplete="off" />
-            <datalist id="paint-brands">{brands.map((option) => <option key={option} value={option} />)}</datalist>
+            <span className="select-control brand-select">
+              <select value={typingBrand ? OTHER_CHOICE : brand} onChange={(event) => chooseBrand(event.target.value)} aria-label="Brand">
+                <option value="">Choose a brand</option>
+                {brands.map((option) => <option key={option} value={option}>{option}</option>)}
+                <option value={OTHER_CHOICE}>Other…</option>
+              </select>
+              <ChevronDown size={14} aria-hidden="true" />
+            </span>
           </label>
+          {typingBrand && (
+            <label className="field-label">Brand name
+              <input className="text-input" value={brand} onChange={(event) => typeBrand(event.target.value)} placeholder="e.g. Two Thin Coats" maxLength={40} autoComplete="off" autoFocus />
+            </label>
+          )}
+          <label className="field-label"><span className="field-label-text">Range <span className="optional-label">OPTIONAL</span></span>
+            <span className="select-control brand-select">
+              <select value={customRange ? OTHER_CHOICE : shownRange} onChange={(event) => chooseRange(event.target.value)} aria-label="Range">
+                <option value="">Not sure</option>
+                {paintRanges.length > 0 && (
+                  <optgroup label={paintRanges.length > 1 ? `${name.trim()} comes in` : `${name.trim()} is in`}>
+                    {paintRanges.map((option) => <option key={option} value={option}>{option}</option>)}
+                  </optgroup>
+                )}
+                {yourRanges.length > 0 && (
+                  <optgroup label="Your ranges">
+                    {yourRanges.map((option) => <option key={option} value={option}>{option}</option>)}
+                  </optgroup>
+                )}
+                {otherRanges.length > 0 && (
+                  <optgroup label={paintRanges.length ? `Other ${brand.trim()} ranges` : `${brand.trim()} ranges`}>
+                    {otherRanges.map((option) => <option key={option} value={option}>{option}</option>)}
+                  </optgroup>
+                )}
+                <option value={OTHER_CHOICE}>Add a new range…</option>
+              </select>
+              <ChevronDown size={14} aria-hidden="true" />
+            </span>
+          </label>
+          {onDeleteRange && yourRanges.includes(shownRange) && !typingRange && (
+            <button type="button" className="text-button delete-range" onClick={() => setConfirmingRange(shownRange)}>
+              <Trash2 size={13} /> Delete this range
+            </button>
+          )}
+          {customRange && (
+            <label className="field-label">Range name
+              <input className="text-input" value={range} onChange={(event) => { setRange(event.target.value); setRangeChosen(true); }} placeholder="e.g. John Blanche Masterclass" maxLength={60} autoComplete="off" />
+            </label>
+          )}
           <div className="field-label color-field-label">Swatch
             <div className="color-input-wrap">
               <input
@@ -134,6 +246,35 @@ export function PaintForm({ paint, initial, paints, busy, saveError, onSave, onC
           </div>
         </div>
       </form>
+      {confirmingRange && onDeleteRange && (
+        <ConfirmDialog
+          id="delete-range"
+          icon={<Trash2 size={18} />}
+          title="Delete this range?"
+          description={(() => {
+            const count = paints.filter((item) => item.brand.trim().toLowerCase() === brand.trim().toLowerCase() && (item.range ?? "").trim() === confirmingRange).length;
+            return <><strong>{confirmingRange}</strong> will be taken off {count === 1 ? "the 1 paint that uses it" : `the ${count} paints that use it`}. The paints stay on My paints.</>;
+          })()}
+          onClose={() => setConfirmingRange(null)}
+          actions={(
+            <>
+              <button autoFocus onClick={() => setConfirmingRange(null)} disabled={busy}>Cancel</button>
+              <button
+                className="confirm-delete"
+                disabled={busy}
+                onClick={async () => {
+                  if ((await onDeleteRange(brand, confirmingRange)) === null) return;
+                  setConfirmingRange(null);
+                  setRange("");
+                  setRangeChosen(false);
+                }}
+              >
+                {busy ? "Deleting…" : "Delete range"}
+              </button>
+            </>
+          )}
+        />
+      )}
     </Modal>
   );
 }

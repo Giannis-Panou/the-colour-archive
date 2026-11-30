@@ -1,6 +1,6 @@
-import { Check, ChevronDown, ClipboardCopy, ListChecks, LoaderCircle, PaintBucket, Pencil, Plus, Search, ShoppingCart, Trash2, X } from "lucide-react";
+import { ArrowLeft, Check, ChevronDown, ClipboardCopy, ListChecks, LoaderCircle, PaintBucket, Pencil, Plus, Search, ShoppingCart, Trash2, X } from "lucide-react";
 import { useMemo, useState } from "react";
-import { NavLink } from "react-router";
+import { Link, NavLink, useSearchParams } from "react-router";
 import type { OwnedPaint, PaintInput, PaintStatus } from "../types";
 import type { ArchiveApi } from "../hooks/useArchive";
 import { usePaintCatalog } from "../hooks/usePaintCatalog";
@@ -9,6 +9,7 @@ import { paintsInUse, PaintShelf, shoppingList, shoppingListText, STATUS_LABELS,
 import { plural } from "../lib/validation";
 import { ConfirmDialog } from "../components/ConfirmDialog";
 import { PageBanners, PageHeading } from "../components/PageHeading";
+import { BrandLogo } from "../components/paints/BrandLogo";
 import { PaintForm } from "../components/paints/PaintForm";
 import { SelectionBar } from "../components/SelectionBar";
 
@@ -22,7 +23,10 @@ interface PaintsPageProps {
   onViewPaint: (paint: PaintRef) => void;
 }
 
-type Dialog = null | { type: "form"; paint: OwnedPaint | null; initial?: Partial<PaintInput> } | { type: "delete"; paint: OwnedPaint } | { type: "deleteMany" };
+/** The group for paints the built-in list doesn't know, on a brand's page. */
+const OTHER_RANGE = "Other paints";
+
+type Dialog = null | { type: "form"; paint: OwnedPaint | null; initial?: Partial<PaintInput> } | { type: "delete"; paint: OwnedPaint } | { type: "deleteMany" } | { type: "deleteRange"; range: string };
 
 const usageText = (use: PaintUse | undefined) => {
   if (!use) return "Not used yet";
@@ -43,6 +47,9 @@ export function PaintsPage({ tab, archive, errors, notice, showNotice, onViewPai
   const [dialog, setDialog] = useState<Dialog>(null);
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<PaintStatus | null>(null);
+  // The brand being looked at (?brand=Citadel), so Back returns to the brand cards.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const brandParam = tab === "shelf" ? searchParams.get("brand") : null;
   const { paints, mixes, recipes, busy } = archive;
 
   const uses = useMemo(() => paintsInUse(mixes, recipes), [mixes, recipes]);
@@ -57,7 +64,7 @@ export function PaintsPage({ tab, archive, errors, notice, showNotice, onViewPai
   };
   const shelf = useMemo(() => new PaintShelf(paints), [paints]);
   const shopping = useMemo(() => shoppingList(paints, uses), [paints, uses]);
-  const unlisted = useMemo(() => uses.filter((use) => !shelf.find(use.brand, use.name)), [uses, shelf]);
+  const unlisted = useMemo(() => uses.filter((use) => !shelf.find(use.brand, use.name) && (!brandParam || use.brand === brandParam)), [uses, shelf, brandParam]);
   const usageOf = (paint: OwnedPaint) => uses.find((use) => shelf.find(use.brand, use.name)?.id === paint.id);
 
   const grouped = useMemo(() => {
@@ -67,13 +74,33 @@ export function PaintsPage({ tab, archive, errors, notice, showNotice, onViewPai
       if (statusFilter && paint.status !== statusFilter) continue;
       if (search && !`${paint.name} ${paint.brand}`.toLowerCase().includes(search)) continue;
       const brand = paint.brand || "No brand";
-      groups.set(brand, [...(groups.get(brand) || []), paint]);
+      if (brandParam && brand !== brandParam) continue;
+      // On a brand's page, paints are grouped by their range (from the built-in list); elsewhere by brand.
+      const group = brandParam ? paint.range || catalog?.find(paint.brand, paint.name)?.range || OTHER_RANGE : brand;
+      groups.set(group, [...(groups.get(group) || []), paint]);
     }
-    return [...groups].sort((a, b) => a[0].localeCompare(b[0]));
-  }, [paints, query, statusFilter]);
+    // Alphabetical, with paints the list doesn't know last.
+    return [...groups].sort((a, b) => Number(a[0] === OTHER_RANGE) - Number(b[0] === OTHER_RANGE) || a[0].localeCompare(b[0]));
+  }, [paints, query, statusFilter, brandParam, catalog]);
+
+  // Each brand as a card: its paints and how many are running low or on the wishlist.
+  const brandCards = useMemo(() => {
+    const groups = new Map<string, OwnedPaint[]>();
+    for (const paint of [...paints].sort((a, b) => a.name.localeCompare(b.name))) groups.set(paint.brand || "No brand", [...(groups.get(paint.brand || "No brand") || []), paint]);
+    return [...groups].sort((a, b) => a[0].localeCompare(b[0])).map(([brand, list]) => ({
+      brand,
+      paints: list,
+      low: list.filter((paint) => paint.status === "low").length,
+      want: list.filter((paint) => paint.status === "want").length,
+    }));
+  }, [paints]);
+  // With no brand chosen and nothing searched or filtered, My paints shows the brand cards;
+  // a search or a status filter looks across every brand at once.
+  const showBrandCards = tab === "shelf" && !brandParam && !query.trim() && !statusFilter;
+  const brandPaints = brandParam ? paints.filter((paint) => (paint.brand || "No brand") === brandParam) : paints;
 
   // Select mode covers the paints on screen; one hidden by the search or a filter is never removed unseen.
-  const visiblePaints = useMemo(() => grouped.flatMap(([, list]) => list), [grouped]);
+  const visiblePaints = useMemo(() => (showBrandCards ? [] : grouped.flatMap(([, list]) => list)), [grouped, showBrandCards]);
   const visibleIds = useMemo(() => visiblePaints.map((paint) => paint.id), [visiblePaints]);
   const selection = useSelection(tab === "shelf" ? visibleIds : []);
   const selectedPaints = visiblePaints.filter((paint) => selection.selected.includes(paint.id));
@@ -104,18 +131,30 @@ export function PaintsPage({ tab, archive, errors, notice, showNotice, onViewPai
   }
 
   async function addFromUse(use: PaintUse, status: PaintStatus) {
-    const saved = await archive.savePaint({ name: use.name, brand: use.brand, swatch: swatchOf(use) || "#8593aa", status }, null);
+    const saved = await archive.savePaint({ name: use.name, brand: use.brand, range: catalog?.find(use.brand, use.name)?.range ?? "", swatch: swatchOf(use) || "#8593aa", status }, null);
     if (saved) showNotice(status === "want" ? `${use.name} added to your wishlist.` : `${use.name} added to My paints.`);
   }
 
   async function addAllUnlisted() {
     let added = 0;
     for (const use of unlisted) {
-      if (!await archive.savePaint({ name: use.name, brand: use.brand, swatch: swatchOf(use) || "#8593aa", status: "have" }, null)) break;
+      if (!await archive.savePaint({ name: use.name, brand: use.brand, range: catalog?.find(use.brand, use.name)?.range ?? "", swatch: swatchOf(use) || "#8593aa", status: "have" }, null)) break;
       added += 1;
     }
     if (added) showNotice(`${plural(added, "paint")} added to My paints.`);
   }
+
+  /** Deletes a range you added for this brand: its paints go back to no range. */
+  async function deleteRange(brand: string, range: string) {
+    const changed = await archive.deleteRange(brand, range);
+    if (changed !== null) showNotice(`Range “${range}” deleted. ${plural(changed, "paint")} moved out of it.`);
+    return changed;
+  }
+
+  /** A range you typed yourself (not from the built-in list), which can be deleted. */
+  const isYourRange = (range: string) => Boolean(brandParam) && range !== OTHER_RANGE
+    && !(catalog?.rangesFor(brandParam ?? "") ?? []).includes(range)
+    && brandPaints.some((paint) => (paint.range ?? "").trim() === range);
 
   async function remove() {
     if (dialog?.type !== "delete") return;
@@ -137,13 +176,16 @@ export function PaintsPage({ tab, archive, errors, notice, showNotice, onViewPai
   return (
     <>
       <PageHeading
-        eyebrow="YOUR PAINT SHELF"
-        title={tab === "shelf" ? "My paints" : "Shopping list"}
-        subtitle={tab === "shelf"
+        eyebrow={brandParam ? "MY PAINTS" : "YOUR PAINT SHELF"}
+        title={brandParam ?? (tab === "shelf" ? "My paints" : "Shopping list")}
+        subtitle={brandParam
+          ? `${plural(brandPaints.length, "paint")} from ${brandParam} on your list.`
+          : tab === "shelf"
           ? "The paints you own. Mixes and recipes mark anything you don't have."
           : "Paints running low, on your wishlist, or used in your mixes but missing from your shelf."}
         action={tab === "shelf"
-          ? <button className="primary-button" onClick={() => openForm(null)} disabled={archive.loading}><Plus size={18} strokeWidth={2.4} /> Add paint</button>
+          // On a brand's page, a new paint starts with that brand chosen (it can still be changed).
+          ? <button className="primary-button" onClick={() => openForm(null, brandParam && brandParam !== "No brand" ? { brand: brandParam } : undefined)} disabled={archive.loading}><Plus size={18} strokeWidth={2.4} /> Add paint</button>
           : shopping.length > 0 && <button className="primary-button" onClick={copyList}><ClipboardCopy size={17} /> Copy list</button>}
       />
 
@@ -159,12 +201,13 @@ export function PaintsPage({ tab, archive, errors, notice, showNotice, onViewPai
       ) : tab === "shelf" ? (
         <>
           <section className="collection-section">
+            {brandParam && <Link className="back-link" to="/paints"><ArrowLeft size={15} /> All brands</Link>}
             {paints.length > 0 && (
               <div className="archive-filters">
                 <div className="filter-row">
                   <label className="search-box">
                     <Search size={16} />
-                    <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search paints..." aria-label="Search paints" />
+                    <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder={brandParam ? `Search ${brandParam}...` : "Search all paints..."} aria-label="Search paints" />
                     {query && <button className="clear-search" onClick={() => setQuery("")} aria-label="Clear search"><X size={14} /></button>}
                   </label>
                   {visiblePaints.length > 0 && !selection.active && <button className="sort-button" onClick={selection.start}><ListChecks size={15} /> Select</button>}
@@ -173,18 +216,41 @@ export function PaintsPage({ tab, archive, errors, notice, showNotice, onViewPai
                   <button className={`family-chip ${statusFilter ? "" : "on"}`} aria-pressed={!statusFilter} onClick={() => setStatusFilter(null)}>All</button>
                   {(Object.keys(STATUS_LABELS) as PaintStatus[]).map((status) => (
                     <button key={status} className={`family-chip ${statusFilter === status ? "on" : ""}`} aria-pressed={statusFilter === status} onClick={() => setStatusFilter((current) => (current === status ? null : status))}>
-                      <i className={`status-dot-${status}`} aria-hidden="true" />{STATUS_LABELS[status]} <span className="filter-count">{paints.filter((paint) => paint.status === status).length}</span>
+                      <i className={`status-dot-${status}`} aria-hidden="true" />{STATUS_LABELS[status]} <span className="filter-count">{brandPaints.filter((paint) => paint.status === status).length}</span>
                     </button>
                   ))}
                 </div>
               </div>
             )}
 
-            {grouped.length > 0 ? (
+            {showBrandCards && brandCards.length > 0 ? (
+              <div className="project-grid brand-grid">
+                {brandCards.map(({ brand, paints: list, low, want }) => (
+                  <Link className="project-card brand-card" to={`/paints?brand=${encodeURIComponent(brand)}`} key={brand} aria-label={`${brand}: ${plural(list.length, "paint")}`}>
+                    <span className="project-cover brand-cover">
+                      <BrandLogo brand={brand} size="cover" />
+                    </span>
+                    <span className="project-card-body brand-card-body">
+                      <span className="brand-card-copy">
+                        <strong>{brand}</strong>
+                        <small>{[plural(list.length, "paint"), low && `${low} running low`, want && `${want} on the wishlist`].filter(Boolean).join(" · ")}</small>
+                      </span>
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            ) : grouped.length > 0 ? (
               <div className="paint-groups">
                 {grouped.map(([brand, list]) => (
                   <section className="paint-group" key={brand} aria-label={brand}>
-                    <h3>{brand} <span className="mix-total">{list.length}</span></h3>
+                    <h3>
+                      {!brandParam && <BrandLogo brand={brand} />} {brand} <span className="mix-total">{list.length}</span>
+                      {isYourRange(brand) && !selection.active && (
+                        <button className="sort-button group-delete" onClick={() => setDialog({ type: "deleteRange", range: brand })} aria-label={`Delete range ${brand}`}>
+                          <Trash2 size={14} /> Delete range
+                        </button>
+                      )}
+                    </h3>
                     <ul className="paint-rows">
                       {list.map((paint) => (
                         <li
@@ -228,7 +294,7 @@ export function PaintsPage({ tab, archive, errors, notice, showNotice, onViewPai
                 <Search size={22} />
                 <h3>No paints found</h3>
                 <p>Try a different name or brand.</p>
-                <button className="text-button" onClick={() => { setQuery(""); setStatusFilter(null); }}>Clear filters</button>
+                <button className="text-button" onClick={() => { setQuery(""); setStatusFilter(null); if (brandParam) setSearchParams({}); }}>Clear filters</button>
               </div>
             ) : (
               <div className="empty-search page-empty">
@@ -315,6 +381,7 @@ export function PaintsPage({ tab, archive, errors, notice, showNotice, onViewPai
           busy={busy}
           saveError={archive.kind === "cloud" ? archive.error : ""}
           onSave={save}
+          onDeleteRange={deleteRange}
           onClose={() => { if (!busy) setDialog(null); }}
         />
       )}
@@ -343,6 +410,26 @@ export function PaintsPage({ tab, archive, errors, notice, showNotice, onViewPai
           onClearAll={() => selection.selectAll([])}
           onDelete={() => setDialog({ type: "deleteMany" })}
           onCancel={selection.stop}
+        />
+      )}
+      {dialog?.type === "deleteRange" && brandParam && (
+        <ConfirmDialog
+          id="delete-range"
+          icon={<Trash2 size={18} />}
+          title="Delete this range?"
+          description={(() => {
+            const count = brandPaints.filter((paint) => (paint.range ?? "").trim() === dialog.range).length;
+            return <><strong>{dialog.range}</strong> will be taken off {count === 1 ? "the 1 paint that uses it" : `the ${count} paints that use it`}. The paints stay on My paints, grouped by the paint list's best guess.</>;
+          })()}
+          onClose={() => setDialog(null)}
+          actions={(
+            <>
+              <button autoFocus onClick={() => setDialog(null)} disabled={busy}>Cancel</button>
+              <button className="confirm-delete" onClick={async () => { if ((await deleteRange(brandParam, dialog.range)) !== null) setDialog(null); }} disabled={busy}>
+                {busy ? "Deleting…" : "Delete range"}
+              </button>
+            </>
+          )}
         />
       )}
       {dialog?.type === "deleteMany" && (

@@ -1,5 +1,5 @@
 import type { PostgrestError, SupabaseClient } from "@supabase/supabase-js";
-import type { Archive, Mix, MixInput, OwnedPaint, Paint, PaintStatus, Project, ProjectPhoto, Recipe, RecipeStep } from "../../types";
+import type { Archive, Mix, MixInput, OwnedPaint, Paint, PaintInput, PaintStatus, Project, ProjectPhoto, Recipe, RecipeStep } from "../../types";
 import { StoreError } from "../errors";
 import { imageToDataUrl } from "../images";
 import { requireSupabase } from "../supabase";
@@ -25,7 +25,7 @@ interface MixRow {
   created_at: string;
 }
 
-interface PaintRow { id: string; name: string; brand: string; swatch: string; status: PaintStatus; created_at: string }
+interface PaintRow { id: string; name: string; brand: string; range?: string | null; swatch: string; status: PaintStatus; created_at: string }
 interface RecipeRow { id: string; name: string; notes: string; steps: RecipeStep[] | null; created_at: string }
 interface PhotoEntry { id: string; path: string; caption: string; added_at: string }
 interface ProjectRow {
@@ -81,8 +81,14 @@ const toRow = (mix: MixInput) => ({
   paints: mix.paints.map(({ name, brand, drops, swatch }) => ({ name, brand, drops: String(drops), swatch })),
 });
 
-const toPaint = (row: PaintRow): OwnedPaint => ({ id: row.id, name: row.name, brand: row.brand, swatch: row.swatch, status: row.status, createdAt: row.created_at });
-const paintRow = ({ name, brand, swatch, status }: OwnedPaint | Omit<OwnedPaint, "id" | "createdAt">) => ({ name, brand, swatch, status });
+const toPaint = (row: PaintRow): OwnedPaint => ({ id: row.id, name: row.name, brand: row.brand, range: row.range ?? "", swatch: row.swatch, status: row.status, createdAt: row.created_at });
+/**
+ * A paint's row. The range column came in a later schema update, so it's only sent when there's a
+ * range to save (or one to clear): a database without the column still saves every other paint.
+ */
+const paintRow = ({ name, brand, range, swatch, status }: PaintInput, clearingRange = false) => ({
+  name, brand, swatch, status, ...(range || clearingRange ? { range: range ?? "" } : {}),
+});
 
 const toRecipe = (row: RecipeRow): Recipe => ({
   id: row.id,
@@ -366,7 +372,7 @@ export function createCloudStore(userId: string, client: SupabaseClient = requir
       const message = "The paint could not be saved.";
       if (existing) requireIds([existing.id], message);
       const result = existing
-        ? await client.from("paints").update(paintRow(values)).eq("id", existing.id).select().single()
+        ? await client.from("paints").update(paintRow(values, Boolean(existing.range))).eq("id", existing.id).select().single()
         : await client.from("paints").insert(paintRow(values)).select().single();
       if (result.error) {
         if (result.error.code === "23505") throw new StoreError("That paint is already on your list.");

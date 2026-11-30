@@ -58,6 +58,7 @@ test("a mix can be starred, and the star is saved to the account", async () => {
 test("paints, recipes and projects save to the account and load again", async () => {
   await page.goto("/paints");
   await page.getByRole("button", { name: "I own Balthasar Gold" }).click();
+  await page.locator(".brand-card", { hasText: "Citadel" }).click();
   await expect(page.locator(".paint-row", { hasText: "Balthasar Gold" })).toBeVisible();
   await page.getByLabel("Status of Balthasar Gold").selectOption({ label: "Running low" });
   await expect(page.getByText("Balthasar Gold: running low.")).toBeVisible();
@@ -83,8 +84,9 @@ test("paints, recipes and projects save to the account and load again", async ()
   await page.getByRole("dialog").getByRole("button", { name: /Save photo/ }).click();
   await expect(page.locator(".progress-photo img")).toBeVisible();
 
-  const [paintRow] = rows((await call("/rest/v1/paints?select=name,status", { as: a })).body);
-  expect(paintRow).toEqual({ name: "Balthasar Gold", status: "low" });
+  // The range comes from the built-in list (needs the range column from the latest schema.sql).
+  const [paintRow] = rows((await call("/rest/v1/paints?select=name,status,range", { as: a })).body);
+  expect(paintRow).toEqual({ name: "Balthasar Gold", status: "low", range: "Base" });
   const [recipeRow] = rows((await call("/rest/v1/recipes?select=name,steps", { as: a })).body);
   expect(recipeRow.name).toBe("Live armour");
   expect((recipeRow.steps as { paint: string }[]).map((step) => step.paint)).toEqual(["", "Nuln Oil"]);
@@ -168,16 +170,28 @@ test("selecting several mixes and paints deletes them from the account, photos i
   expect(await photoFiles()).toBe(photosBefore - 2);
 
   // Paints: add two from the mixes, then remove both at once.
-  await page.goto("/paints");
+  // The account loads after the page opens, so wait for My paints to show its cards (or its empty
+  // state) before looking at what's there.
+  const openMyPaints = async () => {
+    await page.goto("/paints");
+    await expect(page.locator(".brand-card, .page-empty").first()).toBeVisible();
+  };
+  await openMyPaints();
   for (const name of ["Bulk keep paint", "Live bronze"]) {
     const add = page.getByRole("button", { name: `I own ${name}` });
     if (await add.count()) await add.click();
   }
-  await page.getByRole("button", { name: "Select", exact: true }).click();
-  await page.getByRole("region", { name: "Selection" }).getByRole("button", { name: /Select all/ }).click();
-  const count = Number((await page.locator(".selection-count strong").innerText()).trim());
-  await page.getByRole("region", { name: "Selection" }).getByRole("button", { name: "Delete" }).click();
-  await page.getByRole("dialog").getByRole("button", { name: /^Remove \d+ paints?$/ }).click();
-  await expect(page.getByText(`${count} ${count === 1 ? "paint" : "paints"} removed from My paints.`)).toBeVisible();
+  // Each brand's paints are on its own page: select all and remove them, brand by brand.
+  await openMyPaints();
+  while (await page.locator(".brand-card").count()) {
+    await page.locator(".brand-card").first().click();
+    await page.getByRole("button", { name: "Select", exact: true }).click();
+    await page.getByRole("region", { name: "Selection" }).getByRole("button", { name: /Select all/ }).click();
+    const count = Number((await page.locator(".selection-count strong").innerText()).trim());
+    await page.getByRole("region", { name: "Selection" }).getByRole("button", { name: "Delete" }).click();
+    await page.getByRole("dialog").getByRole("button", { name: /^Remove \d+ paints?$/ }).click();
+    await expect(page.getByText(`${count} ${count === 1 ? "paint" : "paints"} removed from My paints.`)).toBeVisible();
+    await openMyPaints();
+  }
   expect(rows((await call("/rest/v1/paints?select=id", { as: a })).body)).toEqual([]);
 });

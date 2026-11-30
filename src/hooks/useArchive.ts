@@ -142,6 +142,23 @@ export function useArchive({ user, authReady, startsSignedIn }: Options) {
     return Boolean(done);
   }, [run, store, update]);
 
+  /**
+   * Deletes a range you added: every paint of that brand saved with it goes back to no range (the
+   * list's best guess, or Other paints). Returns how many paints changed, or null if it failed.
+   */
+  const deleteRange = useCallback(async (brand: string, range: string) => {
+    const sameBrand = (paint: OwnedPaint) => paint.brand.trim().toLowerCase() === brand.trim().toLowerCase();
+    const affected = archive.paints.filter((paint) => sameBrand(paint) && (paint.range ?? "").trim() === range.trim());
+    const saved = await run(async () => {
+      const results: OwnedPaint[] = [];
+      for (const paint of affected) results.push(await store.savePaint({ ...paint, range: "" }, paint));
+      return results;
+    }, "This range couldn't be deleted. Try again in a moment.");
+    if (!saved) return null;
+    update((previous) => ({ ...previous, paints: previous.paints.map((paint) => saved.find((item) => item.id === paint.id) ?? paint) }));
+    return saved.length;
+  }, [archive.paints, run, store, update]);
+
   const saveCollection = useCallback(async (values: CollectionInput, existing: Collection | null) => {
     const saved = await run(() => store.saveCollection(values, existing), "This collection couldn't be saved to your account. Try again in a moment.");
     if (saved) update((previous) => ({ ...previous, collections: place(previous.collections, saved, "end") }));
@@ -211,6 +228,7 @@ export function useArchive({ user, authReady, startsSignedIn }: Options) {
     savePaint,
     deletePaint,
     deletePaints,
+    deleteRange,
     importArchive,
     exportableArchive,
   };
