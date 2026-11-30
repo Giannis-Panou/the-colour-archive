@@ -1,7 +1,7 @@
 import { BookOpen, Folder, Hammer, Pencil, Share2, Star, X } from "lucide-react";
 import { Link } from "react-router";
 import type { Collection, Mix, Project, Recipe } from "../../types";
-import type { PaintShelf } from "../../lib/paints";
+import type { PaintRef, PaintShelf } from "../../lib/paints";
 import { Modal } from "../Modal";
 import { MixSwatch } from "./MixSwatch";
 import { PaintList } from "./PaintList";
@@ -18,11 +18,13 @@ interface MixDetailProps {
   onEdit: (mix: Mix) => void;
   onShare: (mix: Mix) => void;
   onToggleFavorite: (mix: Mix) => void;
+  /** Opens a paint's profile from the recipe. */
+  onViewPaint: (paint: PaintRef) => void;
   onClose: () => void;
 }
 
 /** A mix at a glance: an enlarged card with the full recipe, notes, and where the mix is used. */
-export function MixDetail({ mix, shelf, collections, recipes, projects, busy, onEdit, onShare, onToggleFavorite, onClose }: MixDetailProps) {
+export function MixDetail({ mix, shelf, collections, recipes, projects, busy, onEdit, onShare, onToggleFavorite, onViewPaint, onClose }: MixDetailProps) {
   const totalDrops = mix.paints.reduce((total, paint) => total + (Number(paint.drops) || 0), 0);
   const inCollections = collections.filter((collection) => collection.mixIds.includes(mix.id));
   const inRecipes = recipes.filter((recipe) => recipe.steps.some((step) => step.mixId === mix.id));
@@ -53,7 +55,7 @@ export function MixDetail({ mix, shelf, collections, recipes, projects, busy, on
 
         <div className="form-section-heading"><span>THE RECIPE</span><span className="ingredient-hint">Paint &amp; drop count</span></div>
         <div className="mix-detail-paints">
-          <PaintList mix={mix} shelf={shelf} />
+          <PaintList mix={mix} shelf={shelf} onViewPaint={(paint) => onViewPaint({ brand: paint.brand, name: paint.name })} />
         </div>
 
         {mix.notes && (

@@ -3,8 +3,9 @@ import { useMemo, useState } from "react";
 import { NavLink } from "react-router";
 import type { OwnedPaint, PaintInput, PaintStatus } from "../types";
 import type { ArchiveApi } from "../hooks/useArchive";
+import { usePaintCatalog } from "../hooks/usePaintCatalog";
 import { useSelection } from "../hooks/useSelection";
-import { paintsInUse, PaintShelf, shoppingList, shoppingListText, STATUS_LABELS, type PaintUse } from "../lib/paints";
+import { paintsInUse, PaintShelf, shoppingList, shoppingListText, STATUS_LABELS, type PaintRef, type PaintUse } from "../lib/paints";
 import { plural } from "../lib/validation";
 import { ConfirmDialog } from "../components/ConfirmDialog";
 import { PageBanners, PageHeading } from "../components/PageHeading";
@@ -17,6 +18,8 @@ interface PaintsPageProps {
   errors: string[];
   notice: string;
   showNotice: (message: string, duration?: number) => void;
+  /** Opens a paint's profile. */
+  onViewPaint: (paint: PaintRef) => void;
 }
 
 type Dialog = null | { type: "form"; paint: OwnedPaint | null; initial?: Partial<PaintInput> } | { type: "delete"; paint: OwnedPaint } | { type: "deleteMany" };
@@ -28,13 +31,30 @@ const usageText = (use: PaintUse | undefined) => {
 };
 
 /** My paints (what's on the shelf) and the shopping list worked out from it. */
-export function PaintsPage({ tab, archive, errors, notice, showNotice }: PaintsPageProps) {
+export function PaintsPage({ tab, archive, errors, notice, showNotice, onViewPaint }: PaintsPageProps) {
+  /** A click anywhere on a row opens the paint, except on the row's own controls. */
+  const openRow = (paint: PaintRef) => (event: { target: EventTarget }) => {
+    if (!(event.target as HTMLElement).closest("input, select, label, button, a")) onViewPaint(paint);
+  };
+  /** The paint's name as a button, so the profile opens from the keyboard too. */
+  const nameButton = (paint: PaintRef) => (
+    <button className="paint-open" onClick={() => onViewPaint(paint)} aria-label={`View paint ${paint.name}`}>{paint.name}</button>
+  );
   const [dialog, setDialog] = useState<Dialog>(null);
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<PaintStatus | null>(null);
   const { paints, mixes, recipes, busy } = archive;
 
   const uses = useMemo(() => paintsInUse(mixes, recipes), [mixes, recipes]);
+  const catalog = usePaintCatalog();
+  /**
+   * The colour to show and save for a paint that isn't on My paints yet: the built-in list's, when it
+   * knows the paint (a recipe step has no brand, so any single match counts), else whatever the mix had.
+   */
+  const swatchOf = (use: PaintUse) => {
+    const listed = catalog?.find(use.brand, use.name) ?? (use.brand ? undefined : catalog?.findByName(use.name).at(0));
+    return listed?.swatch ?? use.swatch;
+  };
   const shelf = useMemo(() => new PaintShelf(paints), [paints]);
   const shopping = useMemo(() => shoppingList(paints, uses), [paints, uses]);
   const unlisted = useMemo(() => uses.filter((use) => !shelf.find(use.brand, use.name)), [uses, shelf]);
@@ -84,14 +104,14 @@ export function PaintsPage({ tab, archive, errors, notice, showNotice }: PaintsP
   }
 
   async function addFromUse(use: PaintUse, status: PaintStatus) {
-    const saved = await archive.savePaint({ name: use.name, brand: use.brand, swatch: use.swatch || "#8593aa", status }, null);
+    const saved = await archive.savePaint({ name: use.name, brand: use.brand, swatch: swatchOf(use) || "#8593aa", status }, null);
     if (saved) showNotice(status === "want" ? `${use.name} added to your wishlist.` : `${use.name} added to My paints.`);
   }
 
   async function addAllUnlisted() {
     let added = 0;
     for (const use of unlisted) {
-      if (!await archive.savePaint({ name: use.name, brand: use.brand, swatch: use.swatch || "#8593aa", status: "have" }, null)) break;
+      if (!await archive.savePaint({ name: use.name, brand: use.brand, swatch: swatchOf(use) || "#8593aa", status: "have" }, null)) break;
       added += 1;
     }
     if (added) showNotice(`${plural(added, "paint")} added to My paints.`);
@@ -171,7 +191,9 @@ export function PaintsPage({ tab, archive, errors, notice, showNotice }: PaintsP
                           className={`paint-row status-${paint.status} ${selection.active ? "selecting" : ""} ${selection.isSelected(paint.id) ? "selected" : ""}`}
                           key={paint.id}
                           // In select mode the whole row picks the paint, except its own controls.
-                          onClick={selection.active ? (event) => { if (!(event.target as HTMLElement).closest("input, select, label, button")) selection.toggle(paint.id); } : undefined}
+                          onClick={selection.active
+                            ? (event) => { if (!(event.target as HTMLElement).closest("input, select, label, button")) selection.toggle(paint.id); }
+                            : openRow(paint)}
                         >
                           {selection.active && (
                             <label className="row-select">
@@ -179,7 +201,7 @@ export function PaintsPage({ tab, archive, errors, notice, showNotice }: PaintsP
                             </label>
                           )}
                           <span className="paint-swatch" style={{ backgroundColor: paint.swatch }} aria-hidden="true" />
-                          <span className="paint-row-copy"><strong>{paint.name}</strong><small>{usageText(usageOf(paint))}</small></span>
+                          <span className="paint-row-copy"><strong>{selection.active ? paint.name : nameButton(paint)}</strong><small>{usageText(usageOf(paint))}</small></span>
                           {!selection.active && <label className="select-control status-select">
                             <span className="sr-only">Status of {paint.name}</span>
                             <select value={paint.status} onChange={(event) => setStatus(paint, event.target.value as PaintStatus)} disabled={busy}>
@@ -231,9 +253,9 @@ export function PaintsPage({ tab, archive, errors, notice, showNotice }: PaintsP
               </div>
               <ul className="paint-rows unlisted">
                 {unlisted.map((use) => (
-                  <li className="paint-row" key={use.key}>
-                    <span className={`paint-swatch ${use.swatch ? "" : "unknown"}`} style={use.swatch ? { backgroundColor: use.swatch } : undefined} aria-hidden="true" />
-                    <span className="paint-row-copy"><strong>{use.name}</strong><small>{[use.brand, usageText(use)].filter(Boolean).join(" · ")}</small></span>
+                  <li className="paint-row" key={use.key} onClick={openRow(use)}>
+                    <span className={`paint-swatch ${swatchOf(use) ? "" : "unknown"}`} style={swatchOf(use) ? { backgroundColor: swatchOf(use) } : undefined} aria-hidden="true" />
+                    <span className="paint-row-copy"><strong>{nameButton(use)}</strong><small>{[use.brand, usageText(use)].filter(Boolean).join(" · ")}</small></span>
                     <span className="paint-row-actions wide">
                       <button className="sort-button" onClick={() => addFromUse(use, "have")} disabled={busy} aria-label={`I own ${use.name}`}><Check size={14} /> I own it</button>
                       <button className="sort-button" onClick={() => addFromUse(use, "want")} disabled={busy} aria-label={`Add ${use.name} to wishlist`}><ShoppingCart size={14} /> Wishlist</button>
@@ -251,13 +273,13 @@ export function PaintsPage({ tab, archive, errors, notice, showNotice }: PaintsP
               {shopping.map((item) => {
                 const name = item.kind === "missing" ? item.use.name : item.paint.name;
                 const brand = item.kind === "missing" ? item.use.brand : item.paint.brand;
-                const swatch = item.kind === "missing" ? item.use.swatch : item.paint.swatch;
+                const swatch = item.kind === "missing" ? swatchOf(item.use) : item.paint.swatch;
                 const reason = item.kind === "low" ? "Running low" : item.kind === "want" ? "Wishlist" : "Not on your shelf";
                 return (
-                  <li className={`paint-row shopping-${item.kind}`} key={item.kind === "missing" ? item.use.key : item.paint.id}>
+                  <li className={`paint-row shopping-${item.kind}`} key={item.kind === "missing" ? item.use.key : item.paint.id} onClick={openRow({ brand, name })}>
                     <span className={`paint-swatch ${swatch ? "" : "unknown"}`} style={swatch ? { backgroundColor: swatch } : undefined} aria-hidden="true" />
                     <span className="paint-row-copy">
-                      <strong>{name}</strong>
+                      <strong>{nameButton({ brand, name })}</strong>
                       <small>{[brand, item.use ? usageText(item.use) : ""].filter(Boolean).join(" · ")}</small>
                     </span>
                     <span className={`shopping-reason reason-${item.kind}`}>{reason}</span>

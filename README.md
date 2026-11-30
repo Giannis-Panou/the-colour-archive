@@ -46,6 +46,8 @@ The screenshots use [`sample-workshop.json`](sample-workshop.json), so you can i
 - **Recipes:** a whole paint scheme in order: primer, base, wash, shade, layer, highlight, glaze and so on. Each step uses a saved mix or a single paint, with an optional note. Steps can be reordered.
 - **Projects:** a model or an army. Link the recipes and mixes it uses, and keep up to 12 progress photos with captions.
 - **My paints:** the paints you own, grouped by brand, each marked as on the shelf, running low or wishlist. One click adds the paints your mixes already use. Paint names autocomplete in the mix form and fill in the brand.
+- **Paint profiles:** click a paint on My paints, the shopping list, a mix or a recipe to see its colour, brand and range, and every mix (with drops), recipe, collection and project that uses it. Change its status, or add a paint you don't own yet, from there.
+- **Paint colours filled in for you:** start typing a paint name and the app suggests matches from a built-in list of 3,768 paints from The Army Painter, Citadel, Vallejo, AK Interactive, Scale75 and Pro Acryl, each with its swatch. Picking one, or typing an exact name for the chosen brand, fills in the colour. The colours come from the community-made [miniature-paints](https://github.com/Arcturus5404/miniature-paints) list (MIT); no brand publishes official colour values, so they are approximate and you can always change them. Paints the list doesn't have yet, such as new releases, work as before: you pick the colour yourself.
 - **Not owned:** once My paints has something on it, mixes and recipes mark any paint you don't own.
 - **Shopping list:** paints running low, wishlist paints, and paints your mixes need that aren't on your shelf. **Bought** moves a paint onto the shelf, and **Copy list** copies it as plain text for a note or a message.
 
@@ -146,18 +148,19 @@ npm run lint        # ESLint, including the React Hooks rules
 npm test            # Vitest unit tests (validation, backups, share links, both stores)
 npm run test:e2e    # Playwright browser tests
 npm run test:live   # Playwright tests against the real Supabase project
+npm run paints:update  # rebuild the built-in paint list (see scripts/build-paint-catalog.mjs)
 ```
 
 | Suite | Tests | What it covers |
 |---|---|---|
-| Unit (`src/**/*.test.ts`) | 79 | Validation, backups (old and new versions), compressed links (including a "zip bomb" link), both stores, rollback when browser storage is full, CIEDE2000 against published reference values, colour families, paint matching and the shopping list, both sample files |
+| Unit (`src/**/*.test.ts`) | 88 | Validation, backups (old and new versions), compressed links (including a "zip bomb" link), both stores, rollback when browser storage is full, CIEDE2000 against published reference values, colour families, paint matching and the shopping list, both sample files, the built-in paint list (lookup, brand spellings, search order), where a paint is used |
 | `e2e/archive.spec.ts` | 32 | The whole app signed out: mixes, photo sampling by mouse and keyboard, collections, search, sort, sharing, backups, addresses, phone layout |
-| `e2e/workshop.spec.ts` | 23 | Favourites, colour and paint filters, colour matching, My paints, the shopping list, recipes, projects with photos, the theme switch, phone tabs |
+| `e2e/workshop.spec.ts` | 34 | Favourites, colour and paint filters, colour matching, mix details, paint profiles, select mode, paint suggestions and colours from the built-in list, My paints, the shopping list, recipes, projects with photos, the theme switch, phone tabs |
 | `e2e/account.spec.ts` | 13 | Sign-in dialog, profile page and sign-out against a mocked account; keyboard focus in dialogs; a database without the latest update |
 | `e2e/security.spec.ts` | 16 | The production build under the `netlify.toml` headers: script injection (including in recipes, projects and paints), prototype pollution, frame blocking, no policy violations, the manifest, opening offline |
 | `e2e/live/cloud.spec.ts` | 10 | Against Supabase: sync, stored photos, short links with photos, imports, export, profile |
 | `e2e/live/database-security.spec.ts` | 6 | Against Supabase: row-level security between two users, private photos, SQL injection |
-| `e2e/live/workshop.spec.ts` | 6 | Against Supabase: favourites, paints, recipes and projects with photos saved to an account; row-level security and database checks on the new tables |
+| `e2e/live/workshop.spec.ts` | 7 | Against Supabase: favourites, paints, recipes and projects with photos saved to an account; row-level security and database checks on the new tables |
 
 - **Browser tests** (`e2e/`) start the dev server themselves. The security suite also builds the app and serves the production build.
 - **Live tests** (`e2e/live/`) use throwaway anonymous accounts on your Supabase project and delete everything they create.
@@ -170,6 +173,8 @@ npm run test:live   # Playwright tests against the real Supabase project
 ```
 ├── index.html                # HTML entry, fonts, manifest and meta tags
 ├── public/                   # sw.js (service worker), manifest, icons, theme.js
+├── scripts/                  # build-paint-catalog.mjs: the built-in paint list
+├── THIRD_PARTY_NOTICES.md    # Licences for included third-party material
 ├── docs/screenshots/         # The screenshots in this README
 ├── netlify.toml              # Netlify build, SPA redirect, security and cache headers
 ├── vite.config.ts            # Vite + React; Vitest settings
@@ -184,6 +189,7 @@ npm run test:live   # Playwright tests against the real Supabase project
     ├── main.tsx              # React root and router
     ├── App.tsx               # Routes, layout and the one open dialog
     ├── types.ts              # Mix, Collection, Recipe, Project, OwnedPaint, Archive, share types
+    ├── data/                 # paint-catalog.json: the built-in paint list (generated, see scripts/)
     ├── pages/                # ArchivePage, CollectionsPage, RecipesPage, ProjectsPage, ProjectPage, PaintsPage, ProfilePage
     ├── components/
     │   ├── Modal.tsx         # Accessible dialog: focus trap, Escape, scroll lock, focus return
@@ -206,6 +212,7 @@ npm run test:live   # Playwright tests against the real Supabase project
     ├── lib/
     │   ├── stores/           # ArchiveStore interface, localStore (browser), cloudStore (Supabase)
     │   ├── color.ts          # CIEDE2000 colour difference, colour families, hue sorting
+    │   ├── paintCatalog.ts   # The built-in paint list: search and exact-name lookup
     │   ├── paints.ts         # Which paints you own, which are used, the shopping list
     │   ├── archive.ts        # Empty and partial archives
     │   ├── sharing.ts        # Short, compressed and old share links
@@ -251,6 +258,10 @@ npm run test:live   # Playwright tests against the real Supabase project
   - SQL injection is tried through the share lookup, filters, sorting, column lists and saved text, including time-delay payloads.
   - Hostile share links and backups are opened under the real security headers.
 - **Dependency audit:** `npm audit --omit=dev` reports no vulnerabilities in what the site ships. A moderate advisory in `minimatch` comes only from the linter (typescript-eslint). It runs on developers' machines, never in the built site or in Netlify's build.
+
+## Credits
+
+Paint names and colours come from the [miniature-paints](https://github.com/Arcturus5404/miniature-paints) list by the Miniature Painter Pro team (MIT License, Copyright (c) 2022 Rick Fleuren). Paint and brand names belong to their owners. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for the full licence texts.
 
 ## Deployment
 

@@ -1,6 +1,6 @@
 import { Pencil, Trash2 } from "lucide-react";
 import type { Mix, Recipe } from "../../types";
-import type { PaintShelf } from "../../lib/paints";
+import type { PaintRef, PaintShelf } from "../../lib/paints";
 
 interface RecipeCardProps {
   recipe: Recipe;
@@ -10,10 +10,12 @@ interface RecipeCardProps {
   onDelete?: (recipe: Recipe) => void;
   /** Opens a step's mix. */
   onViewMix?: (mix: Mix) => void;
+  /** Opens a single paint's profile. */
+  onViewPaint?: (paint: PaintRef) => void;
 }
 
 /** A recipe's steps in painting order, each with the colour it uses. */
-export function RecipeCard({ recipe, mixesById, shelf, onEdit, onDelete, onViewMix }: RecipeCardProps) {
+export function RecipeCard({ recipe, mixesById, shelf, onEdit, onDelete, onViewMix, onViewPaint }: RecipeCardProps) {
   return (
     <article className="recipe-card">
       <div className="recipe-strip" aria-hidden="true">
@@ -50,7 +52,9 @@ export function RecipeCard({ recipe, mixesById, shelf, onEdit, onDelete, onViewM
                   <strong className={step.mixId && !mix ? "step-gone" : ""}>
                     {mix && onViewMix
                       ? <button className="step-mix-link" onClick={() => onViewMix(mix)} title={`View ${mix.name}`}>{label}</button>
-                      : label}
+                      : !step.mixId && onViewPaint && step.paint.trim()
+                        ? <button className="step-mix-link" onClick={() => onViewPaint({ brand: owned?.brand ?? "", name: step.paint })} aria-label={`View paint ${step.paint}`}>{label}</button>
+                        : label}
                     {mix && <span className="step-kind">mix</span>}
                     {missing && <span className="missing-paint" title="Not on My paints">not owned</span>}
                   </strong>

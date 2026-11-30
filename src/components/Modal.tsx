@@ -47,6 +47,8 @@ export function Modal({ onClose, labelledBy, describedBy, className, backdropCla
 
     function handleKeyDown(event: KeyboardEvent) {
       if (openStack[openStack.length - 1] !== id || !dialog) return;
+      // A control inside the dialog used this Escape itself (e.g. closing a suggestion list).
+      if (event.key === "Escape" && event.defaultPrevented) return;
       if (event.key === "Escape") {
         event.preventDefault();
         onCloseRef.current();

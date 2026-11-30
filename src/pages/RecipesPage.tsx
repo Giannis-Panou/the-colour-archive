@@ -2,7 +2,7 @@ import { BookOpen, LoaderCircle, Plus, Search, Trash2, X } from "lucide-react";
 import { useMemo, useState } from "react";
 import type { Mix, Recipe, RecipeInput } from "../types";
 import type { ArchiveApi } from "../hooks/useArchive";
-import type { PaintShelf } from "../lib/paints";
+import type { PaintRef, PaintShelf } from "../lib/paints";
 import { ConfirmDialog } from "../components/ConfirmDialog";
 import { PageBanners, PageHeading } from "../components/PageHeading";
 import { RecipeCard } from "../components/recipes/RecipeCard";
@@ -15,10 +15,11 @@ interface RecipesPageProps {
   notice: string;
   showNotice: (message: string) => void;
   onViewMix: (mix: Mix) => void;
+  onViewPaint: (paint: PaintRef) => void;
 }
 
 /** Paint schemes: ordered steps from primer to varnish, each using a mix or a single paint. */
-export function RecipesPage({ archive, shelf, errors, notice, showNotice, onViewMix }: RecipesPageProps) {
+export function RecipesPage({ archive, shelf, errors, notice, showNotice, onViewMix, onViewPaint }: RecipesPageProps) {
   const [editing, setEditing] = useState<{ recipe: Recipe | null } | null>(null);
   const [deleting, setDeleting] = useState<Recipe | null>(null);
   const [query, setQuery] = useState("");
@@ -85,7 +86,7 @@ export function RecipesPage({ archive, shelf, errors, notice, showNotice, onView
           <div className="archive-loading" role="status"><LoaderCircle size={22} className="spin" /><span>Loading your recipes…</span></div>
         ) : visible.length > 0 ? (
           <div className="recipe-grid">
-            {visible.map((recipe) => <RecipeCard key={recipe.id} recipe={recipe} mixesById={mixesById} shelf={shelf} onEdit={openForm} onDelete={setDeleting} onViewMix={onViewMix} />)}
+            {visible.map((recipe) => <RecipeCard key={recipe.id} recipe={recipe} mixesById={mixesById} shelf={shelf} onEdit={openForm} onDelete={setDeleting} onViewMix={onViewMix} onViewPaint={onViewPaint} />)}
           </div>
         ) : archive.recipes.length > 0 ? (
           <div className="empty-search">

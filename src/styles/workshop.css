@@ -558,3 +558,49 @@ textarea.text-input { height: auto; min-height: 76px; }
   .workshop-nav { gap: 3px; }
 }
 .collection-card .project-cover > svg { color: var(--muted); }
+
+/* ---------- Paint names from the built-in list ---------- */
+.paint-name-field { position: relative; }
+.paint-suggestions {
+  position: absolute; top: calc(100% + 4px); left: 0; right: 0; z-index: 5; max-height: 300px; overflow-y: auto;
+  margin: 0; padding: 4px; list-style: none; border: 1px solid var(--line-strong); border-radius: var(--radius);
+  background: var(--card); box-shadow: 0 14px 34px -14px rgba(25,34,29,.35);
+}
+.paint-suggestions li { min-height: var(--control-h); padding: 5px 8px; display: flex; align-items: center; gap: 10px; border-radius: 4px; cursor: pointer; }
+.paint-suggestions li.active { background: var(--green-light); }
+.suggestion-swatch { width: 22px; height: 22px; flex: none; border: 1px solid rgba(0,0,0,.12); border-radius: 50%; }
+.suggestion-copy { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.suggestion-copy strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-2); font-size: 13px; font-weight: 600; }
+.suggestion-copy small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-size: 11px; font-weight: 400; }
+.swatch-source { color: var(--muted); font-size: 11px; font-weight: 400; line-height: 1.45; }
+.catalog-credit { max-width: 220px; color: var(--muted); font-size: 10px; line-height: 1.4; }
+/* From tablets up the paint form is a small window: let the suggestion list hang over its edge rather
+   than be clipped. On phones the form is a full-screen sheet that scrolls, so the list stays inside. */
+@media (min-width: 600px) {
+  .paint-modal, .paint-modal .collection-form-content { overflow: visible; }
+}
+
+/* ---------- Paint profiles ---------- */
+.paint-rows .paint-row:not(.selecting) { cursor: pointer; }
+.paint-open { max-width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
+.paint-row:hover .paint-open, .paint-open:focus-visible { color: var(--green); text-decoration: underline; text-underline-offset: 3px; }
+.paint-detail-image.unknown { background: var(--unknown-swatch); }
+.paint-detail-image::before { display: none; }
+.paint-status-tag { padding: 2px 7px; border-radius: 4px; background: var(--chip); color: var(--muted); font: 10px var(--mono); letter-spacing: .4px; text-transform: uppercase; }
+.paint-status-tag.status-have { background: var(--green-light); color: var(--green); }
+.paint-status-tag.status-low { background: var(--accent-light); color: var(--accent-text); }
+.paint-status-tag.status-none { background: var(--danger-light); color: var(--danger-text); }
+.mix-detail-heading .swatch-source { margin: 6px 0 0; }
+.paint-detail-list { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
+.paint-detail-row {
+  width: 100%; min-height: var(--control-h); padding: 6px 0; display: flex; align-items: center; gap: 10px;
+  border: 0; border-top: 1px dashed var(--line); background: none; color: var(--ink-2); font: inherit; text-align: left; cursor: pointer;
+}
+.paint-detail-list li:first-child .paint-detail-row { border-top: 0; }
+.paint-detail-row strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; font-weight: 600; }
+.paint-detail-row small { margin-left: auto; flex: none; max-width: 55%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-size: 11px; }
+.paint-detail-row > svg { flex: none; color: var(--muted); }
+.paint-detail-row:hover strong { color: var(--green); }
+.paint-detail-empty { margin-top: 16px; }
+.paint-detail-credit { margin: 18px 0 0; max-width: none; }
+.paint-detail .mix-detail-footer .status-select { height: var(--control-h); margin-left: 0; }

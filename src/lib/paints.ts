@@ -1,4 +1,4 @@
-import type { Mix, OwnedPaint, PaintStatus, Recipe } from "../types";
+import type { Archive, Collection, Mix, OwnedPaint, Paint, PaintStatus, Project, Recipe } from "../types";
 import { paintKey } from "./validation";
 
 export const STATUS_LABELS: Record<PaintStatus, string> = { have: "On the shelf", low: "Running low", want: "Wishlist" };
@@ -101,4 +101,54 @@ export function shoppingListText(items: ShoppingItem[]): string {
   return ["Paint shopping list", ...items.map((item) => (item.kind === "missing"
     ? line(item.use.name, item.use.brand, "not on my shelf")
     : line(item.paint.name, item.paint.brand, item.kind === "low" ? "running low" : "wishlist")))].join("\n");
+}
+
+/** A paint to show, by brand and name. The brand is "" for a single paint in a recipe step. */
+export interface PaintRef {
+  brand: string;
+  name: string;
+}
+
+/** Everywhere a paint is used, directly or through a mix. */
+export interface PaintUsage {
+  /** Mixes with the paint in their recipe, and how many drops. */
+  mixes: { mix: Mix; drops: string }[];
+  /** Recipes that use the paint, and how: a step painted with it, or a step using a mix that contains it. */
+  recipes: { recipe: Recipe; how: string[] }[];
+  /** Collections holding one of those mixes. */
+  collections: Collection[];
+  /** Projects linked to one of those mixes or recipes. */
+  projects: Project[];
+}
+
+/**
+ * Where a paint is used. Mix paints match by brand and name (by name alone when the brand isn't
+ * known); recipe steps only record a paint's name, so they match by name.
+ */
+export function paintUsage(ref: PaintRef, archive: Pick<Archive, "mixes" | "recipes" | "collections" | "projects">): PaintUsage {
+  const byName = nameKey(ref.name);
+  const key = ref.brand.trim() ? paintKey(ref.brand, ref.name) : null;
+  const matches = (paint: Paint) => (key ? paintKey(paint.brand, paint.name) === key : nameKey(paint.name) === byName);
+
+  const mixes = archive.mixes.flatMap((mix) => {
+    const paint = mix.paints.find(matches);
+    return paint ? [{ mix, drops: paint.drops }] : [];
+  });
+  const mixNames = new Map(mixes.map(({ mix }) => [mix.id, mix.name]));
+
+  const recipes = archive.recipes.flatMap((recipe) => {
+    const how = recipe.steps.flatMap((step) => {
+      if (step.mixId) return mixNames.has(step.mixId) ? [`${step.role} · in ${mixNames.get(step.mixId)}`] : [];
+      return nameKey(step.paint) === byName ? [step.role] : [];
+    });
+    return how.length ? [{ recipe, how }] : [];
+  });
+  const recipeIds = new Set(recipes.map(({ recipe }) => recipe.id));
+
+  return {
+    mixes,
+    recipes,
+    collections: archive.collections.filter((collection) => collection.mixIds.some((id) => mixNames.has(id))),
+    projects: archive.projects.filter((project) => project.mixIds.some((id) => mixNames.has(id)) || project.recipeIds.some((id) => recipeIds.has(id))),
+  };
 }

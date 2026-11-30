@@ -1,6 +1,7 @@
 import { Check, ChevronDown, ImagePlus, LoaderCircle, Plus, X } from "lucide-react";
 import { useCallback, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import type { Mix, MixInput, OwnedPaint, Paint } from "../../types";
+import { usePaintCatalog } from "../../hooks/usePaintCatalog";
 import { preparePhoto } from "../../lib/images";
 import { DEFAULT_BRANDS } from "../../lib/paints";
 import { Modal } from "../Modal";
@@ -38,19 +39,50 @@ export function MixForm({ mix, ownedPaints, busy, saveError, onSave, onClose }: 
     ...(mix?.paints.map((paint) => paint.brand) || []),
     "Other",
   ])], [ownedPaints, mix]);
-  const suggestions = useMemo(() => [...ownedPaints].sort((a, b) => a.name.localeCompare(b.name)), [ownedPaints]);
+  const catalog = usePaintCatalog();
+  // The row being typed in, so the suggestions follow what's typed there and its brand.
+  const [typing, setTyping] = useState<{ name: string; brand: string }>({ name: "", brand: "" });
+  const suggestions = useMemo(() => {
+    const owned = [...ownedPaints].sort((a, b) => a.name.localeCompare(b.name)).map((paint) => ({ key: `own-${paint.id}`, name: paint.name, label: `${paint.brand} · on your shelf` }));
+    const ownedNames = new Set(owned.map((paint) => paint.name.toLowerCase()));
+    const listed = (catalog?.search(typing.name, typing.brand, 8) ?? [])
+      .filter((paint) => !ownedNames.has(paint.name.toLowerCase()))
+      .map((paint) => ({ key: `list-${paint.brand}-${paint.name}`, name: paint.name, label: [paint.brand, paint.range].filter(Boolean).join(" · ") }));
+    return [...owned, ...listed];
+  }, [ownedPaints, catalog, typing]);
 
   function updatePaint(index: number, key: keyof Paint, value: string) {
     setPaints((current) => current.map((paint, paintIndex) => (paintIndex === index ? { ...paint, [key]: value } : paint)));
   }
 
-  /** Typing or picking a paint from My paints fills in its brand and swatch. */
+  /**
+   * Fills in a paint's brand and swatch from what's known about its name: My paints first (your own
+   * colours), then the built-in paint list for the chosen brand, then the list's only paint with
+   * that name in any brand.
+   */
+  function knownPaint(name: string, brand: string): Partial<Paint> {
+    const owned = ownedPaints.filter((paint) => paint.name.trim().toLowerCase() === name.trim().toLowerCase());
+    if (owned.length === 1) return { brand: owned[0].brand, swatch: owned[0].swatch };
+    const listed = catalog?.find(brand, name);
+    if (listed) return { swatch: listed.swatch };
+    const anyBrand = catalog?.findByName(name) ?? [];
+    if (anyBrand.length === 1 && brands.includes(anyBrand[0].brand)) return { brand: anyBrand[0].brand, swatch: anyBrand[0].swatch };
+    return {};
+  }
+
   function updatePaintName(index: number, value: string) {
-    const matches = ownedPaints.filter((paint) => paint.name.trim().toLowerCase() === value.trim().toLowerCase());
-    const match = matches.length === 1 ? matches[0] : null;
+    setTyping({ name: value, brand: paints[index]?.brand ?? "" });
     setPaints((current) => current.map((paint, paintIndex) => (paintIndex === index
-      ? { ...paint, name: value, ...(match ? { brand: match.brand, swatch: match.swatch } : {}) }
+      ? { ...paint, name: value, ...knownPaint(value, paint.brand) }
       : paint)));
+  }
+
+  function updatePaintBrand(index: number, value: string) {
+    setPaints((current) => current.map((paint, paintIndex) => {
+      if (paintIndex !== index) return paint;
+      const listed = catalog?.find(value, paint.name);
+      return { ...paint, brand: value, ...(listed ? { swatch: listed.swatch } : {}) };
+    }));
   }
 
   async function handleImage(event: ChangeEvent<HTMLInputElement>) {
@@ -110,9 +142,9 @@ export function MixForm({ mix, ownedPaints, busy, saveError, onSave, onClose }: 
             {paints.map((paint, index) => (
               <div className="ingredient-row" key={index}>
                 <span className="ingredient-index">{String(index + 1).padStart(2, "0")}</span>
-                <label className="ingredient-input paint-field"><span className="sr-only">Paint name</span><input value={paint.name} onChange={(event) => updatePaintName(index, event.target.value)} placeholder="Paint name" maxLength={50} list={suggestions.length ? "owned-paint-names" : undefined} autoComplete="off" /></label>
+                <label className="ingredient-input paint-field"><span className="sr-only">Paint name</span><input value={paint.name} onChange={(event) => updatePaintName(index, event.target.value)} onFocus={() => setTyping({ name: paint.name, brand: paint.brand })} placeholder="Paint name" maxLength={50} list={suggestions.length ? "paint-name-suggestions" : undefined} autoComplete="off" /></label>
                 <label className="ingredient-input brand-field"><span className="sr-only">Paint brand</span>
-                  <select value={paint.brand} onChange={(event) => updatePaint(index, "brand", event.target.value)}>{brands.map((brand) => <option key={brand}>{brand}</option>)}</select>
+                  <select value={paint.brand} onChange={(event) => updatePaintBrand(index, event.target.value)}>{brands.map((brand) => <option key={brand}>{brand}</option>)}</select>
                   <ChevronDown size={15} className="select-chevron" aria-hidden="true" />
                 </label>
                 <label className="ingredient-input drops-field"><span className="sr-only">Number of drops</span><input type="number" min="1" step="1" value={paint.drops} onChange={(event) => updatePaint(index, "drops", event.target.value)} /><small>drops</small></label>
@@ -120,8 +152,8 @@ export function MixForm({ mix, ownedPaints, busy, saveError, onSave, onClose }: 
             ))}
           </div>
           {suggestions.length > 0 && (
-            <datalist id="owned-paint-names">
-              {suggestions.map((paint) => <option key={paint.id} value={paint.name}>{paint.brand}</option>)}
+            <datalist id="paint-name-suggestions">
+              {suggestions.map((paint) => <option key={paint.key} value={paint.name}>{paint.label}</option>)}
             </datalist>
           )}
           <button className="add-paint-button" type="button" onClick={() => setPaints((current) => [...current, { ...NEW_PAINT, swatch: "#ad8064" }])}><Plus size={15} /> Add another paint</button>

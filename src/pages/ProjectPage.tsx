@@ -3,7 +3,7 @@ import { useMemo, useRef, useState, type ChangeEvent } from "react";
 import { Link, Navigate, useNavigate, useParams } from "react-router";
 import type { Mix, ProjectInput, ProjectPhoto } from "../types";
 import type { ArchiveApi } from "../hooks/useArchive";
-import type { PaintShelf } from "../lib/paints";
+import type { PaintRef, PaintShelf } from "../lib/paints";
 import { preparePhoto } from "../lib/images";
 import { ConfirmDialog } from "../components/ConfirmDialog";
 import { Modal } from "../components/Modal";
@@ -24,12 +24,13 @@ interface ProjectPageProps {
   notice: string;
   showNotice: (message: string) => void;
   onViewMix: (mix: Mix) => void;
+  onViewPaint: (paint: PaintRef) => void;
 }
 
 type Dialog = null | { type: "edit" } | { type: "delete" } | { type: "addPhoto"; image: string } | { type: "viewPhoto"; photo: ProjectPhoto } | { type: "deletePhoto"; photo: ProjectPhoto };
 
 /** One project: its recipes, its mixes and its progress photos. */
-export function ProjectPage({ archive, shelf, errors, notice, showNotice, onViewMix }: ProjectPageProps) {
+export function ProjectPage({ archive, shelf, errors, notice, showNotice, onViewMix, onViewPaint }: ProjectPageProps) {
   const { projectId } = useParams();
   const navigate = useNavigate();
   const [dialog, setDialog] = useState<Dialog>(null);
@@ -153,7 +154,7 @@ export function ProjectPage({ archive, shelf, errors, notice, showNotice, onView
         </div>
         {recipes.length ? (
           <div className="recipe-grid">
-            {recipes.map((recipe) => <RecipeCard key={recipe.id} recipe={recipe} mixesById={mixesById} shelf={shelf} onViewMix={onViewMix} />)}
+            {recipes.map((recipe) => <RecipeCard key={recipe.id} recipe={recipe} mixesById={mixesById} shelf={shelf} onViewMix={onViewMix} onViewPaint={onViewPaint} />)}
           </div>
         ) : (
           <p className="section-empty">No recipes linked yet. <button className="text-button" onClick={() => setDialog({ type: "edit" })}>Choose recipes</button></p>

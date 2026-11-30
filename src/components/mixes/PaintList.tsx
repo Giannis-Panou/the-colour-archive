@@ -1,11 +1,11 @@
-import type { MixInput } from "../../types";
+import type { MixInput, Paint } from "../../types";
 import type { PaintShelf } from "../../lib/paints";
 
 /**
  * Title row with the paint count, then one line per paint with its brand and drops.
  * With a shelf (My paints), paints that aren't on it are marked.
  */
-export function PaintList({ mix, shelf }: { mix: MixInput; shelf?: PaintShelf }) {
+export function PaintList({ mix, shelf, onViewPaint }: { mix: MixInput; shelf?: PaintShelf; onViewPaint?: (paint: Paint) => void }) {
   const checkShelf = shelf && !shelf.isEmpty;
   return (
     <>
@@ -19,7 +19,9 @@ export function PaintList({ mix, shelf }: { mix: MixInput; shelf?: PaintShelf })
           return (
             <div className={`paint-line ${missing ? "missing" : ""}`} key={`${paint.name}-${index}`}>
               <span className="paint-name">
-                {paint.name || "Untitled paint"}
+                {onViewPaint && paint.name.trim()
+                  ? <button className="step-mix-link" onClick={() => onViewPaint(paint)} aria-label={`View paint ${paint.name}`}>{paint.name}</button>
+                  : paint.name || "Untitled paint"}
                 {missing && <span className="missing-paint" title="Not on My paints">not owned</span>}
               </span>
               <span className="paint-brand">{paint.brand}</span>

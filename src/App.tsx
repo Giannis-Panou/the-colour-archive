@@ -1,7 +1,7 @@
 import { Trash2, Upload } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Navigate, Route, Routes, useLocation, useMatch, useNavigate } from "react-router";
-import type { Archive, Collection, CollectionInput, ImportMode, Mix, MixInput, ShareLinkResult, ShareTarget } from "./types";
+import type { Archive, Collection, CollectionInput, ImportMode, Mix, MixInput, OwnedPaint, PaintInput, PaintStatus, ShareLinkResult, ShareTarget } from "./types";
 import { SetPasswordDialog } from "./components/auth/SetPasswordDialog";
 import { SignInDialog } from "./components/auth/SignInDialog";
 import { CollectionForm } from "./components/collections/CollectionForm";
@@ -10,6 +10,8 @@ import { Sidebar } from "./components/layout/Sidebar";
 import { Topbar } from "./components/layout/Topbar";
 import { MatchDialog } from "./components/mixes/MatchDialog";
 import { MixDetail } from "./components/mixes/MixDetail";
+import { PaintDetail } from "./components/paints/PaintDetail";
+import { PaintForm } from "./components/paints/PaintForm";
 import { MixForm } from "./components/mixes/MixForm";
 import { ShareDialog } from "./components/sharing/ShareDialog";
 import { SharedPage } from "./components/sharing/SharedPage";
@@ -22,7 +24,7 @@ import { completeArchive, isArchiveEmpty } from "./lib/archive";
 import { createBackupFile, downloadBlob, MAX_BACKUP_FILE_SIZE, parseBackup } from "./lib/backup";
 import { imageToDataUrl } from "./lib/images";
 import { isSidebarScreen } from "./lib/media";
-import { paintsInUse, PaintShelf, shoppingList } from "./lib/paints";
+import { paintsInUse, PaintShelf, shoppingList, STATUS_LABELS, type PaintRef } from "./lib/paints";
 import { createCompressedLink, createShortLink, sharedMixes } from "./lib/sharing";
 import { clearLocalArchive, describeCounts, readLocalArchive } from "./lib/stores/localStore";
 import { hasStoredSession } from "./lib/supabase";
@@ -57,6 +59,7 @@ type Dialog =
   | { type: "import"; archive: Archive }
   | { type: "share"; target: ShareTarget }
   | { type: "match" }
+  | { type: "paint"; paint: OwnedPaint }
   | { type: "signIn" };
 
 export default function App() {
@@ -73,7 +76,10 @@ export default function App() {
   // The mix details window opens on top of whatever is open (e.g. Match a colour), so it has its own state.
   const [viewingMixId, setViewingMixId] = useState<string | null>(null);
   const viewingMix = archive.mixes.find((mix) => mix.id === viewingMixId) ?? null;
-  const viewMix = useCallback((mix: Mix) => setViewingMixId(mix.id), []);
+  // A paint's profile works the same way. Moving between a mix and a paint swaps one window for the other.
+  const [viewingPaint, setViewingPaint] = useState<PaintRef | null>(null);
+  const viewMix = useCallback((mix: Mix) => { setViewingPaint(null); setViewingMixId(mix.id); }, []);
+  const viewPaint = useCallback((paint: PaintRef) => { setViewingMixId(null); setViewingPaint(paint); }, []);
   const [sidebarOpen, setSidebarOpen] = useState(isSidebarScreen);
   const [shareError, setShareError] = useState("");
   const [backupError, setBackupError] = useState("");
@@ -142,6 +148,25 @@ export default function App() {
   async function toggleFavorite(mix: Mix) {
     const saved = await archive.setFavorite(mix, !mix.favorite);
     if (saved) showNotice(saved.favorite ? `“${mix.name}” added to favourites.` : `“${mix.name}” removed from favourites.`);
+  }
+
+  // ---------- Paints (from a paint's profile) ----------
+  async function setPaintStatus(paint: OwnedPaint, status: PaintStatus) {
+    if (await archive.savePaint({ ...paint, status }, paint)) showNotice(`${paint.name}: ${STATUS_LABELS[status].toLowerCase()}.`);
+  }
+
+  async function addPaint(paint: PaintRef & { swatch: string }, status: PaintStatus) {
+    const saved = await archive.savePaint({ name: paint.name, brand: paint.brand, swatch: paint.swatch, status }, null);
+    if (saved) showNotice(status === "want" ? `${paint.name} added to your wishlist.` : `${paint.name} added to My paints.`);
+  }
+
+  async function savePaintEdit(values: PaintInput) {
+    if (dialog?.type !== "paint") return;
+    const saved = await archive.savePaint(values, dialog.paint);
+    if (!saved) return;
+    setDialog(null);
+    showNotice("Paint updated.");
+    setViewingPaint({ brand: saved.brand, name: saved.name });
   }
 
   // ---------- Collections ----------
@@ -356,11 +381,11 @@ export default function App() {
                 />
               )}
             />
-            <Route path="/recipes" element={<RecipesPage archive={archive} shelf={shelf} errors={accountBanner} notice={notice} showNotice={showNotice} onViewMix={viewMix} />} />
+            <Route path="/recipes" element={<RecipesPage archive={archive} shelf={shelf} errors={accountBanner} notice={notice} showNotice={showNotice} onViewMix={viewMix} onViewPaint={viewPaint} />} />
             <Route path="/projects" element={<ProjectsPage archive={archive} errors={accountBanner} notice={notice} showNotice={showNotice} />} />
-            <Route path="/projects/:projectId" element={<ProjectPage archive={archive} shelf={shelf} errors={accountBanner} notice={notice} showNotice={showNotice} onViewMix={viewMix} />} />
-            <Route path="/paints" element={<PaintsPage key="shelf" tab="shelf" archive={archive} errors={accountBanner} notice={notice} showNotice={showNotice} />} />
-            <Route path="/paints/shopping" element={<PaintsPage key="shopping" tab="shopping" archive={archive} errors={accountBanner} notice={notice} showNotice={showNotice} />} />
+            <Route path="/projects/:projectId" element={<ProjectPage archive={archive} shelf={shelf} errors={accountBanner} notice={notice} showNotice={showNotice} onViewMix={viewMix} onViewPaint={viewPaint} />} />
+            <Route path="/paints" element={<PaintsPage key="shelf" tab="shelf" archive={archive} errors={accountBanner} notice={notice} showNotice={showNotice} onViewPaint={viewPaint} />} />
+            <Route path="/paints/shopping" element={<PaintsPage key="shopping" tab="shopping" archive={archive} errors={accountBanner} notice={notice} showNotice={showNotice} onViewPaint={viewPaint} />} />
             <Route
               path="/profile"
               element={!auth.ready ? null : auth.user ? (
@@ -493,7 +518,31 @@ export default function App() {
           // Editing or sharing replaces whatever was open underneath, such as Match a colour.
           onEdit={(mix) => { setViewingMixId(null); openMixForm(mix); }}
           onShare={(mix) => { setViewingMixId(null); share({ kind: "mix", title: mix.name, mixes: [mix] }); }}
+          onViewPaint={viewPaint}
           onClose={() => setViewingMixId(null)}
+        />
+      )}
+      {viewingPaint && (
+        <PaintDetail
+          paint={viewingPaint}
+          archive={archive.archive}
+          shelf={shelf}
+          busy={busy}
+          onViewMix={viewMix}
+          onEdit={(paint) => { setViewingPaint(null); archive.setError(""); setDialog({ type: "paint", paint }); }}
+          onSetStatus={setPaintStatus}
+          onAdd={addPaint}
+          onClose={() => setViewingPaint(null)}
+        />
+      )}
+      {dialog?.type === "paint" && (
+        <PaintForm
+          paint={dialog.paint}
+          paints={archive.paints}
+          busy={busy}
+          saveError={dialogError}
+          onSave={savePaintEdit}
+          onClose={() => { if (!busy) closeDialog(); }}
         />
       )}
       {auth.recovering && (

@@ -206,6 +206,42 @@ test("paints can be added from the mixes and by hand", async () => {
   await page.keyboard.press("Escape");
 });
 
+test("the paint form suggests paints from the built-in list and fills in their colour", async () => {
+  await page.getByRole("button", { name: /Add paint/ }).first().click();
+  const dialog = page.getByRole("dialog");
+  const name = dialog.getByRole("combobox", { name: "Paint name" });
+  await name.fill("hexed vi");
+  const suggestions = dialog.getByRole("listbox", { name: "Paints from the built-in list" });
+  await expect(suggestions.getByRole("option").first()).toContainText("Hexed Violet");
+  await expect(suggestions.getByRole("option").first()).toContainText("The Army Painter · Warpaints Fanatic");
+  // Escape closes the suggestions, not the form.
+  await name.press("Escape");
+  await expect(suggestions).toHaveCount(0);
+  await expect(dialog).toBeVisible();
+  // Picking a suggestion with the keyboard fills in the name, brand and colour.
+  await name.press("ArrowDown");
+  await name.press("Enter");
+  await expect(name).toHaveValue("Hexed Violet");
+  await expect(dialog.getByLabel("Brand")).toHaveValue("The Army Painter");
+  await expect(dialog.getByLabel("Paint swatch colour")).toHaveValue("#8d81be");
+  await expect(dialog.getByText("Approximate colour for Hexed Violet (Warpaints Fanatic)")).toBeVisible();
+
+  // Typing an exact name for the brand applies its colour too, including other ways of writing the brand.
+  await dialog.getByLabel("Brand").fill("GW");
+  await name.fill("Abaddon Black");
+  await expect(dialog.getByLabel("Paint swatch colour")).toHaveValue("#000000");
+  // A colour picked by hand is never replaced.
+  await dialog.getByLabel("Paint swatch colour").fill("#123456");
+  await name.fill("Wraithbone");
+  await expect(dialog.getByLabel("Paint swatch colour")).toHaveValue("#123456");
+  // A paint the list doesn't know keeps the colour you choose.
+  await name.fill("The Darkness");
+  await expect(dialog.getByText(/Approximate colour/)).toHaveCount(0);
+  await expect(dialog).toContainText("Miniature Painter Pro");
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+});
+
 test("changing a paint's status moves it onto the shopping list", async () => {
   await page.getByLabel("Status of Nuln Oil").selectOption({ label: "Running low" });
   await expect(page.getByText("Nuln Oil: running low")).toBeVisible();
@@ -234,6 +270,42 @@ test("Bought takes a paint off the list and Copy list copies it as text", async 
   expect(text).not.toContain("Kraken Ink");
 });
 
+test("a paint's profile shows its colour and every mix that uses it, and leads on to them", async () => {
+  await page.getByRole("navigation", { name: "Workshop" }).getByRole("link", { name: "My paints" }).click();
+  // A click on the row opens the profile.
+  await page.locator(".paint-groups .paint-row", { hasText: "Nuln Oil" }).locator(".paint-row-copy small").click();
+  const profile = page.getByRole("dialog", { name: /Nuln Oil/ });
+  await expect(profile).toContainText("Running low");
+  await expect(profile.getByRole("button", { name: "View mix Weathered bronze" })).toBeVisible();
+  await expect(profile.getByRole("button", { name: "View mix Gunmetal" })).toBeVisible();
+  await expect(profile).toContainText("In 2 mixes");
+  // The status can be changed right there.
+  await profile.getByLabel("Status of Nuln Oil").selectOption({ label: "On the shelf" });
+  await expect(page.getByText("Nuln Oil: on the shelf.")).toBeVisible();
+  await expect(profile).toContainText("On the shelf");
+
+  // From the paint to a mix, and from the mix's recipe to another paint.
+  await profile.getByRole("button", { name: "View mix Gunmetal" }).click();
+  const mixDetails = page.getByRole("dialog", { name: /Gunmetal/ });
+  await expect(mixDetails).toBeVisible();
+  await mixDetails.getByRole("button", { name: "View paint Leadbelcher" }).click();
+  const leadbelcher = page.getByRole("dialog", { name: /Leadbelcher/ });
+  await expect(leadbelcher).toContainText("Not on your shelf");
+  // The colour comes from the built-in list, since it isn't on My paints.
+  await expect(leadbelcher).toContainText("#969696");
+  await expect(leadbelcher).toContainText("Approximate colour from the paint list");
+  await leadbelcher.getByRole("button", { name: /I own it/ }).click();
+  await expect(page.getByText("Leadbelcher added to My paints.")).toBeVisible();
+  await expect(leadbelcher).toContainText("On the shelf");
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page.locator(".paint-groups .paint-row", { hasText: "Leadbelcher" })).toBeVisible();
+  // Put My paints back as the later tests expect it.
+  await page.locator(".paint-groups .paint-row", { hasText: "Leadbelcher" }).getByRole("button", { name: "Remove Leadbelcher" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Remove paint" }).click();
+  await page.getByLabel("Status of Nuln Oil").selectOption({ label: "Running low" });
+});
+
 test("mix cards mark paints that aren't owned", async () => {
   await page.getByRole("link", { name: "Mixes" }).click();
   const gunmetal = card("Gunmetal");
@@ -247,7 +319,9 @@ test("choosing a paint from My paints in the mix form fills in its brand", async
   await dialog.getByLabel("Paint brand").selectOption("Vallejo");
   await dialog.getByLabel("Paint name").fill("Kraken Ink");
   await expect(dialog.getByLabel("Paint brand")).toHaveValue("The Army Painter");
-  expect(await dialog.locator("#owned-paint-names option").evaluateAll((options) => options.map((option) => (option as HTMLOptionElement).value))).toEqual(["Kraken Ink", "Nuln Oil"]);
+  // Your own paints are suggested first, then matches from the built-in list.
+  const options = await dialog.locator("#paint-name-suggestions option").evaluateAll((items) => items.map((item) => ({ value: (item as HTMLOptionElement).value, label: (item as HTMLOptionElement).label })));
+  expect(options.slice(0, 2)).toEqual([{ value: "Kraken Ink", label: "The Army Painter · on your shelf" }, { value: "Nuln Oil", label: "Citadel · on your shelf" }]);
   await page.keyboard.press("Escape");
 });
 
