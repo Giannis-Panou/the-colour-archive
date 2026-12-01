@@ -45,16 +45,28 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
         run: |
-          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_PUBLISHABLE_KEY" ]; then
+          # Forgive copy-paste extras: a "VITE_...=" prefix, quotes, spaces, new lines, a trailing slash.
+          clean() { printf '%s' "$1" | sed -E 's/^[[:space:]]*(VITE_[A-Z_]+=)?//; s/[[:space:]]+$//' | tr -d '"'"'"'\r\n' | sed -E 's#/+$##'; }
+          url=$(clean "$SUPABASE_URL")
+          case "$url" in ""|http://*|https://*) ;; *) url="https://$url" ;; esac
+          key=$(clean "$SUPABASE_PUBLISHABLE_KEY")
+          if [ -z "$url" ] || [ -z "$key" ]; then
             echo "::error::Add the SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY repository secrets (see the top of this file)."
             exit 1
           fi
+          if ! printf '%s' "$url" | grep -Eq '^https://[a-z0-9-]+\.supabase\.co$'; then
+            echo "::error::The SUPABASE_URL secret should look like https://<project-ref>.supabase.co (it is ${#url} characters, starting '${url:0:12}'). Edit the secret and paste only the address."
+            exit 1
+          fi
+          case "$key" in
+            sb_secret_*) echo "::error::SUPABASE_PUBLISHABLE_KEY holds a secret key. Replace it with the publishable key (sb_publishable_...) and rotate the secret key in Supabase."; exit 1 ;;
+          esac
           # Looks up a share code that doesn't exist: a real query that reads nothing.
           status=$(curl -s -o /dev/null -w "%{http_code}" --retry 3 --retry-delay 20 \
-            -X POST "$SUPABASE_URL/rest/v1/rpc/get_share" \
-            -H "apikey: $SUPABASE_PUBLISHABLE_KEY" \
+            -X POST "$url/rest/v1/rpc/get_share" \
+            -H "apikey: $key" \
             -H "Content-Type: application/json" \
-            -d '{"share_id":"keepalive"}')
+            -d '{"share_id":"keepalive"}') || true
           echo "Supabase answered $status"
           if [ "$status" != "200" ]; then
             echo "::error::Supabase answered $status. If the project is paused, restore it from the Supabase dashboard."
