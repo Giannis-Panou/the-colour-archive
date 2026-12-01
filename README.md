@@ -6,9 +6,10 @@ It works straight away in the browser with no account, and can be installed as a
 
 ## Latest updates
 
-### December 2026: Remember me
+### December 2026: Remember me, and a Supabase project that stays awake
 
 - **Remember me on sign-in:** the password sign-in now has a **Remember me** box, ticked by default. Untick it on a shared or borrowed device, and you are signed out as soon as you close the tab or the app. Sign-ins by emailed link are always remembered, because the link opens in a new tab.
+- **Keep-alive for the free Supabase plan:** a GitHub Actions workflow runs one harmless database query at 05:00 Athens time every 3 days, so the project is never paused for inactivity and sign-in and sync keep working. It uses only the publishable key, and it accepts the secrets even with stray quotes, spaces or a missing `https://`. To set it up in your own copy, see [Keeping a free Supabase project awake](#keeping-a-free-supabase-project-awake).
 
 No database changes are needed.
 
