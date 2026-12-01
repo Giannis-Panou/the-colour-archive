@@ -4,9 +4,15 @@ A personal archive for miniature paint mixes. Record the paints and drop ratios 
 
 It works straight away in the browser with no account, and can be installed as an app that opens offline. Sign in to sync your archive to the cloud and use it on any device.
 
-## Latest update (November 2026)
+## Latest updates
 
-**My paints, by brand and range.**
+### December 2026: Remember me
+
+- **Remember me on sign-in:** the password sign-in now has a **Remember me** box, ticked by default. Untick it on a shared or borrowed device, and you are signed out as soon as you close the tab or the app. Sign-ins by emailed link are always remembered, because the link opens in a new tab.
+
+No database changes are needed.
+
+### November 2026: My paints, by brand and range
 
 - **Brand cards:** My paints now opens on one card per brand, showing that brand's logo. Open a card to see its paints, with the brand name as the page title.
 - **Grouped by range:** a brand's paints are grouped into their ranges, such as Warpaints Fanatic, Base or Layer. Each group uses the range you chose for the paint, or else the built-in list's best guess.
