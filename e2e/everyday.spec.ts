@@ -122,6 +122,8 @@ test("a photo can be dropped or pasted into the mix form", async () => {
   }, PHOTO);
   await expect(dialog.getByRole("button", { name: "Choose another photo" })).toBeVisible();
   await dialog.getByRole("button", { name: "Cancel" }).click();
+  await page.getByRole("dialog", { name: "Discard your changes?" }).getByRole("button", { name: "Discard" }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
 });
 
 test("on a touch screen, the mix form offers to take a photo with the camera", async ({ browser, baseURL }) => {
@@ -166,6 +168,43 @@ test("a recipe can be duplicated, and deleting it can be undone", async () => {
   await page.getByRole("button", { name: "Delete Red dragon scales (copy)" }).click();
   await finishDelete(page, "“Red dragon scales (copy)” deleted.");
   expect(await storedNames("the-colour-archive-recipes")).not.toContain("Red dragon scales (copy)");
+});
+
+// ---------- Unsaved changes ----------
+
+test("closing a form with unsaved changes asks first; an untouched form just closes", async () => {
+  await nav("Recipes").click();
+  // Untouched: Escape closes straight away.
+  await page.getByRole("button", { name: /New recipe/ }).first().click();
+  await expect(page.getByRole("dialog")).toHaveCount(1);
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+
+  await page.getByRole("button", { name: /New recipe/ }).first().click();
+  const form = page.getByRole("dialog").first();
+  await form.getByRole("textbox").first().fill("Half-written scheme");
+  // Escape asks; Keep editing (or Escape again) goes back to the form with the text still there.
+  await page.keyboard.press("Escape");
+  const ask = page.getByRole("dialog", { name: "Discard your changes?" });
+  await expect(ask).toBeVisible();
+  await expect(ask.getByRole("button", { name: "Keep editing" })).toBeFocused();
+  await ask.getByRole("button", { name: "Keep editing" }).click();
+  await expect(ask).toHaveCount(0);
+  await expect(form.getByRole("textbox").first()).toHaveValue("Half-written scheme");
+  // A click outside asks too; Discard closes the form without saving.
+  await page.mouse.click(5, 5);
+  await expect(ask).toBeVisible();
+  await ask.getByRole("button", { name: "Discard" }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  expect(await storedNames("the-colour-archive-recipes")).not.toContain("Half-written scheme");
+
+  // Changing something back to how it was counts as no change.
+  await page.getByRole("button", { name: "Edit Red dragon scales" }).click();
+  const name = page.getByRole("dialog").getByRole("textbox").first();
+  await name.fill("Something else");
+  await name.fill("Red dragon scales");
+  await page.getByRole("dialog").getByRole("button", { name: "Cancel" }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
 });
 
 // ---------- Remember where you were ----------

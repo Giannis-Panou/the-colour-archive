@@ -7,6 +7,7 @@ import { draggingFiles, hasTouchCamera, imageFromTransfer, pastedImage } from ".
 import { DEFAULT_BRANDS } from "../../lib/paints";
 import { Modal } from "../Modal";
 import { ColorSampler } from "./ColorSampler";
+import { useDiscardGuard } from "../../hooks/useDiscardGuard";
 
 const NEW_PAINT: Paint = { name: "", brand: "The Army Painter", drops: "1", swatch: "#8593aa" };
 
@@ -150,99 +151,105 @@ export function MixForm({ mix, initial, ownedPaints, busy, saveError, onSave, on
     onSave({ name: name.trim(), color, notes: notes.trim(), image, paints: cleanPaints });
   }
 
+  // Closing with unsaved changes (Escape, outside click, X or Cancel) asks first.
+  const { requestClose, prompt } = useDiscardGuard({ name, color, notes, image, paints }, onClose);
+
   return (
-    <Modal onClose={onClose} labelledBy="form-title" className="mix-modal">
-      <div className="modal-header">
-        <div><span className="modal-eyebrow">{mix ? "UPDATE YOUR ARCHIVE" : "ADD TO YOUR ARCHIVE"}</span><h2 id="form-title">{mix ? "Edit colour mix" : "A new colour mix"}<span>.</span></h2></div>
-        <button className="modal-close" onClick={onClose} aria-label="Close form"><X size={19} /></button>
-      </div>
-      <form
-        onSubmit={submit}
-        onPaste={handlePaste}
-        onDragOver={handleDragOver}
-        onDragLeave={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDropping(false); }}
-        onDrop={handleDrop}
-        className={dropping ? "photo-dropping" : undefined}
-      >
-        <div className="form-scroll-area">
-          <label className="field-label"><span className="field-label-text">What are you calling it?<span className="required-mark" aria-hidden="true">*</span></span>
-            <input className="text-input" value={name} onChange={(event) => setName(event.target.value)} placeholder="e.g. Stormy midnight blue" autoFocus maxLength={70} />
-          </label>
-
-          <div className="field-label color-field-label">The colour you made
-            <div className="color-input-wrap">
-              <input type="color" value={color} onChange={(event) => setColor(event.target.value)} aria-label="Choose the mixed colour" />
-              <span>{color.toUpperCase()}</span>
-              <span className="color-field-hint">Pick the closest match</span>
-            </div>
-          </div>
-
-          <div className="form-section-heading"><span>THE RECIPE</span><span className="ingredient-hint">Paint &amp; drop count</span></div>
-          <div className="ingredients">
-            {paints.map((paint, index) => (
-              <div className="ingredient-row" key={index}>
-                <span className="ingredient-index">{String(index + 1).padStart(2, "0")}</span>
-                <label className="ingredient-input paint-field"><span className="sr-only">Paint name</span><input value={paint.name} onChange={(event) => updatePaintName(index, event.target.value)} onFocus={() => setTyping({ name: paint.name, brand: paint.brand })} placeholder="Paint name" maxLength={50} list={suggestions.length ? "paint-name-suggestions" : undefined} autoComplete="off" /></label>
-                <label className="ingredient-input brand-field"><span className="sr-only">Paint brand</span>
-                  <select value={paint.brand} onChange={(event) => updatePaintBrand(index, event.target.value)}>{brands.map((brand) => <option key={brand}>{brand}</option>)}</select>
-                  <ChevronDown size={15} className="select-chevron" aria-hidden="true" />
-                </label>
-                <label className="ingredient-input drops-field"><span className="sr-only">Number of drops</span><input type="number" min="1" step="1" value={paint.drops} onChange={(event) => updatePaint(index, "drops", event.target.value)} /><small>drops</small></label>
-              </div>
-            ))}
-          </div>
-          {suggestions.length > 0 && (
-            <datalist id="paint-name-suggestions">
-              {suggestions.map((paint) => <option key={paint.key} value={paint.name}>{paint.label}</option>)}
-            </datalist>
-          )}
-          <button className="add-paint-button" type="button" onClick={() => setPaints((current) => [...current, { ...NEW_PAINT, swatch: "#ad8064" }])}><Plus size={15} /> Add another paint</button>
-
-          <div className="form-lower-grid">
-            <label className="field-label"><span className="field-label-text">A note for later <span className="optional-label">OPTIONAL</span></span>
-              <textarea className="text-input notes-input" value={notes} onChange={(event) => setNotes(event.target.value)} placeholder="What did you use it for? Any tips for next time?" maxLength={240} />
+    <>
+      <Modal onClose={requestClose} labelledBy="form-title" className="mix-modal">
+        <div className="modal-header">
+          <div><span className="modal-eyebrow">{mix ? "UPDATE YOUR ARCHIVE" : "ADD TO YOUR ARCHIVE"}</span><h2 id="form-title">{mix ? "Edit colour mix" : "A new colour mix"}<span>.</span></h2></div>
+          <button className="modal-close" onClick={requestClose} aria-label="Close form"><X size={19} /></button>
+        </div>
+        <form
+          onSubmit={submit}
+          onPaste={handlePaste}
+          onDragOver={handleDragOver}
+          onDragLeave={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDropping(false); }}
+          onDrop={handleDrop}
+          className={dropping ? "photo-dropping" : undefined}
+        >
+          <div className="form-scroll-area">
+            <label className="field-label"><span className="field-label-text">What are you calling it?<span className="required-mark" aria-hidden="true">*</span></span>
+              <input className="text-input" value={name} onChange={(event) => setName(event.target.value)} placeholder="e.g. Stormy midnight blue" autoFocus maxLength={70} />
             </label>
-            <div className="field-label"><span className="field-label-text">A photo of your mix <span className="optional-label">OPTIONAL</span></span>
-              {!image && (
-                <>
-                  <button className={`upload-zone ${dropping ? "dropping" : ""}`} type="button" onClick={() => fileInput.current?.click()}>
-                    <span className="upload-icon"><ImagePlus size={18} /></span>
-                    <span className="upload-copy">
-                      <strong>{dropping ? "Drop the photo here" : imageName || "Add a photo"}</strong>
-                      <small>{touchCamera ? "JPG, PNG or WebP · up to 8 MB" : "Choose, paste or drop · JPG, PNG or WebP · up to 8 MB"}</small>
-                    </span>
-                    <Plus size={17} className="upload-plus" />
-                  </button>
-                  {touchCamera && (
-                    <button className="sort-button take-photo" type="button" onClick={() => cameraInput.current?.click()}><Camera size={15} /> Take a photo</button>
-                  )}
-                </>
-              )}
-              <input ref={fileInput} className="sr-only" type="file" accept="image/*" onChange={handleImage} tabIndex={-1} aria-label="Choose a photo" />
-              {touchCamera && <input ref={cameraInput} className="sr-only" type="file" accept="image/*" capture="environment" onChange={handleImage} tabIndex={-1} aria-hidden="true" />}
-              {image && (
-                <>
-                  <ColorSampler image={image} onPick={setColor} onError={showError} />
-                  <div className="photo-actions">
-                    <button type="button" className="remove-photo" onClick={() => fileInput.current?.click()}>Choose another photo</button>
-                    <button type="button" className="remove-photo" onClick={removePhoto}>Remove photo</button>
-                  </div>
-                </>
-              )}
+
+            <div className="field-label color-field-label">The colour you made
+              <div className="color-input-wrap">
+                <input type="color" value={color} onChange={(event) => setColor(event.target.value)} aria-label="Choose the mixed colour" />
+                <span>{color.toUpperCase()}</span>
+                <span className="color-field-hint">Pick the closest match</span>
+              </div>
+            </div>
+
+            <div className="form-section-heading"><span>THE RECIPE</span><span className="ingredient-hint">Paint &amp; drop count</span></div>
+            <div className="ingredients">
+              {paints.map((paint, index) => (
+                <div className="ingredient-row" key={index}>
+                  <span className="ingredient-index">{String(index + 1).padStart(2, "0")}</span>
+                  <label className="ingredient-input paint-field"><span className="sr-only">Paint name</span><input value={paint.name} onChange={(event) => updatePaintName(index, event.target.value)} onFocus={() => setTyping({ name: paint.name, brand: paint.brand })} placeholder="Paint name" maxLength={50} list={suggestions.length ? "paint-name-suggestions" : undefined} autoComplete="off" /></label>
+                  <label className="ingredient-input brand-field"><span className="sr-only">Paint brand</span>
+                    <select value={paint.brand} onChange={(event) => updatePaintBrand(index, event.target.value)}>{brands.map((brand) => <option key={brand}>{brand}</option>)}</select>
+                    <ChevronDown size={15} className="select-chevron" aria-hidden="true" />
+                  </label>
+                  <label className="ingredient-input drops-field"><span className="sr-only">Number of drops</span><input type="number" min="1" step="1" value={paint.drops} onChange={(event) => updatePaint(index, "drops", event.target.value)} /><small>drops</small></label>
+                </div>
+              ))}
+            </div>
+            {suggestions.length > 0 && (
+              <datalist id="paint-name-suggestions">
+                {suggestions.map((paint) => <option key={paint.key} value={paint.name}>{paint.label}</option>)}
+              </datalist>
+            )}
+            <button className="add-paint-button" type="button" onClick={() => setPaints((current) => [...current, { ...NEW_PAINT, swatch: "#ad8064" }])}><Plus size={15} /> Add another paint</button>
+
+            <div className="form-lower-grid">
+              <label className="field-label"><span className="field-label-text">A note for later <span className="optional-label">OPTIONAL</span></span>
+                <textarea className="text-input notes-input" value={notes} onChange={(event) => setNotes(event.target.value)} placeholder="What did you use it for? Any tips for next time?" maxLength={240} />
+              </label>
+              <div className="field-label"><span className="field-label-text">A photo of your mix <span className="optional-label">OPTIONAL</span></span>
+                {!image && (
+                  <>
+                    <button className={`upload-zone ${dropping ? "dropping" : ""}`} type="button" onClick={() => fileInput.current?.click()}>
+                      <span className="upload-icon"><ImagePlus size={18} /></span>
+                      <span className="upload-copy">
+                        <strong>{dropping ? "Drop the photo here" : imageName || "Add a photo"}</strong>
+                        <small>{touchCamera ? "JPG, PNG or WebP · up to 8 MB" : "Choose, paste or drop · JPG, PNG or WebP · up to 8 MB"}</small>
+                      </span>
+                      <Plus size={17} className="upload-plus" />
+                    </button>
+                    {touchCamera && (
+                      <button className="sort-button take-photo" type="button" onClick={() => cameraInput.current?.click()}><Camera size={15} /> Take a photo</button>
+                    )}
+                  </>
+                )}
+                <input ref={fileInput} className="sr-only" type="file" accept="image/*" onChange={handleImage} tabIndex={-1} aria-label="Choose a photo" />
+                {touchCamera && <input ref={cameraInput} className="sr-only" type="file" accept="image/*" capture="environment" onChange={handleImage} tabIndex={-1} aria-hidden="true" />}
+                {image && (
+                  <>
+                    <ColorSampler image={image} onPick={setColor} onError={showError} />
+                    <div className="photo-actions">
+                      <button type="button" className="remove-photo" onClick={() => fileInput.current?.click()}>Choose another photo</button>
+                      <button type="button" className="remove-photo" onClick={removePhoto}>Remove photo</button>
+                    </div>
+                  </>
+                )}
+              </div>
+            </div>
+            {(error || saveError) && <div className="form-error" role="alert">{error || saveError}</div>}
+          </div>
+          <div className="modal-footer">
+            <span><span className="local-lock">◈</span> Saved privately on this device</span>
+            <div>
+              <button className="cancel-button" type="button" onClick={requestClose} disabled={busy}>Cancel</button>
+              <button className="primary-button save-button" type="submit" disabled={busy}>
+                {busy ? <LoaderCircle size={16} className="spin" /> : <Check size={16} />} {busy ? "Saving…" : mix ? "Save changes" : "Save mix"}
+              </button>
             </div>
           </div>
-          {(error || saveError) && <div className="form-error" role="alert">{error || saveError}</div>}
-        </div>
-        <div className="modal-footer">
-          <span><span className="local-lock">◈</span> Saved privately on this device</span>
-          <div>
-            <button className="cancel-button" type="button" onClick={onClose} disabled={busy}>Cancel</button>
-            <button className="primary-button save-button" type="submit" disabled={busy}>
-              {busy ? <LoaderCircle size={16} className="spin" /> : <Check size={16} />} {busy ? "Saving…" : mix ? "Save changes" : "Save mix"}
-            </button>
-          </div>
-        </div>
-      </form>
-    </Modal>
+        </form>
+      </Modal>
+      {prompt}
+    </>
   );
 }

@@ -219,6 +219,8 @@ test("paints can be added from the mixes and by hand", async () => {
   await page.getByRole("dialog").getByRole("button", { name: "Add paint" }).click();
   await expect(page.getByRole("dialog").getByText("already on your list")).toBeVisible();
   await page.keyboard.press("Escape");
+  await page.getByRole("dialog", { name: "Discard your changes?" }).getByRole("button", { name: "Discard" }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
 });
 
 test("the paint form suggests paints from the built-in list and fills in their colour", async () => {
@@ -265,7 +267,9 @@ test("the paint form suggests paints from the built-in list and fills in their c
   await name.fill("The Darkness");
   await expect(dialog.getByText(/Approximate colour/)).toHaveCount(0);
   await expect(dialog).toContainText("Miniature Painter Pro");
+  // Something was typed, so closing asks before throwing it away.
   await page.keyboard.press("Escape");
+  await page.getByRole("dialog", { name: "Discard your changes?" }).getByRole("button", { name: "Discard" }).click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
 });
 
@@ -295,6 +299,8 @@ test("a range typed under Other is saved, and the brand's page groups the paint 
   await next.getByLabel("Range", { exact: true }).selectOption("John Blanche Masterclass");
   await expect(next.getByLabel("Range name")).toHaveCount(0);
   await page.keyboard.press("Escape");
+  await page.getByRole("dialog", { name: "Discard your changes?" }).getByRole("button", { name: "Discard" }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
 
   // A range you added can be deleted from its group heading: the paint stays, without the range.
   await page.getByRole("button", { name: "Delete range John Blanche Masterclass" }).click();
@@ -464,6 +470,8 @@ test("choosing a paint from My paints in the mix form fills in its brand", async
   const options = await dialog.locator("#paint-name-suggestions option").evaluateAll((items) => items.map((item) => ({ value: (item as HTMLOptionElement).value, label: (item as HTMLOptionElement).label })));
   expect(options.slice(0, 2)).toEqual([{ value: "Kraken Ink", label: "The Army Painter · on your shelf" }, { value: "Nuln Oil", label: "Citadel · on your shelf" }]);
   await page.keyboard.press("Escape");
+  await page.getByRole("dialog", { name: "Discard your changes?" }).getByRole("button", { name: "Discard" }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
 });
 
 // ---------- Recipes ----------

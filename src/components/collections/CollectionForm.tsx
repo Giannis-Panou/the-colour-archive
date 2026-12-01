@@ -2,6 +2,7 @@ import { Archive, Check, LoaderCircle, X } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import type { Collection, CollectionInput, Mix } from "../../types";
 import { Modal } from "../Modal";
+import { useDiscardGuard } from "../../hooks/useDiscardGuard";
 
 interface CollectionFormProps {
   mixes: Mix[];
@@ -35,53 +36,59 @@ export function CollectionForm({ mixes, collections, collection, busy, saveError
     onSave({ id: collection?.id, name: cleanName, mixIds: selectedIds.filter((id) => mixes.some((mix) => mix.id === id)) });
   }
 
+  // Closing with unsaved changes (Escape, outside click, X or Cancel) asks first.
+  const { requestClose, prompt } = useDiscardGuard({ name, selectedIds }, onClose);
+
   return (
-    <Modal onClose={onClose} labelledBy="collection-form-title" className="collection-modal">
-      <div className="modal-header">
-        <div>
-          <span className="modal-eyebrow">{collection ? "ORGANIZE YOUR MIXES" : "MAKE A NEW COLLECTION"}</span>
-          <h2 id="collection-form-title">{collection ? "Manage collection" : "Add a collection"}<span>.</span></h2>
-        </div>
-        <button className="modal-close" onClick={onClose} aria-label="Close collection form"><X size={19} /></button>
-      </div>
-      <form onSubmit={submit}>
-        <div className="collection-form-content">
-          <label className="field-label">Collection name
-            <input className="text-input" value={name} onChange={(event) => setName(event.target.value)} placeholder="e.g. Woodland bases" autoFocus maxLength={50} />
-          </label>
-          <div className="collection-picker-heading">
-            <div><strong>Choose mixes</strong><span>Select the recipes to include.</span></div>
-            <span>{selectedCount} selected</span>
-          </div>
-          {mixes.length ? (
-            <div className="collection-mix-list">
-              {mixes.map((mix) => {
-                const checked = selectedIds.includes(mix.id);
-                return (
-                  <label className={`collection-mix-option ${checked ? "selected" : ""}`} key={mix.id}>
-                    <input type="checkbox" checked={checked} onChange={() => toggleMix(mix.id)} />
-                    <span className="collection-mix-swatch" style={{ backgroundColor: mix.color }} />
-                    <span className="collection-mix-copy"><strong>{mix.name}</strong><small>{mix.paints.map((paint) => paint.name).filter(Boolean).join(" · ") || "No paints listed"}</small></span>
-                    <span className="collection-mix-hex">{mix.color.toUpperCase()}</span>
-                  </label>
-                );
-              })}
-            </div>
-          ) : (
-            <div className="collection-no-mixes"><Archive size={20} /><span>Save a colour mix first. You can add it here later.</span></div>
-          )}
-          {(error || saveError) && <div className="form-error" role="alert">{error || saveError}</div>}
-        </div>
-        <div className="modal-footer">
-          <span><span className="local-lock">◈</span> Mixes stay in your archive</span>
+    <>
+      <Modal onClose={requestClose} labelledBy="collection-form-title" className="collection-modal">
+        <div className="modal-header">
           <div>
-            <button className="cancel-button" type="button" onClick={onClose}>Cancel</button>
-            <button className="primary-button save-button" type="submit" disabled={busy}>
-              {busy ? <LoaderCircle size={16} className="spin" /> : <Check size={16} />} {busy ? "Saving…" : collection ? "Save collection" : "Create collection"}
-            </button>
+            <span className="modal-eyebrow">{collection ? "ORGANIZE YOUR MIXES" : "MAKE A NEW COLLECTION"}</span>
+            <h2 id="collection-form-title">{collection ? "Manage collection" : "Add a collection"}<span>.</span></h2>
           </div>
+          <button className="modal-close" onClick={requestClose} aria-label="Close collection form"><X size={19} /></button>
         </div>
-      </form>
-    </Modal>
+        <form onSubmit={submit}>
+          <div className="collection-form-content">
+            <label className="field-label">Collection name
+              <input className="text-input" value={name} onChange={(event) => setName(event.target.value)} placeholder="e.g. Woodland bases" autoFocus maxLength={50} />
+            </label>
+            <div className="collection-picker-heading">
+              <div><strong>Choose mixes</strong><span>Select the recipes to include.</span></div>
+              <span>{selectedCount} selected</span>
+            </div>
+            {mixes.length ? (
+              <div className="collection-mix-list">
+                {mixes.map((mix) => {
+                  const checked = selectedIds.includes(mix.id);
+                  return (
+                    <label className={`collection-mix-option ${checked ? "selected" : ""}`} key={mix.id}>
+                      <input type="checkbox" checked={checked} onChange={() => toggleMix(mix.id)} />
+                      <span className="collection-mix-swatch" style={{ backgroundColor: mix.color }} />
+                      <span className="collection-mix-copy"><strong>{mix.name}</strong><small>{mix.paints.map((paint) => paint.name).filter(Boolean).join(" · ") || "No paints listed"}</small></span>
+                      <span className="collection-mix-hex">{mix.color.toUpperCase()}</span>
+                    </label>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="collection-no-mixes"><Archive size={20} /><span>Save a colour mix first. You can add it here later.</span></div>
+            )}
+            {(error || saveError) && <div className="form-error" role="alert">{error || saveError}</div>}
+          </div>
+          <div className="modal-footer">
+            <span><span className="local-lock">◈</span> Mixes stay in your archive</span>
+            <div>
+              <button className="cancel-button" type="button" onClick={requestClose}>Cancel</button>
+              <button className="primary-button save-button" type="submit" disabled={busy}>
+                {busy ? <LoaderCircle size={16} className="spin" /> : <Check size={16} />} {busy ? "Saving…" : collection ? "Save collection" : "Create collection"}
+              </button>
+            </div>
+          </div>
+        </form>
+      </Modal>
+      {prompt}
+    </>
   );
 }

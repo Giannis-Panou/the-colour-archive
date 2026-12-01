@@ -63,8 +63,9 @@ test("the mix form checks the name, paints and drop counts", async () => {
   }
 });
 
-test("Escape closes the mix form and returns focus to the button that opened it", async () => {
+test("Escape closes the mix form, after asking about what was typed, and returns focus to the button that opened it", async () => {
   await page.keyboard.press("Escape");
+  await page.getByRole("dialog", { name: "Discard your changes?" }).getByRole("button", { name: "Discard" }).click();
   await expect(page.getByRole("dialog")).toBeHidden();
   await expect(page.getByRole("button", { name: /New colour mix/ })).toBeFocused();
 });
@@ -199,6 +200,8 @@ test("collection names must be unique, ignoring capitals", async () => {
   await dialog.getByRole("button", { name: /Create collection/ }).click();
   await expect(dialog.getByText("already exists")).toBeVisible();
   await page.keyboard.press("Escape");
+  await page.getByRole("dialog", { name: "Discard your changes?" }).getByRole("button", { name: "Discard" }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
 });
 
 test("Manage mixes changes which mixes are in a collection", async () => {

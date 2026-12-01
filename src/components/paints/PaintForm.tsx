@@ -8,6 +8,7 @@ import { paintKey } from "../../lib/validation";
 import { ConfirmDialog } from "../ConfirmDialog";
 import { Modal } from "../Modal";
 import { PaintNameField } from "./PaintNameField";
+import { useDiscardGuard } from "../../hooks/useDiscardGuard";
 
 /** The brand and range menus' last choice: type one that isn't listed. */
 const OTHER_CHOICE = "__other";
@@ -139,142 +140,150 @@ export function PaintForm({ paint, initial, paints, busy, saveError, onSave, onD
     onSave({ name: name.trim(), brand: brand.trim(), range: shownRange.trim(), swatch, status });
   }
 
+  // Closing with unsaved changes (Escape, outside click, X or Cancel) asks first.
+  const { requestClose, markUnchanged, prompt } = useDiscardGuard({ name, brand, swatch, status, range }, onClose);
+
   return (
-    <Modal onClose={onClose} labelledBy="paint-form-title" className="collection-modal paint-modal">
-      <div className="modal-header">
-        <div><span className="modal-eyebrow">{paint ? "UPDATE YOUR SHELF" : "ADD TO YOUR SHELF"}</span><h2 id="paint-form-title">{paint ? "Edit paint" : "Add a paint"}<span>.</span></h2></div>
-        <button className="modal-close" onClick={onClose} aria-label="Close paint form"><X size={19} /></button>
-      </div>
-      <form onSubmit={submit}>
-        <div className="collection-form-content">
-          <label className="field-label">Paint name
-            <PaintNameField
-              label="Paint name"
-              value={name}
-              brand={brand}
-              catalog={catalog}
-              onType={typeName}
-              onPick={pickFromList}
-              placeholder="Start typing, e.g. Abaddon Black"
-              autoFocus
-            />
-          </label>
-          <label className="field-label">Brand
-            <span className="select-control brand-select">
-              <select value={typingBrand ? OTHER_CHOICE : brand} onChange={(event) => chooseBrand(event.target.value)} aria-label="Brand">
-                <option value="">Choose a brand</option>
-                {brands.map((option) => <option key={option} value={option}>{option}</option>)}
-                <option value={OTHER_CHOICE}>Other…</option>
-              </select>
-              <ChevronDown size={14} aria-hidden="true" />
-            </span>
-          </label>
-          {typingBrand && (
-            <label className="field-label">Brand name
-              <input className="text-input" value={brand} onChange={(event) => typeBrand(event.target.value)} placeholder="e.g. Two Thin Coats" maxLength={40} autoComplete="off" autoFocus />
-            </label>
-          )}
-          <label className="field-label"><span className="field-label-text">Range <span className="optional-label">OPTIONAL</span></span>
-            <span className="select-control brand-select">
-              <select value={customRange ? OTHER_CHOICE : shownRange} onChange={(event) => chooseRange(event.target.value)} aria-label="Range">
-                <option value="">Not sure</option>
-                {paintRanges.length > 0 && (
-                  <optgroup label={paintRanges.length > 1 ? `${name.trim()} comes in` : `${name.trim()} is in`}>
-                    {paintRanges.map((option) => <option key={option} value={option}>{option}</option>)}
-                  </optgroup>
-                )}
-                {yourRanges.length > 0 && (
-                  <optgroup label="Your ranges">
-                    {yourRanges.map((option) => <option key={option} value={option}>{option}</option>)}
-                  </optgroup>
-                )}
-                {otherRanges.length > 0 && (
-                  <optgroup label={paintRanges.length ? `Other ${brand.trim()} ranges` : `${brand.trim()} ranges`}>
-                    {otherRanges.map((option) => <option key={option} value={option}>{option}</option>)}
-                  </optgroup>
-                )}
-                <option value={OTHER_CHOICE}>Add a new range…</option>
-              </select>
-              <ChevronDown size={14} aria-hidden="true" />
-            </span>
-          </label>
-          {onDeleteRange && yourRanges.includes(shownRange) && !typingRange && (
-            <button type="button" className="text-button delete-range" onClick={() => setConfirmingRange(shownRange)}>
-              <Trash2 size={13} /> Delete this range
-            </button>
-          )}
-          {customRange && (
-            <label className="field-label">Range name
-              <input className="text-input" value={range} onChange={(event) => { setRange(event.target.value); setRangeChosen(true); }} placeholder="e.g. John Blanche Masterclass" maxLength={60} autoComplete="off" />
-            </label>
-          )}
-          <div className="field-label color-field-label">Swatch
-            <div className="color-input-wrap">
-              <input
-                type="color"
-                value={swatch}
-                onChange={(event) => { setSwatch(event.target.value); setPickedByHand(true); setListedPaint(null); }}
-                aria-label="Paint swatch colour"
+    <>
+      <Modal onClose={requestClose} labelledBy="paint-form-title" className="collection-modal paint-modal">
+        <div className="modal-header">
+          <div><span className="modal-eyebrow">{paint ? "UPDATE YOUR SHELF" : "ADD TO YOUR SHELF"}</span><h2 id="paint-form-title">{paint ? "Edit paint" : "Add a paint"}<span>.</span></h2></div>
+          <button className="modal-close" onClick={requestClose} aria-label="Close paint form"><X size={19} /></button>
+        </div>
+        <form onSubmit={submit}>
+          <div className="collection-form-content">
+            <label className="field-label">Paint name
+              <PaintNameField
+                label="Paint name"
+                value={name}
+                brand={brand}
+                catalog={catalog}
+                onType={typeName}
+                onPick={pickFromList}
+                placeholder="Start typing, e.g. Abaddon Black"
+                autoFocus
               />
-              <span>{swatch.toUpperCase()}</span>
-              <span className="color-field-hint">{listedPaint ? "From the paint list" : "Roughly how it looks in the pot"}</span>
-            </div>
-            {listedPaint && (
-              <span className="swatch-source" role="status">
-                Approximate colour for {listedPaint.name}{listedPaint.range ? ` (${listedPaint.range})` : ""}. Change it if your pot looks different.
+            </label>
+            <label className="field-label">Brand
+              <span className="select-control brand-select">
+                <select value={typingBrand ? OTHER_CHOICE : brand} onChange={(event) => chooseBrand(event.target.value)} aria-label="Brand">
+                  <option value="">Choose a brand</option>
+                  {brands.map((option) => <option key={option} value={option}>{option}</option>)}
+                  <option value={OTHER_CHOICE}>Other…</option>
+                </select>
+                <ChevronDown size={14} aria-hidden="true" />
               </span>
-            )}
-          </div>
-          <fieldset className="status-picker">
-            <legend>Status</legend>
-            {(Object.keys(STATUS_LABELS) as PaintStatus[]).map((option) => (
-              <label key={option} className={status === option ? "selected" : ""}>
-                <input type="radio" name="paint-status" value={option} checked={status === option} onChange={() => setStatus(option)} />
-                {STATUS_LABELS[option]}
+            </label>
+            {typingBrand && (
+              <label className="field-label">Brand name
+                <input className="text-input" value={brand} onChange={(event) => typeBrand(event.target.value)} placeholder="e.g. Two Thin Coats" maxLength={40} autoComplete="off" autoFocus />
               </label>
-            ))}
-          </fieldset>
-          {(error || saveError) && <div className="form-error" role="alert">{error || saveError}</div>}
-        </div>
-        <div className="modal-footer">
-          <span className="catalog-credit">{CATALOG_CREDIT}</span>
-          <div>
-            <button className="cancel-button" type="button" onClick={onClose} disabled={busy}>Cancel</button>
-            <button className="primary-button save-button" type="submit" disabled={busy}>
-              {busy ? <LoaderCircle size={16} className="spin" /> : <Check size={16} />} {busy ? "Saving…" : paint ? "Save paint" : "Add paint"}
-            </button>
-          </div>
-        </div>
-      </form>
-      {confirmingRange && onDeleteRange && (
-        <ConfirmDialog
-          id="delete-range"
-          icon={<Trash2 size={18} />}
-          title="Delete this range?"
-          description={(() => {
-            const count = paints.filter((item) => item.brand.trim().toLowerCase() === brand.trim().toLowerCase() && (item.range ?? "").trim() === confirmingRange).length;
-            return <><strong>{confirmingRange}</strong> will be taken off {count === 1 ? "the 1 paint that uses it" : `the ${count} paints that use it`}. The paints stay on My paints.</>;
-          })()}
-          onClose={() => setConfirmingRange(null)}
-          actions={(
-            <>
-              <button autoFocus onClick={() => setConfirmingRange(null)} disabled={busy}>Cancel</button>
-              <button
-                className="confirm-delete"
-                disabled={busy}
-                onClick={async () => {
-                  if ((await onDeleteRange(brand, confirmingRange)) === null) return;
-                  setConfirmingRange(null);
-                  setRange("");
-                  setRangeChosen(false);
-                }}
-              >
-                {busy ? "Deleting…" : "Delete range"}
+            )}
+            <label className="field-label"><span className="field-label-text">Range <span className="optional-label">OPTIONAL</span></span>
+              <span className="select-control brand-select">
+                <select value={customRange ? OTHER_CHOICE : shownRange} onChange={(event) => chooseRange(event.target.value)} aria-label="Range">
+                  <option value="">Not sure</option>
+                  {paintRanges.length > 0 && (
+                    <optgroup label={paintRanges.length > 1 ? `${name.trim()} comes in` : `${name.trim()} is in`}>
+                      {paintRanges.map((option) => <option key={option} value={option}>{option}</option>)}
+                    </optgroup>
+                  )}
+                  {yourRanges.length > 0 && (
+                    <optgroup label="Your ranges">
+                      {yourRanges.map((option) => <option key={option} value={option}>{option}</option>)}
+                    </optgroup>
+                  )}
+                  {otherRanges.length > 0 && (
+                    <optgroup label={paintRanges.length ? `Other ${brand.trim()} ranges` : `${brand.trim()} ranges`}>
+                      {otherRanges.map((option) => <option key={option} value={option}>{option}</option>)}
+                    </optgroup>
+                  )}
+                  <option value={OTHER_CHOICE}>Add a new range…</option>
+                </select>
+                <ChevronDown size={14} aria-hidden="true" />
+              </span>
+            </label>
+            {onDeleteRange && yourRanges.includes(shownRange) && !typingRange && (
+              <button type="button" className="text-button delete-range" onClick={() => setConfirmingRange(shownRange)}>
+                <Trash2 size={13} /> Delete this range
               </button>
-            </>
-          )}
-        />
-      )}
-    </Modal>
+            )}
+            {customRange && (
+              <label className="field-label">Range name
+                <input className="text-input" value={range} onChange={(event) => { setRange(event.target.value); setRangeChosen(true); }} placeholder="e.g. John Blanche Masterclass" maxLength={60} autoComplete="off" />
+              </label>
+            )}
+            <div className="field-label color-field-label">Swatch
+              <div className="color-input-wrap">
+                <input
+                  type="color"
+                  value={swatch}
+                  onChange={(event) => { setSwatch(event.target.value); setPickedByHand(true); setListedPaint(null); }}
+                  aria-label="Paint swatch colour"
+                />
+                <span>{swatch.toUpperCase()}</span>
+                <span className="color-field-hint">{listedPaint ? "From the paint list" : "Roughly how it looks in the pot"}</span>
+              </div>
+              {listedPaint && (
+                <span className="swatch-source" role="status">
+                  Approximate colour for {listedPaint.name}{listedPaint.range ? ` (${listedPaint.range})` : ""}. Change it if your pot looks different.
+                </span>
+              )}
+            </div>
+            <fieldset className="status-picker">
+              <legend>Status</legend>
+              {(Object.keys(STATUS_LABELS) as PaintStatus[]).map((option) => (
+                <label key={option} className={status === option ? "selected" : ""}>
+                  <input type="radio" name="paint-status" value={option} checked={status === option} onChange={() => setStatus(option)} />
+                  {STATUS_LABELS[option]}
+                </label>
+              ))}
+            </fieldset>
+            {(error || saveError) && <div className="form-error" role="alert">{error || saveError}</div>}
+          </div>
+          <div className="modal-footer">
+            <span className="catalog-credit">{CATALOG_CREDIT}</span>
+            <div>
+              <button className="cancel-button" type="button" onClick={requestClose} disabled={busy}>Cancel</button>
+              <button className="primary-button save-button" type="submit" disabled={busy}>
+                {busy ? <LoaderCircle size={16} className="spin" /> : <Check size={16} />} {busy ? "Saving…" : paint ? "Save paint" : "Add paint"}
+              </button>
+            </div>
+          </div>
+        </form>
+        {confirmingRange && onDeleteRange && (
+          <ConfirmDialog
+            id="delete-range"
+            icon={<Trash2 size={18} />}
+            title="Delete this range?"
+            description={(() => {
+              const count = paints.filter((item) => item.brand.trim().toLowerCase() === brand.trim().toLowerCase() && (item.range ?? "").trim() === confirmingRange).length;
+              return <><strong>{confirmingRange}</strong> will be taken off {count === 1 ? "the 1 paint that uses it" : `the ${count} paints that use it`}. The paints stay on My paints.</>;
+            })()}
+            onClose={() => setConfirmingRange(null)}
+            actions={(
+              <>
+                <button autoFocus onClick={() => setConfirmingRange(null)} disabled={busy}>Cancel</button>
+                <button
+                  className="confirm-delete"
+                  disabled={busy}
+                  onClick={async () => {
+                    if ((await onDeleteRange(brand, confirmingRange)) === null) return;
+                    setConfirmingRange(null);
+                    setRange("");
+                    setRangeChosen(false);
+                    // The range is already deleted from the saved paint, so that isn't an unsaved change.
+                    if (paint?.range?.trim() === confirmingRange) markUnchanged({ name, brand, swatch, status, range: "" });
+                  }}
+                >
+                  {busy ? "Deleting…" : "Delete range"}
+                </button>
+              </>
+            )}
+          />
+        )}
+      </Modal>
+      {prompt}
+    </>
   );
 }

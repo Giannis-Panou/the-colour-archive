@@ -8,6 +8,7 @@ It works straight away in the browser with no account, and can be installed as a
 
 ### December 2026: Undo, duplicate, search everything, and more
 
+- **No more lost typing:** closing a mix, recipe, paint, project or collection form with unsaved changes (Escape, a click outside, the X or Cancel) asks **Discard your changes?** first, with **Keep editing** as the default. A form you haven't changed still closes straight away.
 - **Undo instead of "Are you sure?":** deleting a mix, collection, recipe, project, progress photo or paint happens straight away, with an **Undo** button at the bottom of the screen for 7 seconds (or press Ctrl+Z). Deleting several things at once in select mode still asks first.
 - **Duplicate:** a mix's details and each recipe card have a **Duplicate** button, which opens the form filled in from a copy ("Mossy stone (copy)") so you can save a variation without retyping it.
 - **Photos without the file picker:** paste a screenshot or drop a photo onto the mix form, or anywhere on a project's page. On phones and tablets, **Take a photo** opens the camera directly.
@@ -71,6 +72,7 @@ The screenshots use [`sample-workshop.json`](sample-workshop.json), so you can i
 - **Favourites:** star the mixes you use most. Starred mixes always sit at the top.
 - **Duplicate:** start a new mix from a copy of another, paints and photo included, from the mix's details.
 - **Undo:** deleting a mix, collection, recipe, project, photo or paint can be undone for 7 seconds, with the **Undo** button or Ctrl+Z. Bulk deletes in select mode ask first instead.
+- **Unsaved changes are safe:** closing any form you've changed asks before throwing the changes away.
 - **Search everything:** Ctrl+K (⌘K), `/` or the top bar's search button finds mixes, paints, recipes, projects, collections and pages from anywhere. Arrow keys move through the results and Enter opens one.
 - **Match a colour:** pick a colour from a reference photo, or choose one, and see your six closest mixes. Closeness is measured with CIEDE2000, which tracks how alike two colours look to the eye rather than how close their numbers are.
 - **Real addresses:** every page has its own address (`/collections`, `/collections/:id`, `/recipes`, `/projects/:id`, `/paints`, `/profile` and so on). You can bookmark them, and the browser's Back and Forward buttons work. Each page returns to where you'd scrolled.
@@ -191,7 +193,7 @@ npm run paints:update  # rebuild the built-in paint list (see scripts/build-pain
 | Unit (`src/**/*.test.ts`) | 99 | Validation, where "Remember me" keeps the session, the "Recently used" order, backups (old and new versions), compressed links (including a "zip bomb" link), both stores, rollback when browser storage is full, CIEDE2000 against published reference values, colour families, paint matching and the shopping list, both sample files, the built-in paint list (lookup, brand spellings, search order), where a paint is used |
 | `e2e/archive.spec.ts` | 32 | The whole app signed out: mixes, photo sampling by mouse and keyboard, collections, search, sort, deleting with Undo (also Ctrl+Z), sharing, backups, addresses, phone layout |
 | `e2e/workshop.spec.ts` | 37 | Favourites, colour and paint filters, colour matching, mix details, paint profiles, select mode, paint suggestions and colours from the built-in list, My paints, the shopping list, recipes, projects with photos, the theme switch, phone tabs |
-| `e2e/everyday.spec.ts` | 9 | Search everything (Ctrl+K, /, arrow keys), duplicating mixes and recipes, pasting and dropping photos, the camera button on touch screens, pages that keep their filters and scroll position, "Recently used" for mixes and paints |
+| `e2e/everyday.spec.ts` | 10 | Unsaved-changes check on forms, search everything (Ctrl+K, /, arrow keys), duplicating mixes and recipes, pasting and dropping photos, the camera button on touch screens, pages that keep their filters and scroll position, "Recently used" for mixes and paints |
 | `e2e/account.spec.ts` | 15 | Sign-in dialog and "Remember me", profile page and sign-out against a mocked account; keyboard focus in dialogs; a database without the latest update |
 | `e2e/security.spec.ts` | 16 | The production build under the `netlify.toml` headers: script injection (including in recipes, projects and paints), prototype pollution, frame blocking, no policy violations, the manifest, opening offline |
 | `e2e/live/cloud.spec.ts` | 10 | Against Supabase: sync, stored photos, short links with photos, imports, export, profile |
@@ -245,6 +247,7 @@ npm run paints:update  # rebuild the built-in paint list (see scripts/build-pain
     ├── hooks/
     │   ├── useAuth.ts        # Supabase session, magic links, password recovery
     │   ├── useArchive.ts     # The archive on screen, every change to it, and deletes that can be undone
+    │   ├── useDiscardGuard.tsx # "Discard your changes?" when closing a changed form
     │   ├── usePageState.ts   # Searches, filters and sorts that are kept when you leave a page
     │   ├── useScrollMemory.ts # Each page's scroll position, restored when you come back
     │   ├── useSharedLink.ts  # The share in the address (/s/…, #s=…, #share=…)
