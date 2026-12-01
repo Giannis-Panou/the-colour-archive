@@ -1,5 +1,5 @@
 # Free Supabase projects pause after about a week without activity, which stops sign-in and sync.
-# This runs one harmless database query at 05:00 Athens time every 5 days so the project stays awake.
+# This runs one harmless database query at 05:00 Athens time every 3 days so the project stays awake.
 # It uses only the publishable key, which the app already ships publicly.
 #
 # Setup: GitHub repo → Settings → Secrets and variables → Actions → New repository secret
@@ -10,8 +10,9 @@
 name: Supabase keep-alive
 
 on:
-  # 05:00 in Athens every 5 days. GitHub schedules are in UTC only, and Athens is UTC+3 in summer
-  # and UTC+2 in winter, so both times are scheduled and the "Check the date" step keeps the right one.
+  # 05:00 in Athens every 3 days, so even one run GitHub skips leaves a 6-day gap, under Supabase's 7.
+  # GitHub schedules are in UTC only, and Athens is UTC+3 in summer and UTC+2 in winter,
+  # so both times are scheduled and the "Check the date" step keeps the right one.
   schedule:
     - cron: "0 2 * * *" # 05:00 Athens summer time
     - cron: "0 3 * * *" # 05:00 Athens winter time
@@ -32,9 +33,9 @@ jobs:
           if [ -z "$SCHEDULE" ]; then echo "run=true" >> "$GITHUB_OUTPUT"; exit 0; fi
           # Which of the two times is 05:00 in Athens today? Uses the schedule, not the clock, so a late start still counts.
           [ "$(TZ=Europe/Athens date +%z)" = "+0300" ] && wanted="0 2 * * *" || wanted="0 3 * * *"
-          # Every 5th day, counted from 1 January 1970, so the gap is always exactly 5 days, across months and years.
+          # Every 3rd day, counted from 1 January 1970, so the gap is always exactly 3 days, across months and years.
           days=$(( $(date -u +%s) / 86400 ))
-          if [ "$SCHEDULE" = "$wanted" ] && [ $(( days % 5 )) -eq 0 ]; then due=true; else due=false; fi
+          if [ "$SCHEDULE" = "$wanted" ] && [ $(( days % 3 )) -eq 0 ]; then due=true; else due=false; fi
           echo "Schedule '$SCHEDULE', Athens offset $(TZ=Europe/Athens date +%z), day $days: due=$due"
           echo "run=$due" >> "$GITHUB_OUTPUT"
 
