@@ -737,6 +737,10 @@ button:active:not(:disabled), a.sort-button:active, a.account-button:active, a.n
 .password-toggle:active:not(:disabled) { transform: translateY(-50%) scale(.94); }
 .field-hint { color: var(--muted); font-size: 12px; font-weight: 400; }
 .forgot-link { justify-self: end; margin-top: 8px; padding: 2px 0; font-size: 12px; }
+.sign-in-options { margin-top: 10px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.sign-in-options .forgot-link { margin-top: 0; }
+.remember-me { display: inline-flex; align-items: center; gap: 8px; color: var(--ink); font-size: 13px; cursor: pointer; }
+.remember-me input { width: 16px; height: 16px; margin: 0; accent-color: var(--green); cursor: pointer; }
 .sign-in-switch { margin: 16px 0 0 !important; text-align: center; font-size: 13px !important; }
 .sign-in-switch .text-button { padding: 0 2px; font-size: 13px; }
 .form-success { margin-top: 12px; padding: 10px 12px; border-radius: 5px; background: var(--green-light); color: var(--green); font-size: 12px; animation: slide-down var(--t-med) var(--ease); }

@@ -73,6 +73,7 @@ The screenshots use [`sample-workshop.json`](sample-workshop.json), so you can i
 ### Accounts and sync (optional)
 
 - **Two ways to sign in:** email and password, or a one-time sign-in link sent by email. Includes account creation with email confirmation and password reset.
+- **Remember me:** ticked by default, so you stay signed in. Untick it when signing in with a password on a shared device, and you are signed out when you close the tab or the app (the session is kept in `sessionStorage` instead of `localStorage`).
 - **Cloud sync:** when signed in, mixes, collections and photos are saved to [Supabase](https://supabase.com/) and appear on every device. Photos are stored in a private bucket.
 - **Moving a browser archive:** the first time you sign in, the app offers to move the mixes already saved in that browser into your account.
 - **Profile page:** display name, member-since date, archive statistics, your latest colours, password management, backup export and sign-out.
@@ -166,10 +167,10 @@ npm run paints:update  # rebuild the built-in paint list (see scripts/build-pain
 
 | Suite | Tests | What it covers |
 |---|---|---|
-| Unit (`src/**/*.test.ts`) | 91 | Validation, backups (old and new versions), compressed links (including a "zip bomb" link), both stores, rollback when browser storage is full, CIEDE2000 against published reference values, colour families, paint matching and the shopping list, both sample files, the built-in paint list (lookup, brand spellings, search order), where a paint is used |
+| Unit (`src/**/*.test.ts`) | 95 | Validation, where "Remember me" keeps the session, backups (old and new versions), compressed links (including a "zip bomb" link), both stores, rollback when browser storage is full, CIEDE2000 against published reference values, colour families, paint matching and the shopping list, both sample files, the built-in paint list (lookup, brand spellings, search order), where a paint is used |
 | `e2e/archive.spec.ts` | 32 | The whole app signed out: mixes, photo sampling by mouse and keyboard, collections, search, sort, sharing, backups, addresses, phone layout |
 | `e2e/workshop.spec.ts` | 37 | Favourites, colour and paint filters, colour matching, mix details, paint profiles, select mode, paint suggestions and colours from the built-in list, My paints, the shopping list, recipes, projects with photos, the theme switch, phone tabs |
-| `e2e/account.spec.ts` | 13 | Sign-in dialog, profile page and sign-out against a mocked account; keyboard focus in dialogs; a database without the latest update |
+| `e2e/account.spec.ts` | 15 | Sign-in dialog and "Remember me", profile page and sign-out against a mocked account; keyboard focus in dialogs; a database without the latest update |
 | `e2e/security.spec.ts` | 16 | The production build under the `netlify.toml` headers: script injection (including in recipes, projects and paints), prototype pollution, frame blocking, no policy violations, the manifest, opening offline |
 | `e2e/live/cloud.spec.ts` | 10 | Against Supabase: sync, stored photos, short links with photos, imports, export, profile |
 | `e2e/live/database-security.spec.ts` | 6 | Against Supabase: row-level security between two users, private photos, SQL injection |

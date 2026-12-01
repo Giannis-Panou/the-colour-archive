@@ -20,6 +20,25 @@ test.describe("sign-in dialog", () => {
     await expect(dialog.locator("#sign-in-password")).toHaveAttribute("type", "text");
   });
 
+  test("Remember me is ticked by default and only shown for a password sign-in", async ({ page }) => {
+    const dialog = page.getByRole("dialog");
+    const remember = dialog.getByRole("checkbox", { name: "Remember me" });
+    await expect(remember).toBeChecked();
+    await remember.uncheck();
+    await expect(remember).not.toBeChecked();
+    await dialog.getByRole("tab", { name: /Email link/ }).click();
+    await expect(remember).toHaveCount(0);
+  });
+
+  test("a session kept only for this tab still signs you in after a reload", async ({ page }) => {
+    await mockSignedIn(page.context(), { storage: "session" });
+    await page.reload();
+    await expect(page.getByText("Synced to your account")).toBeVisible();
+    await expect(page.getByRole("link", { name: /Open profile for giannis/ })).toBeVisible();
+    // Nothing about the session was written where it would outlast the tab.
+    expect(await page.evaluate(() => Object.keys(localStorage).filter((name) => /^sb-.+-auth-token$/.test(name)))).toEqual([]);
+  });
+
   test("a wrong password gets a clear message (real Supabase call; sends no email)", async ({ page }) => {
     const dialog = page.getByRole("dialog");
     await dialog.getByLabel("Email address").fill("nobody.colour.archive.test@example.com");

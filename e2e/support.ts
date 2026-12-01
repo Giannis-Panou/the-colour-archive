@@ -111,14 +111,18 @@ export const mockUser = {
   app_metadata: { provider: "email", providers: ["email"] }, user_metadata: {} as Record<string, unknown>, identities: [],
 };
 
-/** Signs in a fake account whose Supabase calls are answered locally. `missingWorkshopTables` mimics a database without the recipes, projects and paints tables. */
-export async function mockSignedIn(context: BrowserContext, options: { missingWorkshopTables?: boolean } = {}) {
+/** Signs in a fake account whose Supabase calls are answered locally. `missingWorkshopTables` mimics a database without the recipes, projects and paints tables; `storage: "session"` mimics a sign-in with "Remember me" unticked. */
+export async function mockSignedIn(context: BrowserContext, options: { missingWorkshopTables?: boolean; storage?: "local" | "session" } = {}) {
   const user = structuredClone(mockUser);
   const part = (value: object) => Buffer.from(JSON.stringify(value)).toString("base64url");
   const expiresAt = Math.floor(Date.now() / 1000) + 3600;
   const token = `${part({ alg: "HS256", typ: "JWT" })}.${part({ sub: user.id, exp: expiresAt, role: "authenticated", email: user.email })}.c2ln`;
   const session = JSON.stringify({ access_token: token, token_type: "bearer", expires_in: 3600, expires_at: expiresAt, refresh_token: "test-refresh", user });
-  await context.addInitScript(([key, value]) => { if (!localStorage.getItem(key)) localStorage.setItem(key, value); }, [AUTH_STORAGE_KEY, session]);
+  await context.addInitScript(([key, value, where]) => {
+    const store = where === "session" ? sessionStorage : localStorage;
+    if (where === "session") localStorage.setItem("the-colour-archive-remember", "0");
+    if (!store.getItem(key)) store.setItem(key, value);
+  }, [AUTH_STORAGE_KEY, session, options.storage || "local"]);
 
   const updates: Record<string, unknown>[] = [];
   const json = (body: unknown, status = 200) => ({ status, contentType: "application/json", body: JSON.stringify(body) });

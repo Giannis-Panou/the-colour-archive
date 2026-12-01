@@ -2,7 +2,7 @@ import { KeyRound, Mail, X } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { describeAuthError, MIN_PASSWORD_LENGTH } from "../../lib/errors";
 import { homeUrl } from "../../lib/sharing";
-import { requireSupabase } from "../../lib/supabase";
+import { requireSupabase, setRememberMe } from "../../lib/supabase";
 import { Modal } from "../Modal";
 import { PasswordField } from "./PasswordField";
 
@@ -24,6 +24,7 @@ export function SignInDialog({ onClose }: { onClose: () => void }) {
   const [mode, setMode] = useState<Mode>("signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [remember, setRemember] = useState(true);
   const [working, setWorking] = useState(false);
   const [sent, setSent] = useState<Sent | null>(null);
   const [error, setError] = useState("");
@@ -46,6 +47,8 @@ export function SignInDialog({ onClose }: { onClose: () => void }) {
     setWorking(true);
     setError("");
     const auth = requireSupabase().auth;
+    // Only a password sign-in can be kept to this visit: emailed links open in a new tab, which wouldn't see it.
+    setRememberMe(method !== "password" || mode !== "signin" || remember);
     try {
       if (method === "link") {
         const { error: linkError } = await auth.signInWithOtp({ email: address, options: { emailRedirectTo: homeUrl() } });
@@ -136,7 +139,14 @@ export function SignInDialog({ onClose }: { onClose: () => void }) {
             />
           )}
           {method === "password" && mode === "signin" && (
-            <button type="button" className="text-button forgot-link" onClick={() => switchTo("password", "forgot")}>Forgot password?</button>
+            <div className="sign-in-options">
+              <label className="remember-me">
+                <input type="checkbox" checked={remember} onChange={(event) => setRemember(event.target.checked)} aria-describedby="remember-me-hint" />
+                Remember me
+                <span id="remember-me-hint" className="sr-only">Unticked, you're signed out when you close this browser tab or app.</span>
+              </label>
+              <button type="button" className="text-button forgot-link" onClick={() => switchTo("password", "forgot")}>Forgot password?</button>
+            </div>
           )}
           {error && <div className="form-error" role="alert">{error}</div>}
           <div className="confirm-actions">
