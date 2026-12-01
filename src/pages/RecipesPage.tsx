@@ -1,9 +1,10 @@
-import { BookOpen, LoaderCircle, Plus, Search, Trash2, X } from "lucide-react";
-import { useMemo, useState } from "react";
+import { BookOpen, LoaderCircle, Plus, Search, X } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router";
 import type { Mix, Recipe, RecipeInput } from "../types";
 import type { ArchiveApi } from "../hooks/useArchive";
+import { isString, usePageState } from "../hooks/usePageState";
 import type { PaintRef, PaintShelf } from "../lib/paints";
-import { ConfirmDialog } from "../components/ConfirmDialog";
 import { PageBanners, PageHeading } from "../components/PageHeading";
 import { RecipeCard } from "../components/recipes/RecipeCard";
 import { RecipeForm } from "../components/recipes/RecipeForm";
@@ -20,23 +21,38 @@ interface RecipesPageProps {
 
 /** Paint schemes: ordered steps from primer to varnish, each using a mix or a single paint. */
 export function RecipesPage({ archive, shelf, errors, notice, showNotice, onViewMix, onViewPaint }: RecipesPageProps) {
-  const [editing, setEditing] = useState<{ recipe: Recipe | null } | null>(null);
-  const [deleting, setDeleting] = useState<Recipe | null>(null);
-  const [query, setQuery] = useState("");
+  const [editing, setEditing] = useState<{ recipe: Recipe | null; initial?: RecipeInput } | null>(null);
+  const [query, setQuery] = usePageState("recipes:query", "", isString);
+  // A link to one recipe (/recipes?recipe=<id>), from a mix's details or the search: scroll to it and mark it.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const linked = searchParams.get("recipe");
+  const linkedExists = archive.recipes.some((recipe) => recipe.id === linked);
+  useEffect(() => {
+    if (!linked || !linkedExists) return undefined;
+    // After the page has restored its scroll position.
+    const frame = requestAnimationFrame(() => document.getElementById(`recipe-${linked}`)?.scrollIntoView({ block: "center", behavior: "smooth" }));
+    const timer = window.setTimeout(() => setSearchParams({}, { replace: true }), 2500);
+    return () => { cancelAnimationFrame(frame); window.clearTimeout(timer); };
+  }, [linked, linkedExists, setSearchParams]);
   const mixesById = useMemo(() => new Map(archive.mixes.map((mix) => [mix.id, mix])), [archive.mixes]);
 
   const visible = useMemo(() => {
     const search = query.trim().toLowerCase();
-    if (!search) return archive.recipes;
+    // A linked recipe is always shown, even if the search would hide it.
+    if (!search || linked) return archive.recipes;
     return archive.recipes.filter((recipe) => [
       recipe.name, recipe.notes,
       ...recipe.steps.map((step) => `${step.role} ${step.paint} ${step.note} ${step.mixId ? mixesById.get(step.mixId)?.name ?? "" : ""}`),
     ].join(" ").toLowerCase().includes(search));
-  }, [archive.recipes, query, mixesById]);
+  }, [archive.recipes, query, mixesById, linked]);
 
-  function openForm(recipe: Recipe | null) {
+  function openForm(recipe: Recipe | null, initial?: RecipeInput) {
     archive.setError("");
-    setEditing({ recipe });
+    setEditing({ recipe, initial });
+  }
+
+  function duplicate(recipe: Recipe) {
+    openForm(null, { name: `${recipe.name} (copy)`.slice(0, 70), notes: recipe.notes, steps: recipe.steps.map((step) => ({ ...step })) });
   }
 
   async function save(values: RecipeInput) {
@@ -47,11 +63,8 @@ export function RecipesPage({ archive, shelf, errors, notice, showNotice, onView
     showNotice(editing.recipe ? "Recipe updated." : "Recipe saved.");
   }
 
-  async function remove() {
-    if (!deleting) return;
-    if (!await archive.deleteRecipe(deleting.id)) return;
-    showNotice(`“${deleting.name}” was deleted.`);
-    setDeleting(null);
+  function remove(recipe: Recipe) {
+    archive.deleteWithUndo({ message: `“${recipe.name}” deleted.`, hidden: { recipes: [recipe.id] }, commit: () => archive.deleteRecipe(recipe.id) });
   }
 
   return (
@@ -86,7 +99,7 @@ export function RecipesPage({ archive, shelf, errors, notice, showNotice, onView
           <div className="archive-loading" role="status"><LoaderCircle size={22} className="spin" /><span>Loading your recipes…</span></div>
         ) : visible.length > 0 ? (
           <div className="recipe-grid">
-            {visible.map((recipe) => <RecipeCard key={recipe.id} recipe={recipe} mixesById={mixesById} shelf={shelf} onEdit={openForm} onDelete={setDeleting} onViewMix={onViewMix} onViewPaint={onViewPaint} />)}
+            {visible.map((recipe) => <RecipeCard key={recipe.id} recipe={recipe} mixesById={mixesById} shelf={shelf} highlighted={recipe.id === linked} onEdit={openForm} onDuplicate={duplicate} onDelete={remove} onViewMix={onViewMix} onViewPaint={onViewPaint} />)}
           </div>
         ) : archive.recipes.length > 0 ? (
           <div className="empty-search">
@@ -108,27 +121,13 @@ export function RecipesPage({ archive, shelf, errors, notice, showNotice, onView
       {editing && (
         <RecipeForm
           recipe={editing.recipe}
+          initial={editing.initial}
           mixes={archive.mixes}
           ownedPaints={archive.paints}
           busy={archive.busy}
           saveError={archive.kind === "cloud" ? archive.error : ""}
           onSave={save}
           onClose={() => { if (!archive.busy) setEditing(null); }}
-        />
-      )}
-      {deleting && (
-        <ConfirmDialog
-          id="delete-recipe"
-          icon={<Trash2 size={18} />}
-          title="Delete this recipe?"
-          description={<><strong>{deleting.name}</strong> will be removed. The mixes it uses stay in your archive.</>}
-          onClose={() => setDeleting(null)}
-          actions={(
-            <>
-              <button autoFocus onClick={() => setDeleting(null)} disabled={archive.busy}>Cancel</button>
-              <button className="confirm-delete" onClick={remove} disabled={archive.busy}>{archive.busy ? "Deleting…" : "Delete recipe"}</button>
-            </>
-          )}
         />
       )}
     </>

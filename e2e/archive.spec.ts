@@ -1,6 +1,6 @@
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 import fs from "node:fs";
-import { addMix, disableShareSheet, near, shareFromDialog, stored, tempFile, TWO_TONE } from "./support";
+import { addMix, disableShareSheet, finishDelete, near, shareFromDialog, stored, tempFile, TWO_TONE } from "./support";
 
 // One browser session walks through the whole app signed out, the way a person would.
 // Each test builds on the previous one, so they run in order.
@@ -214,13 +214,17 @@ test("Manage mixes changes which mixes are in a collection", async () => {
   await page.getByRole("navigation", { name: "Workshop" }).getByRole("link", { name: "Mixes" }).click();
 });
 
-test("a deleted mix leaves its collections too", async () => {
+test("deleting a mix can be undone, and a deleted mix leaves its collections too", async () => {
   await page.getByRole("button", { name: "Delete Autumn rust v2" }).click();
-  await page.getByRole("button", { name: "Keep it" }).click();
+  // Gone from the screen straight away, but not yet from storage.
+  await expect(page.locator(".mix-card")).toHaveCount(2);
+  await page.locator(".undo-toast").getByRole("button", { name: "Undo" }).click();
   await expect(page.locator(".mix-card")).toHaveCount(3);
+  await expect(page.locator(".undo-toast")).toHaveCount(0);
+  expect((await stored(page)).mixes).toHaveLength(3);
+
   await page.getByRole("button", { name: "Delete Autumn rust v2" }).click();
-  await page.getByRole("button", { name: "Remove mix" }).click();
-  await expect(page.getByText("Mix removed")).toBeVisible();
+  await finishDelete(page, "“Autumn rust v2” deleted.");
   const data = await stored(page);
   expect(data.mixes).toHaveLength(2);
   expect(data.collections[0].mixIds).toHaveLength(2);
@@ -322,10 +326,17 @@ test("deleting a collection keeps its mixes", async () => {
   const before = (await stored(page)).mixes.length;
   await openCollection("Cloaks (shared)");
   await page.getByRole("button", { name: "Delete collection Cloaks (shared)" }).click();
-  await page.getByRole("button", { name: "Delete collection", exact: true }).click();
-  await expect(page.getByText("was deleted")).toBeVisible();
   // Deleting a collection returns to the list of collections.
   await expect(page).toHaveURL(/\/collections$/);
+  const card = page.locator(".collection-card", { has: page.getByText("Cloaks (shared)", { exact: true }) });
+  await expect(card).toHaveCount(0);
+  // Ctrl+Z brings it back, like the Undo button.
+  await page.keyboard.press("Control+z");
+  await expect(card).toHaveCount(1);
+  await expect(page.locator(".undo-toast")).toHaveCount(0);
+  await openCollection("Cloaks (shared)");
+  await page.getByRole("button", { name: "Delete collection Cloaks (shared)" }).click();
+  await finishDelete(page, "Its mixes are still in your archive.");
   const current = await stored(page);
   expect(current.mixes).toHaveLength(before);
   expect(current.collections.map((collection) => collection.name)).not.toContain("Cloaks (shared)");

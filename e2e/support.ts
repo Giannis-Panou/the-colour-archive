@@ -88,6 +88,14 @@ export async function addMix(page: Page, { name, paints = [["Red", "Citadel", "2
   await expect(dialog).toBeHidden();
 }
 
+/** Waits out the Undo window after a delete (about 7 seconds), until the delete has really happened. */
+export async function finishDelete(page: Page, message?: string | RegExp) {
+  const toast = page.locator(".undo-toast");
+  if (message) await expect(toast).toContainText(message);
+  else await expect(toast).toBeVisible();
+  await expect(toast).toHaveCount(0, { timeout: 15_000 });
+}
+
 /** Opens the share dialog, waits for the link, copies it, closes the dialog and returns the link. */
 export async function shareFromDialog(page: Page, trigger: ReturnType<Page["getByRole"]>) {
   await trigger.click();

@@ -1,5 +1,5 @@
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
-import { AUTH_STORAGE_KEY, authHeaders, cleanUpLiveUser, signUpAnonymously, SUPABASE_URL, TWO_TONE, type LiveUser } from "../support";
+import { AUTH_STORAGE_KEY, authHeaders, cleanUpLiveUser, finishDelete, signUpAnonymously, SUPABASE_URL, TWO_TONE, type LiveUser } from "../support";
 
 // Recipes, projects, My paints and favourites against the real Supabase project: the app saving
 // them to an account, and row-level security keeping each account's rows to itself.
@@ -100,8 +100,8 @@ test("paints, recipes and projects save to the account and load again", async ()
 
 test("removing a project photo deletes the file too", async () => {
   await page.getByRole("button", { name: "Remove photo Primed" }).click();
-  await page.getByRole("dialog").getByRole("button", { name: "Remove photo" }).click();
   await expect(page.locator(".progress-photo")).toHaveCount(0);
+  await finishDelete(page, "Photo “Primed” removed.");
   const files = (await (await fetch(`${SUPABASE_URL}/storage/v1/object/list/mix-photos`, { method: "POST", headers: authHeaders(a), body: JSON.stringify({ prefix: a.id, limit: 100 }) })).json()) as { name: string }[];
   expect(files.filter((file) => file.name.startsWith("project-"))).toEqual([]);
 });

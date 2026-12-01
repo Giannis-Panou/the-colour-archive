@@ -1,4 +1,4 @@
-import { Pencil, Trash2 } from "lucide-react";
+import { Copy, Pencil, Trash2 } from "lucide-react";
 import type { Mix, Recipe } from "../../types";
 import type { PaintRef, PaintShelf } from "../../lib/paints";
 
@@ -8,6 +8,10 @@ interface RecipeCardProps {
   shelf: PaintShelf;
   onEdit?: (recipe: Recipe) => void;
   onDelete?: (recipe: Recipe) => void;
+  /** Opens the form for a new recipe copied from this one. */
+  onDuplicate?: (recipe: Recipe) => void;
+  /** Briefly marks the card, e.g. after following a link to it. */
+  highlighted?: boolean;
   /** Opens a step's mix. */
   onViewMix?: (mix: Mix) => void;
   /** Opens a single paint's profile. */
@@ -15,9 +19,9 @@ interface RecipeCardProps {
 }
 
 /** A recipe's steps in painting order, each with the colour it uses. */
-export function RecipeCard({ recipe, mixesById, shelf, onEdit, onDelete, onViewMix, onViewPaint }: RecipeCardProps) {
+export function RecipeCard({ recipe, mixesById, shelf, onEdit, onDelete, onDuplicate, highlighted, onViewMix, onViewPaint }: RecipeCardProps) {
   return (
-    <article className="recipe-card">
+    <article className={`recipe-card ${highlighted ? "highlighted" : ""}`} id={`recipe-${recipe.id}`}>
       <div className="recipe-strip" aria-hidden="true">
         {recipe.steps.map((step, index) => {
           const color = step.mixId ? mixesById.get(step.mixId)?.color : shelf.find("", step.paint)?.swatch;
@@ -28,8 +32,9 @@ export function RecipeCard({ recipe, mixesById, shelf, onEdit, onDelete, onViewM
         <div className="recipe-card-title">
           <h3>{recipe.name}</h3>
           <span className="paint-count">{recipe.steps.length} {recipe.steps.length === 1 ? "step" : "steps"}</span>
-          {(onEdit || onDelete) && (
+          {(onEdit || onDelete || onDuplicate) && (
             <span className="recipe-card-actions">
+              {onDuplicate && <button className="edit-button" onClick={() => onDuplicate(recipe)} aria-label={`Duplicate ${recipe.name}`} title={`Duplicate ${recipe.name}`}><Copy size={15} /></button>}
               {onEdit && <button className="edit-button" onClick={() => onEdit(recipe)} aria-label={`Edit ${recipe.name}`} title={`Edit ${recipe.name}`}><Pencil size={15} /></button>}
               {onDelete && <button className="delete-button" onClick={() => onDelete(recipe)} aria-label={`Delete ${recipe.name}`} title={`Delete ${recipe.name}`}><Trash2 size={15} /></button>}
             </span>

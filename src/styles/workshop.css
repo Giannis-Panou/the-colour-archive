@@ -643,3 +643,93 @@ textarea.text-input { height: auto; min-height: 76px; }
 .paint-group h3 .group-delete { margin-left: auto; font: 500 11px var(--body); letter-spacing: 0; text-transform: none; }
 .delete-range { align-self: flex-start; margin-top: -6px; padding: 2px 0; display: inline-flex; align-items: center; gap: 5px; color: var(--danger-text); font-size: 11px; }
 .delete-range:hover { color: var(--danger); }
+
+/* ---------- Undo after a delete ---------- */
+/* Sits above the phone tab bar; the dark-on-light swap keeps it readable in both themes. */
+.undo-toast {
+  position: fixed; z-index: 30; left: 50%; bottom: calc(62px + env(safe-area-inset-bottom) + 12px);
+  width: max-content; max-width: calc(100% - 32px); transform: translateX(-50%);
+  padding: 6px 6px 6px 14px; border-radius: 6px; background: var(--ink); color: var(--card);
+  display: flex; align-items: center; gap: 10px; font-size: 13px;
+  box-shadow: 0 14px 34px -14px rgba(0,0,0,.5);
+  animation: undo-in var(--t-med) var(--ease);
+}
+.undo-toast > svg { flex: none; opacity: .75; }
+.undo-message { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.undo-button {
+  height: 36px; flex: none; padding: 0 12px; border: 0; border-radius: 6px;
+  background: var(--accent-bright); color: #1d2421; display: flex; align-items: center; gap: 6px;
+  font-weight: 600; font-size: 13px;
+}
+.undo-button:hover { background: #f0b42a; }
+@keyframes undo-in { from { opacity: 0; transform: translate(-50%, 10px); } }
+@media (min-width: 600px) {
+  .undo-toast { bottom: 24px; }
+}
+
+/* ---------- Search everything ---------- */
+.search-button {
+  height: 34px; padding: 0 9px; border: 1px solid var(--line); border-radius: 6px; background: var(--card);
+  color: var(--muted); display: flex; align-items: center; gap: 7px; font-size: 12px;
+  transition: border-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
+}
+.search-button:hover { border-color: var(--line-strong); color: var(--green); }
+.search-button kbd, .search-hint kbd {
+  padding: 1px 5px; border: 1px solid var(--line); border-radius: 4px; background: var(--chip);
+  font: 500 10px var(--mono); color: var(--muted);
+}
+.search-button-label, .search-button kbd { display: none; }
+@media (min-width: 900px) {
+  .search-button { min-width: 170px; }
+  .search-button-label { display: inline; margin-right: auto; }
+  .search-button kbd { display: inline; }
+}
+
+.search-backdrop { align-items: start; padding: 0; }
+.search-dialog {
+  width: 100%; max-height: 100dvh; padding-top: env(safe-area-inset-top); border-radius: 0 0 6px 6px;
+  background: var(--card); box-shadow: 0 24px 60px -24px rgba(0,0,0,.45); display: flex; flex-direction: column;
+  animation: search-in var(--t-med) var(--ease);
+}
+@keyframes search-in { from { opacity: 0; transform: translateY(-8px); } }
+@media (min-width: 600px) {
+  .search-backdrop { padding: 10vh 20px 20px; }
+  .search-dialog { width: min(580px, 100%); max-height: 70vh; padding-top: 0; border: 1px solid var(--line); border-radius: 6px; }
+}
+.search-dialog-field { display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 16px; border-bottom: 1px solid var(--line); color: var(--muted); }
+.search-dialog-field input { flex: 1; min-width: 0; height: 40px; border: 0; background: transparent; color: var(--ink); font-size: 16px; outline: none; }
+.search-dialog-field .modal-close { width: 34px; height: 34px; flex: none; }
+.search-results { margin: 0; padding: 6px; list-style: none; overflow-y: auto; overscroll-behavior: contain; }
+.search-group { display: block; padding: 10px 10px 4px; font: 500 10px var(--mono); letter-spacing: 1.2px; text-transform: uppercase; color: var(--muted); }
+.search-result { min-height: 44px; padding: 6px 10px; border-radius: 6px; display: flex; align-items: center; gap: 11px; cursor: pointer; }
+.search-result.active { background: var(--green-light); }
+.search-result.active strong { color: var(--green); }
+.search-swatch { width: 26px; height: 26px; flex: none; border-radius: 6px; border: 1px solid rgba(0,0,0,.12); }
+.search-swatch.unknown { background: repeating-linear-gradient(135deg, var(--chip) 0 4px, var(--line) 4px 8px); }
+.search-icon { width: 26px; height: 26px; flex: none; border-radius: 6px; background: var(--chip); color: var(--muted); display: grid; place-items: center; }
+.search-result-copy { min-width: 0; display: grid; }
+.search-result-copy strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; font-size: 14px; color: var(--ink); }
+.search-result-copy small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; color: var(--muted); }
+.search-empty { margin: 0; padding: 18px 16px; color: var(--muted); font-size: 13px; }
+.search-hint { display: none; margin: 0; padding: 9px 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: 11px; }
+.search-hint kbd { margin-right: 3px; }
+@media (hover: hover) and (pointer: fine) {
+  .search-hint { display: block; }
+}
+
+/* ---------- A recipe opened from a link ---------- */
+.recipe-card.highlighted { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-light); }
+
+/* ---------- Photos dropped onto a form or a project ---------- */
+.photo-dropping .upload-zone, .upload-zone.dropping { border-color: var(--green); border-style: solid; background: var(--green-light); }
+.photo-section.photo-dropping { outline: 2px dashed var(--green); outline-offset: 6px; border-radius: 6px; }
+.take-photo { width: 100%; margin-top: 8px; justify-content: center; }
+
+@media (prefers-reduced-motion: reduce) {
+  .undo-toast, .search-dialog { animation: none; }
+}
+
+/* The search button takes the room the decorative "Your paint desk" label had, until the screen is wide. */
+@media (min-width: 900px) and (max-width: 1439px) {
+  .date-label, .date-label + .topbar-divider, .topbar-divider:has(+ .date-label) { display: none; }
+}

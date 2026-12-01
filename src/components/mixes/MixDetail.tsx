@@ -1,4 +1,4 @@
-import { BookOpen, Folder, Hammer, Pencil, Share2, Star, X } from "lucide-react";
+import { BookOpen, Copy, Folder, Hammer, Pencil, Share2, Star, X } from "lucide-react";
 import { Link } from "react-router";
 import type { Collection, Mix, Project, Recipe } from "../../types";
 import type { PaintRef, PaintShelf } from "../../lib/paints";
@@ -17,6 +17,8 @@ interface MixDetailProps {
   busy: boolean;
   onEdit: (mix: Mix) => void;
   onShare: (mix: Mix) => void;
+  /** Opens the form for a new mix copied from this one. */
+  onDuplicate: (mix: Mix) => void;
   onToggleFavorite: (mix: Mix) => void;
   /** Opens a paint's profile from the recipe. */
   onViewPaint: (paint: PaintRef) => void;
@@ -24,7 +26,7 @@ interface MixDetailProps {
 }
 
 /** A mix at a glance: an enlarged card with the full recipe, notes, and where the mix is used. */
-export function MixDetail({ mix, shelf, collections, recipes, projects, busy, onEdit, onShare, onToggleFavorite, onViewPaint, onClose }: MixDetailProps) {
+export function MixDetail({ mix, shelf, collections, recipes, projects, busy, onEdit, onShare, onDuplicate, onToggleFavorite, onViewPaint, onClose }: MixDetailProps) {
   const totalDrops = mix.paints.reduce((total, paint) => total + (Number(paint.drops) || 0), 0);
   const inCollections = collections.filter((collection) => collection.mixIds.includes(mix.id));
   const inRecipes = recipes.filter((recipe) => recipe.steps.some((step) => step.mixId === mix.id));
@@ -32,7 +34,7 @@ export function MixDetail({ mix, shelf, collections, recipes, projects, busy, on
   const favoriteLabel = mix.favorite ? "Remove from favourites" : "Add to favourites";
   const uses = [
     ...inCollections.map((collection) => ({ key: `c-${collection.id}`, icon: Folder, label: collection.name, to: `/collections/${collection.id}` })),
-    ...inRecipes.map((recipe) => ({ key: `r-${recipe.id}`, icon: BookOpen, label: recipe.name, to: "/recipes" })),
+    ...inRecipes.map((recipe) => ({ key: `r-${recipe.id}`, icon: BookOpen, label: recipe.name, to: `/recipes?recipe=${recipe.id}` })),
     ...inProjects.map((project) => ({ key: `p-${project.id}`, icon: Hammer, label: project.name, to: `/projects/${project.id}` })),
   ];
 
@@ -81,6 +83,7 @@ export function MixDetail({ mix, shelf, collections, recipes, projects, busy, on
           <Star size={15} fill={mix.favorite ? "currentColor" : "none"} /> {favoriteLabel}
         </button>
         <div>
+          <button className="cancel-button" onClick={() => onDuplicate(mix)} title="Start a new mix from a copy of this one"><Copy size={15} /> Duplicate</button>
           <button className="cancel-button" onClick={() => onShare(mix)}><Share2 size={15} /> Share</button>
           <button className="primary-button save-button" onClick={() => onEdit(mix)}><Pencil size={15} /> Edit mix</button>
         </div>

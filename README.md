@@ -6,6 +6,17 @@ It works straight away in the browser with no account, and can be installed as a
 
 ## Latest updates
 
+### December 2026: Undo, duplicate, search everything, and more
+
+- **Undo instead of "Are you sure?":** deleting a mix, collection, recipe, project, progress photo or paint happens straight away, with an **Undo** button at the bottom of the screen for 7 seconds (or press Ctrl+Z). Deleting several things at once in select mode still asks first.
+- **Duplicate:** a mix's details and each recipe card have a **Duplicate** button, which opens the form filled in from a copy ("Mossy stone (copy)") so you can save a variation without retyping it.
+- **Photos without the file picker:** paste a screenshot or drop a photo onto the mix form, or anywhere on a project's page. On phones and tablets, **Take a photo** opens the camera directly.
+- **Search everything:** press Ctrl+K (⌘K on a Mac) or `/`, or use the search button in the top bar, to find mixes, paints, recipes, projects, collections and pages from anywhere, and jump straight to the one you want.
+- **Pages remember where you were:** a page keeps its search, filters and scroll position when you open something and come back, for as long as the tab is open. Sort choices are kept for good.
+- **Recently used:** sort mixes, or a brand's paints, by the ones you last opened, edited, starred or changed. This is remembered on each device.
+
+No database changes are needed.
+
 ### December 2026: Remember me, and a Supabase project that stays awake
 
 - **Remember me on sign-in:** the password sign-in now has a **Remember me** box, ticked by default. Untick it on a shared or borrowed device, and you are signed out as soon as you close the tab or the app. Sign-ins by emailed link are always remembered, because the link opens in a new tab.
@@ -54,18 +65,21 @@ The screenshots use [`sample-workshop.json`](sample-workshop.json), so you can i
 ### Mixes and collections
 
 - **Mix records:** a name, a swatch colour, a list of paints (name, brand and number of drops) and notes for each mix.
-- **Photo colour sampling:** attach a photo of a painted model and click or drag on it to pick the swatch colour. A magnifier helps you aim, and you can also move the picker with the arrow keys and press Enter. Photos are scaled down to 1200 px and compressed to JPEG before they are saved.
+- **Photo colour sampling:** attach a photo of a painted model and click or drag on it to pick the swatch colour. A magnifier helps you aim, and you can also move the picker with the arrow keys and press Enter. A photo can be chosen, pasted or dropped onto the form, and on phones **Take a photo** opens the camera. Photos are scaled down to 1200 px and compressed to JPEG before they are saved.
 - **Collections:** group mixes into named collections (e.g. "Woodland bases"). Collections have their own tab: each card shows the colours inside, and opens a page where you can share the collection, change its mixes or delete it. Deleting a collection leaves its mixes in the archive.
-- **Search, filters and sorting:** search across mix names, notes, paint names and brands. Filter by colour family (reds, blues, browns, greys and so on), by a paint the mix uses, or to favourites only. Sort by newest, oldest, name, or round the colour wheel.
+- **Search, filters and sorting:** search across mix names, notes, paint names and brands. Filter by colour family (reds, blues, browns, greys and so on), by a paint the mix uses, or to favourites only. Sort by newest, recently used, oldest, name, or round the colour wheel. Searches and filters are kept while the tab is open, so they're still there when you come back to a page; the sort is kept for good.
 - **Favourites:** star the mixes you use most. Starred mixes always sit at the top.
+- **Duplicate:** start a new mix from a copy of another, paints and photo included, from the mix's details.
+- **Undo:** deleting a mix, collection, recipe, project, photo or paint can be undone for 7 seconds, with the **Undo** button or Ctrl+Z. Bulk deletes in select mode ask first instead.
+- **Search everything:** Ctrl+K (⌘K), `/` or the top bar's search button finds mixes, paints, recipes, projects, collections and pages from anywhere. Arrow keys move through the results and Enter opens one.
 - **Match a colour:** pick a colour from a reference photo, or choose one, and see your six closest mixes. Closeness is measured with CIEDE2000, which tracks how alike two colours look to the eye rather than how close their numbers are.
-- **Real addresses:** every page has its own address (`/collections`, `/collections/:id`, `/recipes`, `/projects/:id`, `/paints`, `/profile` and so on). You can bookmark them, and the browser's Back and Forward buttons work.
+- **Real addresses:** every page has its own address (`/collections`, `/collections/:id`, `/recipes`, `/projects/:id`, `/paints`, `/profile` and so on). You can bookmark them, and the browser's Back and Forward buttons work. Each page returns to where you'd scrolled.
 
 ### Recipes, projects and My paints
 
-- **Recipes:** a whole paint scheme in order: primer, base, wash, shade, layer, highlight, glaze and so on. Each step uses a saved mix or a single paint, with an optional note. Steps can be reordered.
-- **Projects:** a model or an army. Link the recipes and mixes it uses, and keep up to 12 progress photos with captions.
-- **My paints:** the paints you own, with one card per brand showing the brand's logo. Open a card to see that brand's paints, with the brand as the page title, grouped by range (Warpaints Fanatic, Base, Layer and so on): the range chosen in the paint form, or the built-in paint list's best guess; searching and status filters look across every brand. Each paint is marked as on the shelf, running low or wishlist. In the paint form, the brand and range are chosen from menus; choosing a range switches to that version's colour when a paint comes in several. A brand or range the list doesn't have yet (such as a new release) can be typed in, and a range you add is offered again for that brand's other paints. A range you added can be deleted from its group on the brand's page or from the paint form; its paints stay, without the range. One click adds the paints your mixes already use. Paint names autocomplete in the mix form and fill in the brand.
+- **Recipes:** a whole paint scheme in order: primer, base, wash, shade, layer, highlight, glaze and so on. Each step uses a saved mix or a single paint, with an optional note. Steps can be reordered, and a recipe can be duplicated to start a variation.
+- **Projects:** a model or an army. Link the recipes and mixes it uses, and keep up to 12 progress photos with captions. Add a photo by choosing it, pasting it anywhere on the project's page, dropping it there, or with the camera on a phone.
+- **My paints:** the paints you own, with one card per brand showing the brand's logo. Open a card to see that brand's paints, with the brand as the page title, grouped by range (Warpaints Fanatic, Base, Layer and so on): the range chosen in the paint form, or the built-in paint list's best guess; searching and status filters look across every brand. Each paint is marked as on the shelf, running low or wishlist. Within a brand, paints can be sorted by name or by the ones you used last. In the paint form, the brand and range are chosen from menus; choosing a range switches to that version's colour when a paint comes in several. A brand or range the list doesn't have yet (such as a new release) can be typed in, and a range you add is offered again for that brand's other paints. A range you added can be deleted from its group on the brand's page or from the paint form; its paints stay, without the range. One click adds the paints your mixes already use. Paint names autocomplete in the mix form and fill in the brand.
 - **Paint profiles:** click a paint on My paints, the shopping list, a mix or a recipe to see its colour, brand and range, and every mix (with drops), recipe, collection and project that uses it. Change its status, or add a paint you don't own yet, from there.
 - **Paint colours filled in for you:** start typing a paint name and the app suggests matches from a built-in list of 3,768 paints from The Army Painter, Citadel, Vallejo, AK Interactive, Scale75 and Pro Acryl, each with its swatch. Picking one, or typing an exact name for the chosen brand, fills in the colour. The colours come from the community-made [miniature-paints](https://github.com/Arcturus5404/miniature-paints) list (MIT); no brand publishes official colour values, so they are approximate and you can always change them. Paints the list doesn't have yet, such as new releases, work as before: you pick the colour yourself.
 - **Not owned:** once My paints has something on it, mixes and recipes mark any paint you don't own.
@@ -174,9 +188,10 @@ npm run paints:update  # rebuild the built-in paint list (see scripts/build-pain
 
 | Suite | Tests | What it covers |
 |---|---|---|
-| Unit (`src/**/*.test.ts`) | 95 | Validation, where "Remember me" keeps the session, backups (old and new versions), compressed links (including a "zip bomb" link), both stores, rollback when browser storage is full, CIEDE2000 against published reference values, colour families, paint matching and the shopping list, both sample files, the built-in paint list (lookup, brand spellings, search order), where a paint is used |
-| `e2e/archive.spec.ts` | 32 | The whole app signed out: mixes, photo sampling by mouse and keyboard, collections, search, sort, sharing, backups, addresses, phone layout |
+| Unit (`src/**/*.test.ts`) | 99 | Validation, where "Remember me" keeps the session, the "Recently used" order, backups (old and new versions), compressed links (including a "zip bomb" link), both stores, rollback when browser storage is full, CIEDE2000 against published reference values, colour families, paint matching and the shopping list, both sample files, the built-in paint list (lookup, brand spellings, search order), where a paint is used |
+| `e2e/archive.spec.ts` | 32 | The whole app signed out: mixes, photo sampling by mouse and keyboard, collections, search, sort, deleting with Undo (also Ctrl+Z), sharing, backups, addresses, phone layout |
 | `e2e/workshop.spec.ts` | 37 | Favourites, colour and paint filters, colour matching, mix details, paint profiles, select mode, paint suggestions and colours from the built-in list, My paints, the shopping list, recipes, projects with photos, the theme switch, phone tabs |
+| `e2e/everyday.spec.ts` | 9 | Search everything (Ctrl+K, /, arrow keys), duplicating mixes and recipes, pasting and dropping photos, the camera button on touch screens, pages that keep their filters and scroll position, "Recently used" for mixes and paints |
 | `e2e/account.spec.ts` | 15 | Sign-in dialog and "Remember me", profile page and sign-out against a mocked account; keyboard focus in dialogs; a database without the latest update |
 | `e2e/security.spec.ts` | 16 | The production build under the `netlify.toml` headers: script injection (including in recipes, projects and paints), prototype pollution, frame blocking, no policy violations, the manifest, opening offline |
 | `e2e/live/cloud.spec.ts` | 10 | Against Supabase: sync, stored photos, short links with photos, imports, export, profile |
@@ -217,6 +232,8 @@ npm run paints:update  # rebuild the built-in paint list (see scripts/build-pain
     │   ├── Modal.tsx         # Accessible dialog: focus trap, Escape, scroll lock, focus return
     │   ├── ConfirmDialog.tsx # Small confirm dialogs built on Modal
     │   ├── PageHeading.tsx   # The heading and banners every page starts with
+    │   ├── SearchDialog.tsx  # Search everything (Ctrl+K, /)
+    │   ├── UndoToast.tsx     # The Undo bar after a delete
     │   ├── layout/           # Sidebar (the Workshop tabs), Topbar
     │   ├── mixes/            # MixCard, MixSwatch, PaintList, MixForm, ColorSampler, MatchDialog
     │   ├── recipes/          # RecipeCard, RecipeForm
@@ -227,7 +244,9 @@ npm run paints:update  # rebuild the built-in paint list (see scripts/build-pain
     │   └── auth/             # SignInDialog, SetPasswordDialog, PasswordField
     ├── hooks/
     │   ├── useAuth.ts        # Supabase session, magic links, password recovery
-    │   ├── useArchive.ts     # The archive on screen and every change to it
+    │   ├── useArchive.ts     # The archive on screen, every change to it, and deletes that can be undone
+    │   ├── usePageState.ts   # Searches, filters and sorts that are kept when you leave a page
+    │   ├── useScrollMemory.ts # Each page's scroll position, restored when you come back
     │   ├── useSharedLink.ts  # The share in the address (/s/…, #s=…, #share=…)
     │   ├── useTheme.ts       # Device, light or dark
     │   └── useNotice.ts      # Success messages with one shared timer
@@ -241,6 +260,8 @@ npm run paints:update  # rebuild the built-in paint list (see scripts/build-pain
     │   ├── validation.ts     # Checks for anything from storage, links or backups
     │   ├── backup.ts         # Backup files: read, write, download
     │   ├── images.ts         # Photo resizing and conversion
+    │   ├── photoInput.ts     # Pasted and dropped photos, and the camera on touch screens
+    │   ├── recent.ts         # When each mix and paint was last used on this device
     │   ├── errors.ts         # Plain-language error messages
     │   └── supabase.ts       # Supabase client (null when not configured)
     └── styles/
@@ -254,6 +275,8 @@ npm run paints:update  # rebuild the built-in paint list (see scripts/build-pain
 ## Data and privacy
 
 **Signed out.** Everything is saved in the browser's `localStorage` under `the-colour-archive-mixes`, `-collections`, `-recipes`, `-projects` and `-paints`. Nothing is uploaded. Project photos count towards the browser's storage limit too.
+
+**Either way**, a few conveniences stay in the browser and are never synced: when each mix and paint was last used (`the-colour-archive-recent`, for the "Recently used" sort), your sort choices, and, for as long as the tab is open, each page's search, filters and scroll position (in `sessionStorage`).
 - Your data stays in one browser on one device, and clearing site data deletes it. Use **Export** to keep a backup file.
 - Browser storage is limited (usually about 5 MB) and photos take up most of it. If it fills up, the app shows an error instead of failing silently.
 

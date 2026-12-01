@@ -1,6 +1,6 @@
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 import fs from "node:fs";
-import { near, sample, TWO_TONE } from "./support";
+import { finishDelete, near, sample, TWO_TONE } from "./support";
 
 // Favourites, filters, colour matching, My paints, the shopping list, recipes, projects and the
 // theme, signed out. One browser session builds on each step, so the tests run in order.
@@ -323,8 +323,8 @@ test("a range typed under Other is saved, and the brand's page groups the paint 
   expect((await darkness()).range).toBe("");
   // Remove it again so the later tests see My paints as before.
   await page.getByRole("button", { name: "Remove The Darkness" }).click();
-  await page.getByRole("dialog").getByRole("button", { name: "Remove paint" }).click();
   await expect(page.getByRole("button", { name: "View paint The Darkness" })).toHaveCount(0);
+  await finishDelete(page, "The Darkness removed from My paints.");
 });
 
 test("editing a paint saved before ranges starts on the range it's grouped under", async () => {
@@ -440,8 +440,11 @@ test("a paint's profile shows its colour and every mix that uses it, and leads o
   await expect(page.locator(".paint-groups .paint-row", { hasText: "Leadbelcher" })).toBeVisible();
   // Put My paints back as the later tests expect it.
   await page.locator(".paint-groups .paint-row", { hasText: "Leadbelcher" }).getByRole("button", { name: "Remove Leadbelcher" }).click();
-  await page.getByRole("dialog").getByRole("button", { name: "Remove paint" }).click();
+  await expect(page.locator(".undo-toast")).toContainText("Leadbelcher removed");
+  // Any other change carries out a delete that's waiting for Undo.
   await page.getByLabel("Status of Nuln Oil").selectOption({ label: "Running low" });
+  await expect(page.locator(".undo-toast")).toHaveCount(0);
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem("the-colour-archive-paints") || "[]").map((paint: { name: string }) => paint.name))).not.toContain("Leadbelcher");
 });
 
 test("mix cards mark paints that aren't owned", async () => {
@@ -567,23 +570,33 @@ test("a backup includes recipes, projects with photos, and paints", async () => 
   expect(data.mixes.find((mix: { name: string }) => mix.name === "Gunmetal").favorite).toBe(true);
 });
 
-test("deleting a photo and then the project asks first", async () => {
+test("deleting a photo and then the project can each be undone", async () => {
   await page.locator(".project-card", { hasText: "2nd squad" }).click();
   await page.getByRole("button", { name: "Remove photo Base coats done" }).click();
-  await page.getByRole("dialog").getByRole("button", { name: "Remove photo" }).click();
   await expect(page.locator(".progress-photo")).toHaveCount(0);
+  await page.locator(".undo-toast").getByRole("button", { name: "Undo" }).click();
+  await expect(page.locator(".progress-photo")).toHaveCount(1);
+  await page.getByRole("button", { name: "Remove photo Base coats done" }).click();
+  await finishDelete(page, "Photo “Base coats done” removed.");
+  await expect(page.locator(".progress-photo")).toHaveCount(0);
+
   await page.getByRole("button", { name: /Delete/ }).first().click();
-  await page.getByRole("dialog").getByRole("button", { name: "Delete project" }).click();
   await expect(page).toHaveURL(/\/projects$/);
   await expect(page.getByText("Start your first project")).toBeVisible();
+  await page.locator(".undo-toast").getByRole("button", { name: "Undo" }).click();
+  await page.locator(".project-card", { hasText: "2nd squad" }).click();
+  await page.getByRole("button", { name: /Delete/ }).first().click();
+  await finishDelete(page, "“Blue company, 2nd squad” deleted.");
+  await expect(page.getByText("Start your first project")).toBeVisible();
+  expect(await page.evaluate(() => localStorage.getItem("the-colour-archive-projects"))).toBe("[]");
 });
 
 test("deleting a mix used by a recipe leaves a marked gap", async () => {
   await page.getByRole("link", { name: "Mixes" }).click();
   await card("Icy edge highlight").getByRole("button", { name: "Delete Icy edge highlight" }).click();
-  await page.getByRole("button", { name: "Remove mix" }).click();
   await page.getByRole("link", { name: "Recipes" }).click();
   await expect(page.locator(".recipe-step").nth(2)).toContainText("A mix that was deleted");
+  await finishDelete(page, "“Icy edge highlight” deleted.");
 });
 
 // ---------- Select mode ----------

@@ -1,5 +1,5 @@
 import type { User } from "@supabase/supabase-js";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type {
   Archive, Collection, CollectionInput, ImportMode, ImportResult, Mix, MixInput,
   OwnedPaint, PaintInput, Project, ProjectInput, Recipe, RecipeInput,
@@ -27,6 +27,51 @@ interface Loaded {
 }
 
 type ItemList = "mixes" | "recipes" | "projects" | "paints";
+
+/** How long a delete can be undone before it really happens. */
+export const UNDO_DELETE_MS = 7000;
+
+/** What a delete hides while it can still be undone, by id. */
+export interface HiddenItems {
+  mixes?: string[];
+  collections?: string[];
+  recipes?: string[];
+  projects?: string[];
+  paints?: string[];
+  /** Project photos. */
+  photos?: string[];
+}
+
+export interface DeleteRequest {
+  /** Shown with the Undo button, e.g. "“Moss” deleted." */
+  message: string;
+  hidden: HiddenItems;
+  /** Really deletes; resolves false when it failed (the error is already recorded). */
+  commit: () => Promise<boolean>;
+}
+
+interface PendingDelete extends DeleteRequest {
+  id: number;
+}
+
+/** The archive without anything waiting to be deleted. */
+function withoutHidden(archive: Archive, pending: PendingDelete[]): Archive {
+  if (!pending.length) return archive;
+  const ids = (key: keyof HiddenItems) => new Set(pending.flatMap((item) => item.hidden[key] ?? []));
+  const [mixes, collections, recipes, projects, paints, photos] = (["mixes", "collections", "recipes", "projects", "paints", "photos"] as const).map(ids);
+  return {
+    ...archive,
+    mixes: archive.mixes.filter((mix) => !mixes.has(mix.id)),
+    collections: archive.collections
+      .filter((collection) => !collections.has(collection.id))
+      .map((collection) => (mixes.size ? { ...collection, mixIds: collection.mixIds.filter((id) => !mixes.has(id)) } : collection)),
+    recipes: archive.recipes.filter((recipe) => !recipes.has(recipe.id)),
+    projects: archive.projects
+      .filter((project) => !projects.has(project.id))
+      .map((project) => (photos.size ? { ...project, photos: project.photos.filter((photo) => !photos.has(photo.id)) } : project)),
+    paints: archive.paints.filter((paint) => !paints.has(paint.id)),
+  };
+}
 
 /** Puts a saved item into its list: replaces the one with its id, or adds it. */
 function place<T extends { id: string }>(list: T[], item: T, newAt: "start" | "end"): T[] {
@@ -71,15 +116,28 @@ export function useArchive({ user, authReady, startsSignedIn }: Options) {
     return () => { cancelled = true; };
   }, [store, waitingForAuth, loadKey]);
 
+  // Deletes that can still be undone: hidden from the screen, and really deleted after a few seconds.
+  // `waitingId` is the one Undo would bring back; older ones are already being carried out.
+  const [pending, setPending] = useState<PendingDelete[]>([]);
+  const [waitingId, setWaitingId] = useState<number | null>(null);
+  const waiting = useRef<{ item: PendingDelete; timer: number } | null>(null);
+
   // Until this store's data arrives, show nothing rather than the previous store's (e.g. after signing out).
   const current = loaded.key === loadKey;
-  const archive = current ? loaded.archive : EMPTY;
+  const stored = current ? loaded.archive : EMPTY;
+  const archive = useMemo(() => withoutHidden(stored, pending), [stored, pending]);
+  // The archive as saved, hidden items included, for deletes carried out after a wait.
+  const storedRef = useRef(stored);
+  useEffect(() => { storedRef.current = stored; }, [stored]);
+  const commitRef = useRef<() => Promise<void>>(async () => {});
   const update = useCallback((change: (archive: Archive) => Archive) => {
     setLoaded((previous) => ({ ...previous, archive: change(previous.archive) }));
   }, []);
 
   /** Runs one change. Returns its result, or null after recording a readable error. */
   const run = useCallback(async <T,>(task: () => Promise<T>, fallback: string): Promise<T | null> => {
+    // Any other change carries out a delete that's waiting for Undo first, so the two never overlap.
+    if (waiting.current) await commitRef.current();
     setBusy(true);
     try {
       const result = await task();
@@ -185,10 +243,68 @@ export function useArchive({ user, authReady, startsSignedIn }: Options) {
   const removeProjectPhoto = useCallback((project: Project, photoId: string) => saveInto("projects",
     () => store.removeProjectPhoto(project, photoId), "This photo couldn't be removed. Try again in a moment."), [saveInto, store]);
 
+  // For deletes carried out after the Undo wait: they use the project as saved, with every photo.
+  const deleteProjectById = useCallback(async (id: string) => {
+    const project = storedRef.current.projects.find((item) => item.id === id);
+    return project ? deleteProject(project) : true;
+  }, [deleteProject]);
+  const removeProjectPhotoById = useCallback(async (projectId: string, photoId: string) => {
+    const project = storedRef.current.projects.find((item) => item.id === projectId);
+    return project ? Boolean(await removeProjectPhoto(project, photoId)) : true;
+  }, [removeProjectPhoto]);
+
   const savePaint = useCallback((values: PaintInput, existing: OwnedPaint | null) => saveInto("paints",
     () => store.savePaint(values, existing), "This paint couldn't be saved. Try again in a moment.", "end"), [saveInto, store]);
   const deletePaint = useCallback((id: string) => removeFrom("paints", id,
     () => store.deletePaint(id), "This paint couldn't be removed. Try again in a moment."), [removeFrom, store]);
+
+  /** Carries out the delete waiting for Undo now. Its items stay hidden until it has finished. */
+  const commitPendingDelete = useCallback(async () => {
+    const next = waiting.current;
+    if (!next) return;
+    waiting.current = null;
+    window.clearTimeout(next.timer);
+    setWaitingId((id) => (id === next.item.id ? null : id));
+    await next.item.commit();
+    // Done, or failed: then the item comes back, with the error showing.
+    setPending((items) => items.filter((item) => item.id !== next.item.id));
+  }, []);
+
+  useEffect(() => { commitRef.current = commitPendingDelete; }, [commitPendingDelete]);
+
+  /**
+   * Hides something straight away and deletes it after a few seconds, unless Undo is pressed.
+   * Only one delete waits at a time: a new one carries out the previous one first.
+   */
+  const deleteWithUndo = useCallback((request: DeleteRequest) => {
+    void commitPendingDelete();
+    const item: PendingDelete = { ...request, id: Date.now() + Math.random() };
+    waiting.current = { item, timer: window.setTimeout(() => { void commitPendingDelete(); }, UNDO_DELETE_MS) };
+    setPending((items) => [...items, item]);
+    setWaitingId(item.id);
+  }, [commitPendingDelete]);
+
+  /** Brings back what's waiting to be deleted. Returns its message, or null if nothing was waiting. */
+  const undoDelete = useCallback(() => {
+    const next = waiting.current;
+    if (!next) return null;
+    waiting.current = null;
+    window.clearTimeout(next.timer);
+    setWaitingId(null);
+    setPending((items) => items.filter((item) => item.id !== next.item.id));
+    return next.item.message;
+  }, []);
+
+  // Closing or leaving the page carries out a waiting delete instead of quietly dropping it,
+  // and so does switching account (signing in or out), against the store it was made in.
+  useEffect(() => {
+    const finish = () => { void commitPendingDelete(); };
+    window.addEventListener("pagehide", finish);
+    return () => {
+      window.removeEventListener("pagehide", finish);
+      finish();
+    };
+  }, [store, commitPendingDelete]);
 
   const importArchive = useCallback(async (incoming: Archive, options: { mode: ImportMode; label: string; failureMessage?: string }): Promise<ImportResult | null> => {
     const result = await run(() => store.importArchive(incoming, options), options.failureMessage || "The backup couldn't be imported to your account. Try again in a moment.");
@@ -225,10 +341,17 @@ export function useArchive({ user, authReady, startsSignedIn }: Options) {
     deleteProject,
     addProjectPhoto,
     removeProjectPhoto,
+    deleteProjectById,
+    removeProjectPhotoById,
     savePaint,
     deletePaint,
     deletePaints,
     deleteRange,
+    deleteWithUndo,
+    undoDelete,
+    commitPendingDelete,
+    /** The delete Undo would bring back, if any. */
+    pendingDelete: pending.find((item) => item.id === waitingId) ?? null,
     importArchive,
     exportableArchive,
   };

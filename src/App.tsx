@@ -1,4 +1,4 @@
-import { Trash2, Upload } from "lucide-react";
+import { Upload } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Navigate, Route, Routes, useLocation, useMatch, useNavigate } from "react-router";
 import type { Archive, Collection, CollectionInput, ImportMode, Mix, MixInput, OwnedPaint, PaintInput, PaintStatus, ShareLinkResult, ShareTarget } from "./types";
@@ -13,16 +13,20 @@ import { MixDetail } from "./components/mixes/MixDetail";
 import { PaintDetail } from "./components/paints/PaintDetail";
 import { PaintForm } from "./components/paints/PaintForm";
 import { MixForm } from "./components/mixes/MixForm";
+import { SearchDialog } from "./components/SearchDialog";
 import { ShareDialog } from "./components/sharing/ShareDialog";
 import { SharedPage } from "./components/sharing/SharedPage";
+import { UndoToast } from "./components/UndoToast";
 import { useArchive } from "./hooks/useArchive";
 import { useAuth } from "./hooks/useAuth";
 import { useNotice } from "./hooks/useNotice";
+import { useScrollMemory } from "./hooks/useScrollMemory";
 import { useSharedLink } from "./hooks/useSharedLink";
 import { useTheme } from "./hooks/useTheme";
 import { completeArchive, isArchiveEmpty } from "./lib/archive";
 import { createBackupFile, downloadBlob, MAX_BACKUP_FILE_SIZE, parseBackup } from "./lib/backup";
 import { imageToDataUrl } from "./lib/images";
+import { markMixUsed, markPaintUsed } from "./lib/recent";
 import { isSidebarScreen } from "./lib/media";
 import { paintsInUse, PaintShelf, shoppingList, STATUS_LABELS, type PaintRef } from "./lib/paints";
 import { createCompressedLink, createShortLink, sharedMixes } from "./lib/sharing";
@@ -53,9 +57,9 @@ const MOVE_DISMISSED_KEY = "the-colour-archive-move-dismissed";
 /** Only one dialog is ever open; this says which, with what it needs. */
 type Dialog =
   | null
-  | { type: "mix"; mix: Mix | null }
+  | { type: "mix"; mix: Mix | null; initial?: MixInput }
   | { type: "collection"; collection: Collection | null }
-  | { type: "deleteCollection"; collection: Collection }
+  | { type: "search" }
   | { type: "import"; archive: Archive }
   | { type: "share"; target: ShareTarget }
   | { type: "match" }
@@ -78,8 +82,9 @@ export default function App() {
   const viewingMix = archive.mixes.find((mix) => mix.id === viewingMixId) ?? null;
   // A paint's profile works the same way. Moving between a mix and a paint swaps one window for the other.
   const [viewingPaint, setViewingPaint] = useState<PaintRef | null>(null);
-  const viewMix = useCallback((mix: Mix) => { setViewingPaint(null); setViewingMixId(mix.id); }, []);
-  const viewPaint = useCallback((paint: PaintRef) => { setViewingMixId(null); setViewingPaint(paint); }, []);
+  const viewMix = useCallback((mix: Mix) => { markMixUsed(mix.id); setViewingPaint(null); setViewingMixId(mix.id); }, []);
+  const viewPaint = useCallback((paint: PaintRef) => { markPaintUsed(paint); setViewingMixId(null); setViewingPaint(paint); }, []);
+  useScrollMemory();
   const [sidebarOpen, setSidebarOpen] = useState(isSidebarScreen);
   const [shareError, setShareError] = useState("");
   const [backupError, setBackupError] = useState("");
@@ -128,13 +133,19 @@ export default function App() {
     if (dialog?.type !== "mix") return;
     const saved = await archive.saveMix(values, dialog.mix);
     if (!saved) return;
+    markMixUsed(saved.id);
     setDialog(null);
     showNotice(dialog.mix ? "Mix updated." : "Mix saved to your archive.");
   }
 
-  async function deleteMix(mix: Mix) {
-    if (await archive.deleteMix(mix)) showNotice("Mix removed from your archive.");
+  function deleteMix(mix: Mix) {
+    archive.deleteWithUndo({ message: `“${mix.name}” deleted.`, hidden: { mixes: [mix.id] }, commit: () => archive.deleteMix(mix) });
   }
+
+  const { undoDelete } = archive;
+  const undo = useCallback(() => {
+    if (undoDelete()) showNotice("Undone. It’s back where it was.");
+  }, [undoDelete, showNotice]);
 
   async function deleteMixes(mixes: Mix[]) {
     const done = await archive.deleteMixes(mixes);
@@ -142,18 +153,29 @@ export default function App() {
     return done;
   }
 
-  function openMixForm(mix: Mix | null) {
+  function openMixForm(mix: Mix | null, initial?: MixInput) {
     if (archive.kind === "cloud") archive.setError("");
-    setDialog({ type: "mix", mix });
+    setDialog({ type: "mix", mix, initial });
+  }
+
+  /** Opens the form as a new mix filled in from this one, photo included, to save a variation. */
+  async function duplicateMix(mix: Mix) {
+    markMixUsed(mix.id);
+    // A photo stored in the account is copied, so the new mix gets its own.
+    const image = mix.image && !mix.image.startsWith("data:") ? await imageToDataUrl(mix.image).catch(() => "") : mix.image;
+    const name = `${mix.name} (copy)`.slice(0, 70);
+    openMixForm(null, { name, color: mix.color, notes: mix.notes, image, paints: mix.paints.map((paint) => ({ ...paint })) });
   }
 
   async function toggleFavorite(mix: Mix) {
+    markMixUsed(mix.id);
     const saved = await archive.setFavorite(mix, !mix.favorite);
     if (saved) showNotice(saved.favorite ? `“${mix.name}” added to favourites.` : `“${mix.name}” removed from favourites.`);
   }
 
   // ---------- Paints (from a paint's profile) ----------
   async function setPaintStatus(paint: OwnedPaint, status: PaintStatus) {
+    markPaintUsed(paint);
     if (await archive.savePaint({ ...paint, status }, paint)) showNotice(`${paint.name}: ${STATUS_LABELS[status].toLowerCase()}.`);
   }
 
@@ -166,6 +188,7 @@ export default function App() {
     if (dialog?.type !== "paint") return;
     const saved = await archive.savePaint(values, dialog.paint);
     if (!saved) return;
+    markPaintUsed(saved);
     setDialog(null);
     showNotice("Paint updated.");
     setViewingPaint({ brand: saved.brand, name: saved.name });
@@ -181,14 +204,31 @@ export default function App() {
     showNotice(dialog.collection ? "Collection updated." : "Collection created.");
   }
 
-  async function deleteCollection() {
-    if (dialog?.type !== "deleteCollection") return;
-    const { collection } = dialog;
-    if (!await archive.deleteCollection(collection.id)) return;
-    setDialog(null);
+  function deleteCollection(collection: Collection) {
+    archive.deleteWithUndo({
+      message: `“${collection.name}” deleted. Its mixes are still in your archive.`,
+      hidden: { collections: [collection.id] },
+      commit: () => archive.deleteCollection(collection.id),
+    });
     navigate("/collections");
-    showNotice(`“${collection.name}” was deleted. Its mixes are still in your archive.`);
   }
+
+  // Search everything: Ctrl+K (⌘K) anywhere, or / when not typing.
+  useEffect(() => {
+    function handleKeyDown(event: KeyboardEvent) {
+      const target = event.target as HTMLElement | null;
+      const typing = Boolean(target?.closest("input, textarea, select, [contenteditable='true']"));
+      const commandK = (event.ctrlKey || event.metaKey) && !event.altKey && event.key.toLowerCase() === "k";
+      const slash = event.key === "/" && !typing && !event.ctrlKey && !event.metaKey && !event.altKey;
+      if (!commandK && !slash) return;
+      // Not on top of another dialog.
+      if (document.querySelector('[role="dialog"][aria-modal="true"]')) return;
+      event.preventDefault();
+      setDialog({ type: "search" });
+    }
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, []);
 
   // ---------- Backups ----------
   async function exportBackup() {
@@ -333,6 +373,7 @@ export default function App() {
           account={auth.user ? { displayName: auth.displayName, email: auth.user.email || "", syncing: archive.loading || busy, onProfile } : null}
           accountsEnabled={auth.enabled}
           onSignIn={() => setDialog({ type: "signIn" })}
+          onSearch={() => setDialog({ type: "search" })}
           theme={theme.choice}
           onCycleTheme={theme.cycle}
         />
@@ -365,7 +406,7 @@ export default function App() {
                     onMatchColor={() => setDialog({ type: "match" })}
                     onShareCollection={(collection, mixes) => share({ kind: "collection", title: collection.name, mixes })}
                     onManageCollection={() => setDialog({ type: "collection", collection: selectedCollection })}
-                    onDeleteCollection={(collection) => setDialog({ type: "deleteCollection", collection })}
+                    onDeleteCollection={deleteCollection}
                   />
                 )}
               />
@@ -411,7 +452,7 @@ export default function App() {
       </main>
 
       {dialog?.type === "mix" && (
-        <MixForm mix={dialog.mix} ownedPaints={archive.paints} busy={busy} saveError={dialogError} onSave={saveMix} onClose={() => { if (!busy) closeDialog(); }} />
+        <MixForm mix={dialog.mix} initial={dialog.initial} ownedPaints={archive.paints} busy={busy} saveError={dialogError} onSave={saveMix} onClose={() => { if (!busy) closeDialog(); }} />
       )}
       {dialog?.type === "match" && (
         <MatchDialog mixes={archive.mixes} onOpenMix={viewMix} onClose={closeDialog} />
@@ -426,23 +467,6 @@ export default function App() {
           onSave={saveCollection}
           onClose={() => { if (!busy) closeDialog(); }}
         />
-      )}
-      {dialog?.type === "deleteCollection" && (
-        <ConfirmDialog
-          id="delete-collection"
-          icon={<Trash2 size={18} />}
-          title="Delete this collection?"
-          description={<><strong>{dialog.collection.name}</strong> will be removed. Its mixes will remain in your archive.</>}
-          onClose={closeDialog}
-          actions={(
-            <>
-              <button autoFocus onClick={closeDialog} disabled={busy}>Cancel</button>
-              <button className="confirm-delete" onClick={deleteCollection} disabled={busy}>{busy ? "Deleting…" : "Delete collection"}</button>
-            </>
-          )}
-        >
-          {archive.error && <div className="form-error" role="alert">{archive.error}</div>}
-        </ConfirmDialog>
       )}
       {dialog?.type === "import" && (
         <ConfirmDialog
@@ -520,6 +544,7 @@ export default function App() {
           // Editing or sharing replaces whatever was open underneath, such as Match a colour.
           onEdit={(mix) => { setViewingMixId(null); openMixForm(mix); }}
           onShare={(mix) => { setViewingMixId(null); share({ kind: "mix", title: mix.name, mixes: [mix] }); }}
+          onDuplicate={(mix) => { setViewingMixId(null); void duplicateMix(mix); }}
           onViewPaint={viewPaint}
           onClose={() => setViewingMixId(null)}
         />
@@ -552,6 +577,16 @@ export default function App() {
           onClose={() => { if (!busy) closeDialog(); }}
         />
       )}
+      {dialog?.type === "search" && (
+        <SearchDialog
+          archive={archive.archive}
+          onViewMix={viewMix}
+          onViewPaint={viewPaint}
+          onGo={(to) => navigate(to)}
+          onClose={closeDialog}
+        />
+      )}
+      {archive.pendingDelete && <UndoToast message={archive.pendingDelete.message} onUndo={undo} />}
       {auth.recovering && (
         // A password-reset email signed someone in: ask for the new password.
         <SetPasswordDialog

@@ -1,4 +1,4 @@
-import { Download, LogIn, Monitor, Moon, PanelLeftClose, PanelLeftOpen, Sun, Upload } from "lucide-react";
+import { Download, LogIn, Monitor, Moon, PanelLeftClose, PanelLeftOpen, Search, Sun, Upload } from "lucide-react";
 import { useRef, type ChangeEvent } from "react";
 import { Link } from "react-router";
 import type { ThemeChoice } from "../../hooks/useTheme";
@@ -21,11 +21,15 @@ interface TopbarProps {
   /** False when accounts aren't configured, which hides Sign in. */
   accountsEnabled: boolean;
   onSignIn: () => void;
+  /** Opens the search across everything. */
+  onSearch: () => void;
   theme: ThemeChoice;
   onCycleTheme: () => void;
 }
 
-export function Topbar({ sectionTitle, sidebarOpen, onToggleSidebar, canExport, onExport, onImportFile, account, accountsEnabled, onSignIn, theme, onCycleTheme }: TopbarProps) {
+export function Topbar({ sectionTitle, sidebarOpen, onToggleSidebar, canExport, onExport, onImportFile, account, accountsEnabled, onSignIn, onSearch, theme, onCycleTheme }: TopbarProps) {
+  // Mac keyboards show ⌘ for the shortcut; everything else shows Ctrl.
+  const shortcut = /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘K" : "Ctrl K";
   const ThemeIcon = theme === "dark" ? Moon : theme === "light" ? Sun : Monitor;
   const themeTitle = `${THEME_LABELS[theme].label}. Switch to ${THEME_LABELS[theme].next}`;
   const fileInput = useRef<HTMLInputElement>(null);
@@ -56,6 +60,9 @@ export function Topbar({ sectionTitle, sidebarOpen, onToggleSidebar, canExport, 
         <strong>{sectionTitle || "My archive"}</strong>
       </div>
       <div className="topbar-right">
+        <button className="search-button" onClick={onSearch} aria-label="Search everything" aria-keyshortcuts="Control+K Meta+K /" title={`Search everything (${shortcut} or /)`}>
+          <Search size={15} /><span className="search-button-label">Search</span><kbd>{shortcut}</kbd>
+        </button>
         <div className="backup-actions" role="group" aria-label="Backup">
           <button className="backup-button" onClick={onExport} disabled={!canExport} aria-label="Export backup" title="Download a backup file of your archive">
             <Download size={15} /><span>Export</span>

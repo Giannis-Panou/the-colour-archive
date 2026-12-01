@@ -4,8 +4,10 @@ import { Link, NavLink, useSearchParams } from "react-router";
 import type { OwnedPaint, PaintInput, PaintStatus } from "../types";
 import type { ArchiveApi } from "../hooks/useArchive";
 import { usePaintCatalog } from "../hooks/usePaintCatalog";
+import { isString, oneOf, oneOfOrNull, usePageState } from "../hooks/usePageState";
 import { useSelection } from "../hooks/useSelection";
 import { paintsInUse, PaintShelf, shoppingList, shoppingListText, STATUS_LABELS, type PaintRef, type PaintUse } from "../lib/paints";
+import { markPaintUsed, paintLastUsed, useRecentUse } from "../lib/recent";
 import { plural } from "../lib/validation";
 import { ConfirmDialog } from "../components/ConfirmDialog";
 import { PageBanners, PageHeading } from "../components/PageHeading";
@@ -26,7 +28,11 @@ interface PaintsPageProps {
 /** The group for paints the built-in list doesn't know, on a brand's page. */
 const OTHER_RANGE = "Other paints";
 
-type Dialog = null | { type: "form"; paint: OwnedPaint | null; initial?: Partial<PaintInput> } | { type: "delete"; paint: OwnedPaint } | { type: "deleteMany" } | { type: "deleteRange"; range: string };
+type Dialog = null | { type: "form"; paint: OwnedPaint | null; initial?: Partial<PaintInput> } | { type: "deleteMany" } | { type: "deleteRange"; range: string };
+
+const PAINT_SORTS = ["name", "recent"] as const;
+type PaintSort = (typeof PAINT_SORTS)[number];
+const STATUSES = Object.keys(STATUS_LABELS) as PaintStatus[];
 
 const usageText = (use: PaintUse | undefined) => {
   if (!use) return "Not used yet";
@@ -45,11 +51,15 @@ export function PaintsPage({ tab, archive, errors, notice, showNotice, onViewPai
     <button className="paint-open" onClick={() => onViewPaint(paint)} aria-label={`View paint ${paint.name}`}>{paint.name}</button>
   );
   const [dialog, setDialog] = useState<Dialog>(null);
-  const [query, setQuery] = useState("");
-  const [statusFilter, setStatusFilter] = useState<PaintStatus | null>(null);
   // The brand being looked at (?brand=Citadel), so Back returns to the brand cards.
   const [searchParams, setSearchParams] = useSearchParams();
   const brandParam = tab === "shelf" ? searchParams.get("brand") : null;
+  // The search and status filter are remembered for this visit, per brand; the sort is a lasting preference.
+  const view = `paints:${brandParam ?? "all"}`;
+  const [query, setQuery] = usePageState(`${view}:query`, "", isString);
+  const [statusFilter, setStatusFilter] = usePageState<PaintStatus | null>(`${view}:status`, null, oneOfOrNull(STATUSES));
+  const [sort, setSort] = usePageState<PaintSort>("paints:sort", "name", oneOf(PAINT_SORTS), "local");
+  const recent = useRecentUse();
   const { paints, mixes, recipes, busy } = archive;
 
   const uses = useMemo(() => paintsInUse(mixes, recipes), [mixes, recipes]);
@@ -70,7 +80,10 @@ export function PaintsPage({ tab, archive, errors, notice, showNotice, onViewPai
   const grouped = useMemo(() => {
     const search = query.trim().toLowerCase();
     const groups = new Map<string, OwnedPaint[]>();
-    for (const paint of [...paints].sort((a, b) => a.name.localeCompare(b.name))) {
+    const order = sort === "recent"
+      ? (a: OwnedPaint, b: OwnedPaint) => paintLastUsed(b, recent) - paintLastUsed(a, recent) || a.name.localeCompare(b.name)
+      : (a: OwnedPaint, b: OwnedPaint) => a.name.localeCompare(b.name);
+    for (const paint of [...paints].sort(order)) {
       if (statusFilter && paint.status !== statusFilter) continue;
       if (search && !`${paint.name} ${paint.brand}`.toLowerCase().includes(search)) continue;
       const brand = paint.brand || "No brand";
@@ -81,7 +94,7 @@ export function PaintsPage({ tab, archive, errors, notice, showNotice, onViewPai
     }
     // Alphabetical, with paints the list doesn't know last.
     return [...groups].sort((a, b) => Number(a[0] === OTHER_RANGE) - Number(b[0] === OTHER_RANGE) || a[0].localeCompare(b[0]));
-  }, [paints, query, statusFilter, brandParam, catalog]);
+  }, [paints, query, statusFilter, brandParam, catalog, sort, recent]);
 
   // Each brand as a card: its paints and how many are running low or on the wishlist.
   const brandCards = useMemo(() => {
@@ -120,13 +133,16 @@ export function PaintsPage({ tab, archive, errors, notice, showNotice, onViewPai
 
   async function save(values: PaintInput) {
     if (dialog?.type !== "form") return;
-    if (await archive.savePaint(values, dialog.paint)) {
+    const saved = await archive.savePaint(values, dialog.paint);
+    if (saved) {
+      markPaintUsed(saved);
       setDialog(null);
       showNotice(dialog.paint ? "Paint updated." : `${values.name} added to My paints.`);
     }
   }
 
   async function setStatus(paint: OwnedPaint, status: PaintStatus) {
+    markPaintUsed(paint);
     if (await archive.savePaint({ ...paint, status }, paint)) showNotice(`${paint.name}: ${STATUS_LABELS[status].toLowerCase()}.`);
   }
 
@@ -156,12 +172,8 @@ export function PaintsPage({ tab, archive, errors, notice, showNotice, onViewPai
     && !(catalog?.rangesFor(brandParam ?? "") ?? []).includes(range)
     && brandPaints.some((paint) => (paint.range ?? "").trim() === range);
 
-  async function remove() {
-    if (dialog?.type !== "delete") return;
-    if (await archive.deletePaint(dialog.paint.id)) {
-      showNotice(`${dialog.paint.name} removed from My paints.`);
-      setDialog(null);
-    }
+  function remove(paint: OwnedPaint) {
+    archive.deleteWithUndo({ message: `${paint.name} removed from My paints.`, hidden: { paints: [paint.id] }, commit: () => archive.deletePaint(paint.id) });
   }
 
   async function copyList() {
@@ -210,11 +222,21 @@ export function PaintsPage({ tab, archive, errors, notice, showNotice, onViewPai
                     <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder={brandParam ? `Search ${brandParam}...` : "Search all paints..."} aria-label="Search paints" />
                     {query && <button className="clear-search" onClick={() => setQuery("")} aria-label="Clear search"><X size={14} /></button>}
                   </label>
+                  {!showBrandCards && (
+                    <label className="select-control">
+                      <span className="sr-only">Sort paints</span>
+                      <select value={sort} onChange={(event) => setSort(event.target.value as PaintSort)}>
+                        <option value="name">Name A–Z</option>
+                        <option value="recent">Recently used</option>
+                      </select>
+                      <ChevronDown size={14} aria-hidden="true" />
+                    </label>
+                  )}
                   {visiblePaints.length > 0 && !selection.active && <button className="sort-button" onClick={selection.start}><ListChecks size={15} /> Select</button>}
                 </div>
                 <div className="family-chips" role="group" aria-label="Filter by status">
                   <button className={`family-chip ${statusFilter ? "" : "on"}`} aria-pressed={!statusFilter} onClick={() => setStatusFilter(null)}>All</button>
-                  {(Object.keys(STATUS_LABELS) as PaintStatus[]).map((status) => (
+                  {STATUSES.map((status) => (
                     <button key={status} className={`family-chip ${statusFilter === status ? "on" : ""}`} aria-pressed={statusFilter === status} onClick={() => setStatusFilter((current) => (current === status ? null : status))}>
                       <i className={`status-dot-${status}`} aria-hidden="true" />{STATUS_LABELS[status]} <span className="filter-count">{brandPaints.filter((paint) => paint.status === status).length}</span>
                     </button>
@@ -280,7 +302,7 @@ export function PaintsPage({ tab, archive, errors, notice, showNotice, onViewPai
                             : (
                               <span className="paint-row-actions">
                                 <button className="edit-button" onClick={() => openForm(paint)} aria-label={`Edit ${paint.name}`} title={`Edit ${paint.name}`}><Pencil size={14} /></button>
-                                <button className="delete-button" onClick={() => setDialog({ type: "delete", paint })} aria-label={`Remove ${paint.name}`} title={`Remove ${paint.name}`}><Trash2 size={14} /></button>
+                                <button className="delete-button" onClick={() => remove(paint)} aria-label={`Remove ${paint.name}`} title={`Remove ${paint.name}`}><Trash2 size={14} /></button>
                               </span>
                             )}
                         </li>
@@ -383,21 +405,6 @@ export function PaintsPage({ tab, archive, errors, notice, showNotice, onViewPai
           onSave={save}
           onDeleteRange={deleteRange}
           onClose={() => { if (!busy) setDialog(null); }}
-        />
-      )}
-      {dialog?.type === "delete" && (
-        <ConfirmDialog
-          id="delete-paint"
-          icon={<Trash2 size={18} />}
-          title="Remove this paint?"
-          description={<><strong>{dialog.paint.name}</strong> will be taken off My paints. Mixes that use it keep it.</>}
-          onClose={() => setDialog(null)}
-          actions={(
-            <>
-              <button autoFocus onClick={() => setDialog(null)} disabled={busy}>Cancel</button>
-              <button className="confirm-delete" onClick={remove} disabled={busy}>{busy ? "Removing…" : "Remove paint"}</button>
-            </>
-          )}
         />
       )}
       {tab === "shelf" && selection.active && (

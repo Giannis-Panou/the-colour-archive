@@ -5,22 +5,27 @@ import type { Collection, Mix } from "../types";
 import { ConfirmDialog } from "../components/ConfirmDialog";
 import { MixCard } from "../components/mixes/MixCard";
 import { SelectionBar } from "../components/SelectionBar";
+import { isBoolean, isString, oneOf, oneOfOrNull, usePageState } from "../hooks/usePageState";
 import { useSelection } from "../hooks/useSelection";
 import { COLOR_FAMILIES, colorFamily, hueSortKey, type ColorFamily } from "../lib/color";
 import type { PaintShelf } from "../lib/paints";
+import { mixLastUsed, useRecentUse, type RecentUse } from "../lib/recent";
 import { paintKey, plural } from "../lib/validation";
 
-type SortOrder = "newest" | "oldest" | "name" | "hue";
+const SORT_ORDERS = ["newest", "recent", "oldest", "name", "hue"] as const;
+type SortOrder = (typeof SORT_ORDERS)[number];
 const SORTS: { id: SortOrder; label: string }[] = [
   { id: "newest", label: "Newest first" },
+  { id: "recent", label: "Recently used" },
   { id: "oldest", label: "Oldest first" },
   { id: "name", label: "Name A–Z" },
   { id: "hue", label: "By colour" },
 ];
 
 const time = (mix: Mix) => new Date(mix.createdAt).getTime();
-const COMPARE: Record<SortOrder, (a: Mix, b: Mix) => number> = {
+const COMPARE: Record<SortOrder, (a: Mix, b: Mix, recent: RecentUse) => number> = {
   newest: (a, b) => time(b) - time(a),
+  recent: (a, b, recent) => mixLastUsed(b, recent) - mixLastUsed(a, recent) || time(b) - time(a),
   oldest: (a, b) => time(a) - time(b),
   name: (a, b) => a.name.localeCompare(b.name),
   hue: (a, b) => hueSortKey(a.color) - hueSortKey(b.color),
@@ -57,15 +62,18 @@ export function ArchivePage({
   mixes, collection, shelf, loading, loadFailed, errors, notice,
   busy, onRetry, onNewMix, onEditMix, onViewMix, onDeleteMix, onDeleteMixes, onShareMix, onToggleFavorite, onMatchColor, onShareCollection, onManageCollection, onDeleteCollection,
 }: ArchivePageProps) {
-  const [query, setQuery] = useState("");
-  const [sort, setSort] = useState<SortOrder>("newest");
-  const [family, setFamily] = useState<ColorFamily | null>(null);
-  const [paintFilter, setPaintFilter] = useState("");
-  const [favoritesOnly, setFavoritesOnly] = useState(false);
+  // The search and filters are remembered for this visit, per collection; the sort is a lasting preference.
+  const view = `mixes:${collection?.id ?? "all"}`;
+  const [query, setQuery] = usePageState(`${view}:query`, "", isString);
+  const [sort, setSort] = usePageState<SortOrder>("mixes:sort", "newest", oneOf(SORT_ORDERS), "local");
+  const [family, setFamily] = usePageState<ColorFamily | null>(`${view}:family`, null, oneOfOrNull(COLOR_FAMILIES.map((option) => option.id)));
+  const [paintFilter, setPaintFilter] = usePageState(`${view}:paint`, "", isString);
+  const [favoritesOnly, setFavoritesOnly] = usePageState(`${view}:favourites`, false, isBoolean);
+  const recent = useRecentUse();
 
   const collectionMixes = useMemo(() => (collection ? mixes.filter((mix) => collection.mixIds.includes(mix.id)) : mixes), [mixes, collection]);
   const uniquePaints = useMemo(() => new Set(mixes.flatMap((mix) => mix.paints.map((paint) => `${paint.brand}:${paint.name}`))).size, [mixes]);
-  const recentMixes = useMemo(() => [...mixes].sort(COMPARE.newest).slice(0, 6), [mixes]);
+  const recentMixes = useMemo(() => [...mixes].sort((a, b) => time(b) - time(a)).slice(0, 6), [mixes]);
 
   // Filters only offer what this view contains.
   const familyCounts = useMemo(() => {
@@ -91,8 +99,8 @@ export function ArchivePage({
       .filter((mix) => !paintFilter || mix.paints.some((paint) => paintKey(paint.brand, paint.name) === paintFilter))
       .filter((mix) => !favoritesOnly || mix.favorite)
       // Favourites always lead; the chosen order applies within each group.
-      .sort((a, b) => Number(Boolean(b.favorite)) - Number(Boolean(a.favorite)) || COMPARE[sort](a, b));
-  }, [collectionMixes, query, family, paintFilter, favoritesOnly, sort]);
+      .sort((a, b) => Number(Boolean(b.favorite)) - Number(Boolean(a.favorite)) || COMPARE[sort](a, b, recent));
+  }, [collectionMixes, query, family, paintFilter, favoritesOnly, sort, recent]);
 
   // Select mode works on what's on screen: a mix hidden by a filter is never deleted unseen.
   const visibleIds = useMemo(() => visibleMixes.map((mix) => mix.id), [visibleMixes]);

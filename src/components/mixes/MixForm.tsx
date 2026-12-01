@@ -1,8 +1,9 @@
-import { Check, ChevronDown, ImagePlus, LoaderCircle, Plus, X } from "lucide-react";
-import { useCallback, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import { Camera, Check, ChevronDown, ImagePlus, LoaderCircle, Plus, X } from "lucide-react";
+import { useCallback, useMemo, useRef, useState, type ChangeEvent, type ClipboardEvent, type DragEvent, type FormEvent } from "react";
 import type { Mix, MixInput, OwnedPaint, Paint } from "../../types";
 import { usePaintCatalog } from "../../hooks/usePaintCatalog";
 import { preparePhoto } from "../../lib/images";
+import { draggingFiles, hasTouchCamera, imageFromTransfer, pastedImage } from "../../lib/photoInput";
 import { DEFAULT_BRANDS } from "../../lib/paints";
 import { Modal } from "../Modal";
 import { ColorSampler } from "./ColorSampler";
@@ -12,6 +13,8 @@ const NEW_PAINT: Paint = { name: "", brand: "The Army Painter", drops: "1", swat
 interface MixFormProps {
   /** The mix to edit, or null for a new one. */
   mix: Mix | null;
+  /** For a new mix: what to start from, e.g. a copy of another mix. */
+  initial?: MixInput;
   /** My paints: suggested as paint names, and used to fill in the brand. */
   ownedPaints: OwnedPaint[];
   busy: boolean;
@@ -21,24 +24,28 @@ interface MixFormProps {
   onClose: () => void;
 }
 
-export function MixForm({ mix, ownedPaints, busy, saveError, onSave, onClose }: MixFormProps) {
-  const [name, setName] = useState(mix?.name || "");
-  const [color, setColor] = useState(mix?.color || "#7187a1");
-  const [notes, setNotes] = useState(mix?.notes || "");
-  const [image, setImage] = useState(mix?.image || "");
-  const [imageName, setImageName] = useState(mix?.image ? "Current photo" : "");
-  const [paints, setPaints] = useState<Paint[]>(() => mix?.paints.map((paint) => ({ ...paint })) || [{ ...NEW_PAINT }]);
+export function MixForm({ mix, initial, ownedPaints, busy, saveError, onSave, onClose }: MixFormProps) {
+  const start = mix ?? initial;
+  const [name, setName] = useState(start?.name || "");
+  const [color, setColor] = useState(start?.color || "#7187a1");
+  const [notes, setNotes] = useState(start?.notes || "");
+  const [image, setImage] = useState(start?.image || "");
+  const [imageName, setImageName] = useState(start?.image ? "Current photo" : "");
+  const [paints, setPaints] = useState<Paint[]>(() => start?.paints.map((paint) => ({ ...paint })) || [{ ...NEW_PAINT }]);
   const [error, setError] = useState("");
+  const [dropping, setDropping] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
+  const cameraInput = useRef<HTMLInputElement>(null);
+  const [touchCamera] = useState(hasTouchCamera);
   const showError = useCallback((message: string) => setError(message), []);
 
   // Brands offered: the usual ones, any on My paints, and any this mix already uses.
   const brands = useMemo(() => [...new Set([
     ...DEFAULT_BRANDS.filter((brand) => brand !== "Other"),
     ...ownedPaints.map((paint) => paint.brand.trim()).filter(Boolean),
-    ...(mix?.paints.map((paint) => paint.brand) || []),
+    ...(start?.paints.map((paint) => paint.brand) || []),
     "Other",
-  ])], [ownedPaints, mix]);
+  ])], [ownedPaints, start]);
   const catalog = usePaintCatalog();
   // The row being typed in, so the suggestions follow what's typed there and its brand.
   const [typing, setTyping] = useState<{ name: string; brand: string }>({ name: "", brand: "" });
@@ -85,18 +92,44 @@ export function MixForm({ mix, ownedPaints, busy, saveError, onSave, onClose }: 
     }));
   }
 
-  async function handleImage(event: ChangeEvent<HTMLInputElement>) {
-    const input = event.target;
-    const file = input.files?.[0];
-    if (!file) return;
+  async function addPhoto(file: File) {
     try {
       setImage(await preparePhoto(file));
-      setImageName(file.name);
+      setImageName(file.name || "Pasted photo");
       setError("");
     } catch (photoError) {
       setError(photoError instanceof Error ? photoError.message : "The photo could not be read. Please try another image.");
-      input.value = "";
     }
+  }
+
+  async function handleImage(event: ChangeEvent<HTMLInputElement>) {
+    const input = event.target;
+    const file = input.files?.[0];
+    input.value = "";
+    if (file) await addPhoto(file);
+  }
+
+  // A photo can also be pasted anywhere in the form, or dropped onto it.
+  function handlePaste(event: ClipboardEvent<HTMLFormElement>) {
+    const file = pastedImage(event);
+    if (!file) return;
+    event.preventDefault();
+    void addPhoto(file);
+  }
+
+  function handleDrop(event: DragEvent<HTMLFormElement>) {
+    setDropping(false);
+    const file = imageFromTransfer(event.dataTransfer);
+    if (!file) return;
+    event.preventDefault();
+    void addPhoto(file);
+  }
+
+  function handleDragOver(event: DragEvent<HTMLFormElement>) {
+    if (!draggingFiles(event.dataTransfer)) return;
+    event.preventDefault();
+    event.dataTransfer.dropEffect = "copy";
+    setDropping(true);
   }
 
   function removePhoto() {
@@ -123,7 +156,14 @@ export function MixForm({ mix, ownedPaints, busy, saveError, onSave, onClose }: 
         <div><span className="modal-eyebrow">{mix ? "UPDATE YOUR ARCHIVE" : "ADD TO YOUR ARCHIVE"}</span><h2 id="form-title">{mix ? "Edit colour mix" : "A new colour mix"}<span>.</span></h2></div>
         <button className="modal-close" onClick={onClose} aria-label="Close form"><X size={19} /></button>
       </div>
-      <form onSubmit={submit}>
+      <form
+        onSubmit={submit}
+        onPaste={handlePaste}
+        onDragOver={handleDragOver}
+        onDragLeave={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDropping(false); }}
+        onDrop={handleDrop}
+        className={dropping ? "photo-dropping" : undefined}
+      >
         <div className="form-scroll-area">
           <label className="field-label"><span className="field-label-text">What are you calling it?<span className="required-mark" aria-hidden="true">*</span></span>
             <input className="text-input" value={name} onChange={(event) => setName(event.target.value)} placeholder="e.g. Stormy midnight blue" autoFocus maxLength={70} />
@@ -164,11 +204,22 @@ export function MixForm({ mix, ownedPaints, busy, saveError, onSave, onClose }: 
             </label>
             <div className="field-label"><span className="field-label-text">A photo of your mix <span className="optional-label">OPTIONAL</span></span>
               {!image && (
-                <button className="upload-zone" type="button" onClick={() => fileInput.current?.click()}>
-                  <span className="upload-icon"><ImagePlus size={18} /></span><span className="upload-copy"><strong>{imageName || "Add a photo"}</strong><small>JPG, PNG or WebP · up to 8 MB, resized</small></span><Plus size={17} className="upload-plus" />
-                </button>
+                <>
+                  <button className={`upload-zone ${dropping ? "dropping" : ""}`} type="button" onClick={() => fileInput.current?.click()}>
+                    <span className="upload-icon"><ImagePlus size={18} /></span>
+                    <span className="upload-copy">
+                      <strong>{dropping ? "Drop the photo here" : imageName || "Add a photo"}</strong>
+                      <small>{touchCamera ? "JPG, PNG or WebP · up to 8 MB" : "Choose, paste or drop · JPG, PNG or WebP · up to 8 MB"}</small>
+                    </span>
+                    <Plus size={17} className="upload-plus" />
+                  </button>
+                  {touchCamera && (
+                    <button className="sort-button take-photo" type="button" onClick={() => cameraInput.current?.click()}><Camera size={15} /> Take a photo</button>
+                  )}
+                </>
               )}
-              <input ref={fileInput} className="sr-only" type="file" accept="image/*" onChange={handleImage} />
+              <input ref={fileInput} className="sr-only" type="file" accept="image/*" onChange={handleImage} tabIndex={-1} aria-label="Choose a photo" />
+              {touchCamera && <input ref={cameraInput} className="sr-only" type="file" accept="image/*" capture="environment" onChange={handleImage} tabIndex={-1} aria-hidden="true" />}
               {image && (
                 <>
                   <ColorSampler image={image} onPick={setColor} onError={showError} />

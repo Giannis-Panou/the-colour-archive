@@ -1,11 +1,11 @@
 import { ArrowLeft, Camera, ImagePlus, LoaderCircle, Pencil, Trash2, X } from "lucide-react";
-import { useMemo, useRef, useState, type ChangeEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent, type DragEvent } from "react";
 import { Link, Navigate, useNavigate, useParams } from "react-router";
 import type { Mix, ProjectInput, ProjectPhoto } from "../types";
 import type { ArchiveApi } from "../hooks/useArchive";
 import type { PaintRef, PaintShelf } from "../lib/paints";
 import { preparePhoto } from "../lib/images";
-import { ConfirmDialog } from "../components/ConfirmDialog";
+import { draggingFiles, hasTouchCamera, imageFromTransfer, pastedImage } from "../lib/photoInput";
 import { Modal } from "../components/Modal";
 import { PageBanners, PageHeading } from "../components/PageHeading";
 import { PhotoDialog } from "../components/projects/PhotoDialog";
@@ -27,7 +27,7 @@ interface ProjectPageProps {
   onViewPaint: (paint: PaintRef) => void;
 }
 
-type Dialog = null | { type: "edit" } | { type: "delete" } | { type: "addPhoto"; image: string } | { type: "viewPhoto"; photo: ProjectPhoto } | { type: "deletePhoto"; photo: ProjectPhoto };
+type Dialog = null | { type: "edit" } | { type: "addPhoto"; image: string } | { type: "viewPhoto"; photo: ProjectPhoto };
 
 /** One project: its recipes, its mixes and its progress photos. */
 export function ProjectPage({ archive, shelf, errors, notice, showNotice, onViewMix, onViewPaint }: ProjectPageProps) {
@@ -35,10 +35,40 @@ export function ProjectPage({ archive, shelf, errors, notice, showNotice, onView
   const navigate = useNavigate();
   const [dialog, setDialog] = useState<Dialog>(null);
   const [photoError, setPhotoError] = useState("");
+  const [dropping, setDropping] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
+  const cameraInput = useRef<HTMLInputElement>(null);
+  const [touchCamera] = useState(hasTouchCamera);
   const project = archive.projects.find((item) => item.id === projectId);
   const mixesById = useMemo(() => new Map(archive.mixes.map((mix) => [mix.id, mix])), [archive.mixes]);
   const close = () => { if (!archive.busy) setDialog(null); };
+  const { setError } = archive;
+  const canAddPhoto = Boolean(project) && (project?.photos.length ?? 0) < MAX_PROJECT_PHOTOS && !dialog;
+
+  /** Readies a chosen, pasted or dropped photo and asks for its caption. */
+  const openPhoto = useCallback(async (file: File) => {
+    try {
+      const image = await preparePhoto(file);
+      setPhotoError("");
+      setError("");
+      setDialog({ type: "addPhoto", image });
+    } catch (error) {
+      setPhotoError(error instanceof Error ? error.message : "The photo could not be read. Please try another image.");
+    }
+  }, [setError]);
+
+  // Pasting an image anywhere on the project's page adds it as a progress photo.
+  useEffect(() => {
+    if (!canAddPhoto) return undefined;
+    function handlePaste(event: ClipboardEvent) {
+      const file = pastedImage(event);
+      if (!file || document.querySelector('[role="dialog"][aria-modal="true"]')) return;
+      event.preventDefault();
+      void openPhoto(file);
+    }
+    document.addEventListener("paste", handlePaste);
+    return () => document.removeEventListener("paste", handlePaste);
+  }, [canAddPhoto, openPhoto]);
 
   if (archive.loading) {
     return <div className="archive-loading" role="status"><LoaderCircle size={22} className="spin" /><span>Loading your project…</span></div>;
@@ -54,15 +84,15 @@ export function ProjectPage({ archive, shelf, errors, notice, showNotice, onView
     const input = event.target;
     const file = input.files?.[0];
     input.value = "";
-    if (!file) return;
-    try {
-      const image = await preparePhoto(file);
-      setPhotoError("");
-      archive.setError("");
-      setDialog({ type: "addPhoto", image });
-    } catch (error) {
-      setPhotoError(error instanceof Error ? error.message : "The photo could not be read. Please try another image.");
-    }
+    if (file) await openPhoto(file);
+  }
+
+  function dropPhoto(event: DragEvent<HTMLElement>) {
+    setDropping(false);
+    const file = imageFromTransfer(event.dataTransfer);
+    if (!file || full) return;
+    event.preventDefault();
+    void openPhoto(file);
   }
 
   async function savePhoto(caption: string) {
@@ -73,12 +103,14 @@ export function ProjectPage({ archive, shelf, errors, notice, showNotice, onView
     }
   }
 
-  async function deletePhoto() {
-    if (dialog?.type !== "deletePhoto" || !project) return;
-    if (await archive.removeProjectPhoto(project, dialog.photo.id)) {
-      setDialog(null);
-      showNotice("Photo removed.");
-    }
+  function deletePhoto(photo: ProjectPhoto) {
+    if (!project) return;
+    const projectId = project.id;
+    archive.deleteWithUndo({
+      message: photo.caption ? `Photo “${photo.caption}” removed.` : "Photo removed.",
+      hidden: { photos: [photo.id] },
+      commit: () => archive.removeProjectPhotoById(projectId, photo.id),
+    });
   }
 
   async function save(values: ProjectInput) {
@@ -89,12 +121,11 @@ export function ProjectPage({ archive, shelf, errors, notice, showNotice, onView
     }
   }
 
-  async function remove() {
+  function remove() {
     if (!project) return;
-    if (await archive.deleteProject(project)) {
-      showNotice(`“${project.name}” was deleted.`);
-      navigate("/projects");
-    }
+    const { id, name } = project;
+    archive.deleteWithUndo({ message: `“${name}” deleted.`, hidden: { projects: [id] }, commit: () => archive.deleteProjectById(id) });
+    navigate("/projects");
   }
 
   return (
@@ -107,22 +138,29 @@ export function ProjectPage({ archive, shelf, errors, notice, showNotice, onView
         action={(
           <div className="heading-actions">
             <button className="sort-button" onClick={() => { archive.setError(""); setDialog({ type: "edit" }); }}><Pencil size={15} /> Edit project</button>
-            <button className="sort-button danger" onClick={() => setDialog({ type: "delete" })}><Trash2 size={15} /> Delete</button>
+            <button className="sort-button danger" onClick={remove}><Trash2 size={15} /> Delete</button>
           </div>
         )}
       />
 
       <PageBanners errors={[...errors, photoError]} notice={notice} />
 
-      <section className="collection-section project-section">
+      <section
+        className={`collection-section project-section photo-section ${dropping ? "photo-dropping" : ""}`}
+        onDragOver={(event) => { if (full || !draggingFiles(event.dataTransfer)) return; event.preventDefault(); event.dataTransfer.dropEffect = "copy"; setDropping(true); }}
+        onDragLeave={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDropping(false); }}
+        onDrop={dropPhoto}
+      >
         <div className="section-title-row">
           <div>
             <h2>Progress photos <span className="mix-total">{project.photos.length}</span></h2>
-            <p>{full ? `A project holds up to ${MAX_PROJECT_PHOTOS} photos. Remove one to add another.` : "From bare plastic to finished model."}</p>
+            <p>{full ? `A project holds up to ${MAX_PROJECT_PHOTOS} photos. Remove one to add another.` : dropping ? "Drop the photo to add it." : touchCamera ? "From bare plastic to finished model." : "From bare plastic to finished model. You can also paste or drop a photo here."}</p>
           </div>
           <div className="collection-controls">
+            {touchCamera && <button className="sort-button" onClick={() => cameraInput.current?.click()} disabled={full || archive.busy}><Camera size={15} /> Take a photo</button>}
             <button className="sort-button" onClick={() => fileInput.current?.click()} disabled={full || archive.busy}><ImagePlus size={15} /> Add photo</button>
             <input ref={fileInput} className="sr-only" type="file" accept="image/*" onChange={choosePhoto} tabIndex={-1} aria-hidden="true" />
+            {touchCamera && <input ref={cameraInput} className="sr-only" type="file" accept="image/*" capture="environment" onChange={choosePhoto} tabIndex={-1} aria-hidden="true" />}
           </div>
         </div>
         {project.photos.length ? (
@@ -136,7 +174,7 @@ export function ProjectPage({ archive, shelf, errors, notice, showNotice, onView
                   <span>{photo.caption || "Untitled photo"}</span>
                   <time dateTime={photo.addedAt}>{dateFormat.format(new Date(photo.addedAt))}</time>
                 </figcaption>
-                <button className="photo-delete delete-button" onClick={() => setDialog({ type: "deletePhoto", photo })} aria-label={`Remove photo${photo.caption ? ` ${photo.caption}` : ""}`} title="Remove photo"><Trash2 size={14} /></button>
+                <button className="photo-delete delete-button" onClick={() => deletePhoto(photo)} aria-label={`Remove photo${photo.caption ? ` ${photo.caption}` : ""}`} title="Remove photo"><Trash2 size={14} /></button>
               </figure>
             ))}
           </div>
@@ -194,36 +232,6 @@ export function ProjectPage({ archive, shelf, errors, notice, showNotice, onView
           </div>
           <img src={dialog.photo.image} alt={dialog.photo.caption || `Progress photo of ${project.name}`} />
         </Modal>
-      )}
-      {dialog?.type === "deletePhoto" && (
-        <ConfirmDialog
-          id="delete-photo"
-          icon={<Trash2 size={18} />}
-          title="Remove this photo?"
-          description={<>{dialog.photo.caption ? <strong>{dialog.photo.caption}</strong> : "This photo"} will be removed from the project.</>}
-          onClose={close}
-          actions={(
-            <>
-              <button autoFocus onClick={close} disabled={archive.busy}>Cancel</button>
-              <button className="confirm-delete" onClick={deletePhoto} disabled={archive.busy}>{archive.busy ? "Removing…" : "Remove photo"}</button>
-            </>
-          )}
-        />
-      )}
-      {dialog?.type === "delete" && (
-        <ConfirmDialog
-          id="delete-project"
-          icon={<Trash2 size={18} />}
-          title="Delete this project?"
-          description={<><strong>{project.name}</strong> and its photos will be removed. Its recipes and mixes stay in your archive.</>}
-          onClose={close}
-          actions={(
-            <>
-              <button autoFocus onClick={close} disabled={archive.busy}>Cancel</button>
-              <button className="confirm-delete" onClick={remove} disabled={archive.busy}>{archive.busy ? "Deleting…" : "Delete project"}</button>
-            </>
-          )}
-        />
       )}
     </>
   );

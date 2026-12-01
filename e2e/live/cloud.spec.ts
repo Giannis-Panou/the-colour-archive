@@ -1,6 +1,6 @@
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 import fs from "node:fs";
-import { AUTH_STORAGE_KEY, authHeaders, cleanUpLiveUser, disableShareSheet, sample, signUpAnonymously, SUPABASE_URL, tempFile, TWO_TONE, type LiveUser } from "../support";
+import { AUTH_STORAGE_KEY, authHeaders, cleanUpLiveUser, disableShareSheet, finishDelete, sample, signUpAnonymously, SUPABASE_URL, tempFile, TWO_TONE, type LiveUser } from "../support";
 
 // The real app against the real Supabase project, signed in as a throwaway anonymous account.
 test.describe.configure({ mode: "serial" });
@@ -134,15 +134,13 @@ test("collections: create, change, delete, and deleting a mix removes its links"
   await dialog.getByRole("button", { name: /Save collection/ }).click();
   await expect(page.locator(".mix-card")).toHaveCount(1);
   await page.getByRole("button", { name: "Delete collection Cloud test set" }).click();
-  await page.getByRole("button", { name: "Delete collection", exact: true }).click();
-  await expect(page.getByText("was deleted")).toBeVisible();
-  expect(await count("collections")).toBe(3);
+  await finishDelete(page, "“Cloud test set” deleted.");
+  await expect.poll(() => count("collections")).toBe(3);
 
   await page.getByRole("link", { name: /go to My archive/ }).click();
   await page.getByRole("button", { name: "Delete Gunmetal" }).click();
-  await page.getByRole("button", { name: "Remove mix" }).click();
-  await expect(page.getByText("Mix removed")).toBeVisible();
-  expect([await count("mixes"), await count("collection_mixes")]).toEqual([14, 12]);
+  await finishDelete(page, "“Gunmetal” deleted.");
+  await expect.poll(async () => [await count("mixes"), await count("collection_mixes")]).toEqual([14, 12]);
 });
 
 const backupFile = tempFile("cloud-backup.json", "");

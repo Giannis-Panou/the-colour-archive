@@ -9,6 +9,8 @@ const STARTER_STEPS: RecipeStep[] = ["Base", "Shade", "Layer", "Highlight"].map(
 
 interface RecipeFormProps {
   recipe: Recipe | null;
+  /** For a new recipe: what to start from, e.g. a copy of another recipe. */
+  initial?: RecipeInput;
   mixes: Mix[];
   ownedPaints: OwnedPaint[];
   busy: boolean;
@@ -18,10 +20,11 @@ interface RecipeFormProps {
 }
 
 /** Name a scheme and list its steps in order, each using a saved mix or a single paint. */
-export function RecipeForm({ recipe, mixes, ownedPaints, busy, saveError, onSave, onClose }: RecipeFormProps) {
-  const [name, setName] = useState(recipe?.name || "");
-  const [notes, setNotes] = useState(recipe?.notes || "");
-  const [steps, setSteps] = useState<RecipeStep[]>(() => (recipe?.steps.length ? recipe.steps.map((step) => ({ ...step })) : STARTER_STEPS.map((step) => ({ ...step }))));
+export function RecipeForm({ recipe, initial, mixes, ownedPaints, busy, saveError, onSave, onClose }: RecipeFormProps) {
+  const start = recipe ?? initial;
+  const [name, setName] = useState(start?.name || "");
+  const [notes, setNotes] = useState(start?.notes || "");
+  const [steps, setSteps] = useState<RecipeStep[]>(() => (start?.steps.length ? start.steps.map((step) => ({ ...step })) : STARTER_STEPS.map((step) => ({ ...step }))));
   const [error, setError] = useState("");
   const mixIds = new Set(mixes.map((mix) => mix.id));
 
