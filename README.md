@@ -6,15 +6,15 @@ It works straight away in the browser with no account, and can be installed as a
 
 ## Latest updates
 
-### December 2026: Undo, duplicate, search everything, and more
+### December 2026: Undo, search everything, duplicate, and no more lost typing
 
-- **No more lost typing:** closing a mix, recipe, paint, project or collection form with unsaved changes (Escape, a click outside, the X or Cancel) asks **Discard your changes?** first, with **Keep editing** as the default. A form you haven't changed still closes straight away.
 - **Undo instead of "Are you sure?":** deleting a mix, collection, recipe, project, progress photo or paint happens straight away, with an **Undo** button at the bottom of the screen for 7 seconds (or press Ctrl+Z). Deleting several things at once in select mode still asks first.
+- **Search everything:** press Ctrl+K (⌘K on a Mac) or `/`, or use the search button in the top bar, to find mixes, paints, recipes, projects, collections and pages from anywhere, and jump straight to the one you want.
+- **No more lost typing:** closing a mix, recipe, paint, project or collection form with unsaved changes (Escape, a click outside, the X or Cancel) asks **Discard your changes?** first, with **Keep editing** as the default. A form you haven't changed still closes straight away.
 - **Duplicate:** a mix's details and each recipe card have a **Duplicate** button, which opens the form filled in from a copy ("Mossy stone (copy)") so you can save a variation without retyping it.
 - **Photos without the file picker:** paste a screenshot or drop a photo onto the mix form, or anywhere on a project's page. On phones and tablets, **Take a photo** opens the camera directly.
-- **Search everything:** press Ctrl+K (⌘K on a Mac) or `/`, or use the search button in the top bar, to find mixes, paints, recipes, projects, collections and pages from anywhere, and jump straight to the one you want.
 - **Pages remember where you were:** a page keeps its search, filters and scroll position when you open something and come back, for as long as the tab is open. Sort choices are kept for good.
-- **Recently used:** sort mixes, or a brand's paints, by the ones you last opened, edited, starred or changed. This is remembered on each device.
+- **Recently used:** a new sort option for mixes, and for a brand's paints, that puts first the ones you last opened, edited, starred or changed. This is remembered on each device.
 
 No database changes are needed.
 
