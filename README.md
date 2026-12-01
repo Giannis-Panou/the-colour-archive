@@ -196,6 +196,7 @@ npm run paints:update  # rebuild the built-in paint list (see scripts/build-pain
 ├── scripts/                  # build-paint-catalog.mjs: the built-in paint list
 ├── THIRD_PARTY_NOTICES.md    # Licences for included third-party material
 ├── docs/screenshots/         # The screenshots in this README
+├── .github/workflows/        # supabase-keep-alive.yml: stops a free Supabase project pausing
 ├── netlify.toml              # Netlify build, SPA redirect, security and cache headers
 ├── vite.config.ts            # Vite + React; Vitest settings
 ├── eslint.config.js          # ESLint with TypeScript and React Hooks rules
@@ -293,3 +294,7 @@ Netlify builds the site from `netlify.toml`. Connect the repository in Netlify a
 The build needs the dev dependencies (TypeScript), which Netlify installs by default. Don't set `NODE_ENV=production` in Netlify's environment variables, because npm then skips them.
 
 To turn on accounts in production, add `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` under **Site configuration → Environment variables** and redeploy. If they're missing, the deployed app runs in browser-only mode.
+
+### Keeping a free Supabase project awake
+
+Supabase pauses free projects after about a week without activity, which stops sign-in and sync until the project is restored. The [keep-alive workflow](.github/workflows/supabase-keep-alive.yml) runs one harmless database query every three days to prevent that. To turn it on, add two repository secrets under **GitHub → Settings → Secrets and variables → Actions**: `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`, with the same values as in `.env.local`. Never add the secret or `service_role` key. To check it, open **Actions → Supabase keep-alive → Run workflow**. GitHub stops scheduled workflows in a repository with no commits for 60 days; it emails a warning first, and one click turns it back on.
