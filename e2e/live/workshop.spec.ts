@@ -29,7 +29,7 @@ test.beforeAll(async ({ browser, baseURL }) => {
   context = await browser.newContext({ baseURL });
   page = await context.newPage();
   page.on("pageerror", (error) => pageErrors.push(error.message));
-  await page.goto("/");
+  await page.goto("/mixes");
   await page.evaluate(([key, session]) => { localStorage.clear(); localStorage.setItem(key, session); }, [AUTH_STORAGE_KEY, a.session] as const);
   await page.reload();
   await expect(page.getByText("Synced to your account")).toBeVisible();
@@ -104,8 +104,10 @@ test("removing a project photo deletes the file too", async () => {
   await page.getByRole("button", { name: "Remove photo Primed" }).click();
   await expect(page.locator(".progress-photo")).toHaveCount(0);
   await finishDelete(page, "Photo “Primed” removed.");
-  const files = (await (await fetch(`${SUPABASE_URL}/storage/v1/object/list/mix-photos`, { method: "POST", headers: authHeaders(a), body: JSON.stringify({ prefix: a.id, limit: 100 }) })).json()) as { name: string }[];
-  expect(files.filter((file) => file.name.startsWith("project-"))).toEqual([]);
+  // The file is deleted once Undo has passed; the storage listing can take a moment to catch up.
+  const projectFiles = async () => ((await (await fetch(`${SUPABASE_URL}/storage/v1/object/list/mix-photos`, { method: "POST", headers: authHeaders(a), body: JSON.stringify({ prefix: a.id, limit: 100 }) })).json()) as { name: string }[])
+    .filter((file) => file.name.startsWith("project-"));
+  await expect.poll(projectFiles, { timeout: 15_000 }).toEqual([]);
 });
 
 test("a visitor with only the public key can't read or add paints, recipes or projects", async () => {
