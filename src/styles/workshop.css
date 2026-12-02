@@ -52,7 +52,7 @@
   --status-want: #8fa7c0;
 }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
+  :root:not([data-theme]) {
     color-scheme: dark;
     --bg: #151a18;
     --mat: #1b3a30;
@@ -498,7 +498,7 @@ textarea.text-input { height: auto; min-height: 76px; }
 /* Small labels: rectangles, not pills */
 .mix-total, .filter-count, .nav-count, .shopping-count, .paint-count, .shopping-reason, .photo-count,
 .missing-paint, .step-kind { border-radius: 4px; }
-.sidebar .workshop-item .shopping-count { border-radius: 4px; }
+.sidebar .workshop-item .shopping-count { border-radius: 4px; color: #1d2421; }
 /* Phones: the filter chips are one row that scrolls sideways, instead of three rows of 44px buttons. */
 @media (max-width: 599px) {
   /* The row scrolls sideways, which clips anything outside it, so it gets room above and below for a

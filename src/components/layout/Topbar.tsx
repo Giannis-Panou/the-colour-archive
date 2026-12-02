@@ -1,13 +1,8 @@
-import { Download, LogIn, Monitor, Moon, PanelLeftClose, PanelLeftOpen, Search, Sun, Upload } from "lucide-react";
+import { Download, LogIn, PanelLeftClose, PanelLeftOpen, Search, Upload } from "lucide-react";
 import { useRef, type ChangeEvent } from "react";
 import { Link } from "react-router";
 import type { ThemeChoice } from "../../hooks/useTheme";
-
-const THEME_LABELS: Record<ThemeChoice, { label: string; next: string }> = {
-  system: { label: "Theme: matches your device", next: "light" },
-  light: { label: "Theme: light", next: "dark" },
-  dark: { label: "Theme: dark", next: "your device's setting" },
-};
+import { ThemeMenu } from "./ThemeMenu";
 
 interface TopbarProps {
   /** Shown after "My archive /" when inside a collection or the profile; null on the archive itself. */
@@ -24,14 +19,12 @@ interface TopbarProps {
   /** Opens the search across everything. */
   onSearch: () => void;
   theme: ThemeChoice;
-  onCycleTheme: () => void;
+  onChangeTheme: (theme: ThemeChoice) => void;
 }
 
-export function Topbar({ sectionTitle, sidebarOpen, onToggleSidebar, canExport, onExport, onImportFile, account, accountsEnabled, onSignIn, onSearch, theme, onCycleTheme }: TopbarProps) {
+export function Topbar({ sectionTitle, sidebarOpen, onToggleSidebar, canExport, onExport, onImportFile, account, accountsEnabled, onSignIn, onSearch, theme, onChangeTheme }: TopbarProps) {
   // Mac keyboards show ⌘ for the shortcut; everything else shows Ctrl.
   const shortcut = /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘K" : "Ctrl K";
-  const ThemeIcon = theme === "dark" ? Moon : theme === "light" ? Sun : Monitor;
-  const themeTitle = `${THEME_LABELS[theme].label}. Switch to ${THEME_LABELS[theme].next}`;
   const fileInput = useRef<HTMLInputElement>(null);
 
   function chooseFile(event: ChangeEvent<HTMLInputElement>) {
@@ -99,9 +92,7 @@ export function Topbar({ sectionTitle, sidebarOpen, onToggleSidebar, canExport, 
             )}
           </>
         )}
-        <button className="theme-button" onClick={onCycleTheme} aria-label={themeTitle} title={themeTitle}>
-          <ThemeIcon size={16} />
-        </button>
+        <ThemeMenu theme={theme} onChange={onChangeTheme} />
         <span className="topbar-divider" />
         <span className="date-label">YOUR PAINT DESK</span>
       </div>

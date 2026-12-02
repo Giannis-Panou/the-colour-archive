@@ -375,7 +375,7 @@ export default function App() {
           onSignIn={() => setDialog({ type: "signIn" })}
           onSearch={() => setDialog({ type: "search" })}
           theme={theme.choice}
-          onCycleTheme={theme.cycle}
+          onChangeTheme={theme.setTheme}
         />
 
         <section className="page-content">

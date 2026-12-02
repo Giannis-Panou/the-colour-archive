@@ -1,0 +1,112 @@
+import { Brush, Check, LampDesk, Monitor, Moon, Sun, type LucideIcon } from "lucide-react";
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { loadThemeFonts, THEME_OPTIONS, type ThemeChoice } from "../../hooks/useTheme";
+
+const ICONS: Record<ThemeChoice, LucideIcon> = { system: Monitor, light: Sun, dark: Moon, lamplight: LampDesk, atelier: Brush };
+
+interface ThemeMenuProps {
+  theme: ThemeChoice;
+  onChange: (theme: ThemeChoice) => void;
+}
+
+/** The top bar's theme button: a short menu of the app's looks, each with a colour preview. */
+export function ThemeMenu({ theme, onChange }: ThemeMenuProps) {
+  const [open, setOpen] = useState(false);
+  const wrapper = useRef<HTMLDivElement>(null);
+  const button = useRef<HTMLButtonElement>(null);
+  const items = useRef<(HTMLButtonElement | null)[]>([]);
+  const current = THEME_OPTIONS.find((option) => option.id === theme) ?? THEME_OPTIONS[0];
+  const Icon = ICONS[current.id];
+  const title = `Theme: ${current.name}. Change theme`;
+
+  // Opening the menu focuses the current theme and starts fetching the other themes' fonts,
+  // so picking one switches without a flash of the fallback typeface.
+  useEffect(() => {
+    if (!open) return undefined;
+    THEME_OPTIONS.forEach((option) => loadThemeFonts(option.id));
+    items.current[THEME_OPTIONS.indexOf(current)]?.focus();
+    function closeOutside(event: PointerEvent) {
+      if (!wrapper.current?.contains(event.target as Node)) setOpen(false);
+    }
+    document.addEventListener("pointerdown", closeOutside);
+    return () => document.removeEventListener("pointerdown", closeOutside);
+    // Focus only moves when the menu opens, not when the theme changes underneath it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
+
+  function close(returnFocus = true) {
+    setOpen(false);
+    if (returnFocus) button.current?.focus();
+  }
+
+  function choose(id: ThemeChoice) {
+    onChange(id);
+    close();
+  }
+
+  function moveFocus(event: KeyboardEvent<HTMLDivElement>) {
+    const index = items.current.findIndex((item) => item === document.activeElement);
+    const last = THEME_OPTIONS.length - 1;
+    const target = event.key === "ArrowDown" ? (index + 1) % (last + 1)
+      : event.key === "ArrowUp" ? (index <= 0 ? last : index - 1)
+        : event.key === "Home" ? 0
+          : event.key === "End" ? last
+            : null;
+    if (target !== null) {
+      event.preventDefault();
+      items.current[target]?.focus();
+    } else if (event.key === "Escape") {
+      event.preventDefault();
+      event.stopPropagation();
+      close();
+    } else if (event.key === "Tab") {
+      close(false);
+    }
+  }
+
+  return (
+    <div className="theme-menu-wrap" ref={wrapper}>
+      <button
+        ref={button}
+        className={`theme-button ${open ? "open" : ""}`}
+        onClick={() => setOpen((value) => !value)}
+        aria-label={title}
+        title={title}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-controls={open ? "theme-menu" : undefined}
+      >
+        <Icon size={16} />
+      </button>
+      {open && (
+        <div id="theme-menu" className="theme-menu" role="menu" aria-label="Theme" onKeyDown={moveFocus}>
+          {THEME_OPTIONS.map((option, index) => {
+            const OptionIcon = ICONS[option.id];
+            const selected = option.id === theme;
+            return (
+              <button
+                key={option.id}
+                ref={(element) => { items.current[index] = element; }}
+                className={`theme-option ${selected ? "selected" : ""}`}
+                role="menuitemradio"
+                aria-checked={selected}
+                tabIndex={-1}
+                onClick={() => choose(option.id)}
+              >
+                <OptionIcon size={16} className="theme-option-icon" />
+                <span className="theme-option-copy">
+                  <strong>{option.name}</strong>
+                  <small>{option.description}</small>
+                </span>
+                <span className="theme-swatches" aria-hidden="true">
+                  {option.swatches.map((colour) => <span key={colour} style={{ backgroundColor: colour }} />)}
+                </span>
+                <Check size={15} className="theme-option-check" aria-hidden="true" />
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
