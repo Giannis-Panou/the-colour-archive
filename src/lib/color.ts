@@ -7,6 +7,27 @@ export function hexToRgb(hex: string): [number, number, number] {
   return [(value >> 16) & 255, (value >> 8) & 255, value & 255];
 }
 
+/** WCAG relative luminance, 0 (black) to 1 (white). */
+export function relativeLuminance(hex: string): number {
+  const [r, g, b] = hexToRgb(hex).map((channel) => {
+    const value = channel / 255;
+    return value <= 0.03928 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+/** Pure black and white: with these two, every colour gets at least 4.58:1 one way or the other. */
+export const DARK_TEXT = "#000000";
+export const LIGHT_TEXT = "#ffffff";
+
+/** Dark or white text, whichever reads better on this colour (the higher WCAG contrast). */
+export function textColorOn(hex: string): string {
+  const background = relativeLuminance(hex);
+  const onDark = (1.05) / (background + 0.05);
+  const onLight = (background + 0.05) / (relativeLuminance(DARK_TEXT) + 0.05);
+  return onDark >= onLight ? LIGHT_TEXT : DARK_TEXT;
+}
+
 /** Hue in degrees (0–360), saturation and lightness (0–1). */
 export function hexToHsl(hex: string): { h: number; s: number; l: number } {
   const [r, g, b] = hexToRgb(hex).map((channel) => channel / 255);

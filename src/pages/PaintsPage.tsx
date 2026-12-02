@@ -1,4 +1,4 @@
-import { ArrowLeft, Check, ChevronDown, ClipboardCopy, ListChecks, LoaderCircle, PaintBucket, Pencil, Plus, Search, ShoppingCart, Trash2, X } from "lucide-react";
+import { ArrowLeft, Check, ChevronDown, ClipboardCopy, ListChecks, LoaderCircle, PaintBucket, Plus, Search, ShoppingCart, Trash2, X } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Link, NavLink, useSearchParams } from "react-router";
 import type { OwnedPaint, PaintInput, PaintStatus } from "../types";
@@ -7,6 +7,7 @@ import { usePaintCatalog } from "../hooks/usePaintCatalog";
 import { isString, oneOf, oneOfOrNull, usePageState } from "../hooks/usePageState";
 import { useSelection } from "../hooks/useSelection";
 import { paintsInUse, PaintShelf, shoppingList, shoppingListText, STATUS_LABELS, type PaintRef, type PaintUse } from "../lib/paints";
+import { textColorOn } from "../lib/color";
 import { markPaintUsed, paintLastUsed, useRecentUse } from "../lib/recent";
 import { plural } from "../lib/validation";
 import { ConfirmDialog } from "../components/ConfirmDialog";
@@ -75,7 +76,6 @@ export function PaintsPage({ tab, archive, errors, notice, showNotice, onViewPai
   const shelf = useMemo(() => new PaintShelf(paints), [paints]);
   const shopping = useMemo(() => shoppingList(paints, uses), [paints, uses]);
   const unlisted = useMemo(() => uses.filter((use) => !shelf.find(use.brand, use.name) && (!brandParam || use.brand === brandParam)), [uses, shelf, brandParam]);
-  const usageOf = (paint: OwnedPaint) => uses.find((use) => shelf.find(use.brand, use.name)?.id === paint.id);
 
   const grouped = useMemo(() => {
     const search = query.trim().toLowerCase();
@@ -171,10 +171,6 @@ export function PaintsPage({ tab, archive, errors, notice, showNotice, onViewPai
   const isYourRange = (range: string) => Boolean(brandParam) && range !== OTHER_RANGE
     && !(catalog?.rangesFor(brandParam ?? "") ?? []).includes(range)
     && brandPaints.some((paint) => (paint.range ?? "").trim() === range);
-
-  function remove(paint: OwnedPaint) {
-    archive.deleteWithUndo({ message: `${paint.name} removed from My paints.`, hidden: { paints: [paint.id] }, commit: () => archive.deletePaint(paint.id) });
-  }
 
   async function copyList() {
     try {
@@ -273,40 +269,28 @@ export function PaintsPage({ tab, archive, errors, notice, showNotice, onViewPai
                         </button>
                       )}
                     </h3>
-                    <ul className="paint-rows">
-                      {list.map((paint) => (
-                        <li
-                          className={`paint-row status-${paint.status} ${selection.active ? "selecting" : ""} ${selection.isSelected(paint.id) ? "selected" : ""}`}
-                          key={paint.id}
-                          // In select mode the whole row picks the paint, except its own controls.
-                          onClick={selection.active
-                            ? (event) => { if (!(event.target as HTMLElement).closest("input, select, label, button")) selection.toggle(paint.id); }
-                            : openRow(paint)}
-                        >
-                          {selection.active && (
-                            <label className="row-select">
-                              <input type="checkbox" checked={selection.isSelected(paint.id)} onChange={() => selection.toggle(paint.id)} aria-label={`Select ${paint.name}`} />
-                            </label>
-                          )}
-                          <span className="paint-swatch" style={{ backgroundColor: paint.swatch }} aria-hidden="true" />
-                          <span className="paint-row-copy"><strong>{selection.active ? paint.name : nameButton(paint)}</strong><small>{usageText(usageOf(paint))}</small></span>
-                          {!selection.active && <label className="select-control status-select">
-                            <span className="sr-only">Status of {paint.name}</span>
-                            <select value={paint.status} onChange={(event) => setStatus(paint, event.target.value as PaintStatus)} disabled={busy}>
-                              {(Object.keys(STATUS_LABELS) as PaintStatus[]).map((status) => <option key={status} value={status}>{STATUS_LABELS[status]}</option>)}
-                            </select>
-                            <ChevronDown size={14} aria-hidden="true" />
-                          </label>}
-                          {selection.active
-                            ? <span className="row-status">{STATUS_LABELS[paint.status]}</span>
-                            : (
-                              <span className="paint-row-actions">
-                                <button className="edit-button" onClick={() => openForm(paint)} aria-label={`Edit ${paint.name}`} title={`Edit ${paint.name}`}><Pencil size={14} /></button>
-                                <button className="delete-button" onClick={() => remove(paint)} aria-label={`Remove ${paint.name}`} title={`Remove ${paint.name}`}><Trash2 size={14} /></button>
+                    {/* Each paint is its colour with its name inside. Opening it shows the profile,
+                        where its status, edit and remove live; in select mode a card picks the paint. */}
+                    <ul className="paint-cards">
+                      {list.map((paint) => {
+                        const selected = selection.isSelected(paint.id);
+                        return (
+                          <li key={paint.id}>
+                            <button
+                              className={`paint-card status-${paint.status} ${selection.active ? "selecting" : ""} ${selected ? "selected" : ""}`}
+                              onClick={() => (selection.active ? selection.toggle(paint.id) : onViewPaint(paint))}
+                              aria-label={selection.active ? `Select ${paint.name}` : `View paint ${paint.name}`}
+                              aria-pressed={selection.active ? selected : undefined}
+                              title={`${paint.name} · ${STATUS_LABELS[paint.status]}`}
+                            >
+                              <span className="paint-circle" style={{ backgroundColor: paint.swatch, color: textColorOn(paint.swatch) }}>
+                                <span className="paint-circle-name">{paint.name}</span>
                               </span>
-                            )}
-                        </li>
-                      ))}
+                              {selected && <span className="paint-card-check" aria-hidden="true"><Check size={14} strokeWidth={3} /></span>}
+                            </button>
+                          </li>
+                        );
+                      })}
                     </ul>
                   </section>
                 ))}

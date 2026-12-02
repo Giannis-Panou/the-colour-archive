@@ -1,4 +1,4 @@
-import { BookOpen, Check, ChevronDown, Folder, Hammer, Pencil, ShoppingCart, X } from "lucide-react";
+import { BookOpen, Check, ChevronDown, Folder, Hammer, Pencil, ShoppingCart, Trash2, X } from "lucide-react";
 import { useMemo } from "react";
 import { Link } from "react-router";
 import type { Archive, Mix, OwnedPaint, PaintStatus } from "../../types";
@@ -16,13 +16,15 @@ interface PaintDetailProps {
   onViewMix: (mix: Mix) => void;
   onEdit: (paint: OwnedPaint) => void;
   onSetStatus: (paint: OwnedPaint, status: PaintStatus) => void;
+  /** Takes the paint off My paints (with Undo). */
+  onRemove: (paint: OwnedPaint) => void;
   /** Adds a paint that isn't on My paints yet. */
   onAdd: (paint: PaintRef & { range: string; swatch: string }, status: PaintStatus) => void;
   onClose: () => void;
 }
 
 /** A paint at a glance: its colour, where it comes from, and every mix, recipe, collection and project that uses it. */
-export function PaintDetail({ paint, archive, shelf, busy, onViewMix, onEdit, onSetStatus, onAdd, onClose }: PaintDetailProps) {
+export function PaintDetail({ paint, archive, shelf, busy, onViewMix, onEdit, onSetStatus, onRemove, onAdd, onClose }: PaintDetailProps) {
   const catalog = usePaintCatalog();
   const owned = shelf.find(paint.brand, paint.name);
   const brand = owned?.brand || paint.brand;
@@ -122,6 +124,7 @@ export function PaintDetail({ paint, archive, shelf, busy, onViewMix, onEdit, on
               <ChevronDown size={14} aria-hidden="true" />
             </label>
             <div>
+              <button className="cancel-button danger" onClick={() => onRemove(owned)} disabled={busy} aria-label={`Remove ${owned.name}`}><Trash2 size={15} /> Remove</button>
               <button className="primary-button save-button" onClick={() => onEdit(owned)}><Pencil size={15} /> Edit paint</button>
             </div>
           </>

@@ -586,6 +586,10 @@ export default function App() {
           onViewMix={viewMix}
           onEdit={(paint) => { setViewingPaint(null); archive.setError(""); setDialog({ type: "paint", paint }); }}
           onSetStatus={setPaintStatus}
+          onRemove={(paint) => {
+            setViewingPaint(null);
+            archive.deleteWithUndo({ message: `${paint.name} removed from My paints.`, hidden: { paints: [paint.id] }, commit: () => archive.deletePaint(paint.id) });
+          }}
           onAdd={addPaint}
           onClose={() => setViewingPaint(null)}
         />

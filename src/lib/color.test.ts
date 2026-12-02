@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
-import { colorDifference, colorFamily, deltaE2000, hexToLab, hueSortKey } from "./color";
+import { colorDifference, colorFamily, DARK_TEXT, deltaE2000, hexToLab, hueSortKey, LIGHT_TEXT, relativeLuminance, textColorOn } from "./color";
 
 describe("deltaE2000", () => {
   // Reference pairs from Sharma, Wu & Dalal (2005), "The CIEDE2000 color-difference formula".
@@ -40,5 +40,23 @@ describe("hueSortKey", () => {
   it("runs round the wheel and puts neutrals last", () => {
     const sorted = ["#8a8d88", "#3266a8", "#b8322c", "#4f8a3c", "#e2b62f"].sort((a, b) => hueSortKey(a) - hueSortKey(b));
     expect(sorted).toEqual(["#b8322c", "#e2b62f", "#4f8a3c", "#3266a8", "#8a8d88"]);
+  });
+});
+
+describe("textColorOn", () => {
+  it("puts white on dark paints and dark text on light ones", () => {
+    for (const dark of ["#000000", "#231f20", "#003d15", "#9a1115", "#264715"]) expect(textColorOn(dark), dark).toBe(LIGHT_TEXT);
+    for (const light of ["#ffffff", "#dbd1b2", "#fbb81c", "#65ab46", "#e7e8c8"]) expect(textColorOn(light), light).toBe(DARK_TEXT);
+  });
+
+  it("always reaches at least 4.5:1 contrast, the WCAG AA level for text", () => {
+    const contrast = (a: string, b: string) => {
+      const [high, low] = [relativeLuminance(a), relativeLuminance(b)].sort((x, y) => y - x);
+      return (high + 0.05) / (low + 0.05);
+    };
+    for (let value = 0; value < 0x1000000; value += 0x0f0f0f) {
+      const hex = `#${value.toString(16).padStart(6, "0")}`;
+      expect(contrast(hex, textColorOn(hex)), hex).toBeGreaterThanOrEqual(4.5);
+    }
   });
 });

@@ -59,8 +59,10 @@ test("paints, recipes and projects save to the account and load again", async ()
   await page.goto("/paints");
   await page.getByRole("button", { name: "I own Balthasar Gold" }).click();
   await page.locator(".brand-card", { hasText: "Citadel" }).click();
-  await expect(page.locator(".paint-row", { hasText: "Balthasar Gold" })).toBeVisible();
-  await page.getByLabel("Status of Balthasar Gold").selectOption({ label: "Running low" });
+  await expect(page.locator(".paint-card", { hasText: "Balthasar Gold" })).toBeVisible();
+  await page.getByRole("button", { name: "View paint Balthasar Gold" }).click();
+  await page.getByRole("dialog").getByLabel("Status of Balthasar Gold").selectOption({ label: "Running low" });
+  await page.keyboard.press("Escape");
   await expect(page.getByText("Balthasar Gold: running low.")).toBeVisible();
 
   await page.goto("/recipes");

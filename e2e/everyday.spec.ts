@@ -233,11 +233,11 @@ test("a page keeps its search, filters and scroll position when you come back", 
   await nav("My paints").click();
   await page.locator(".brand-card", { hasText: "Citadel" }).click();
   await page.getByRole("group", { name: "Filter by status" }).getByRole("button", { name: /Running low/ }).click();
-  const low = await page.locator(".paint-groups .paint-row").count();
+  const low = await page.locator(".paint-groups .paint-card").count();
   await nav("Mixes").click();
   await page.goBack();
   await expect(page.getByRole("group", { name: "Filter by status" }).getByRole("button", { name: /Running low/ })).toHaveAttribute("aria-pressed", "true");
-  await expect(page.locator(".paint-groups .paint-row")).toHaveCount(low);
+  await expect(page.locator(".paint-groups .paint-card")).toHaveCount(low);
   await page.getByRole("group", { name: "Filter by status" }).getByRole("button", { name: "All" }).click();
 });
 
@@ -262,7 +262,7 @@ test("Recently used puts the mixes and paints you used last first, and the sort 
   await page.getByRole("button", { name: "View paint Kantor Blue" }).click();
   await page.keyboard.press("Escape");
   const group = page.locator(".paint-group", { has: page.getByRole("button", { name: "View paint Kantor Blue" }) });
-  await expect(group.locator(".paint-row").first()).toContainText("Kantor Blue");
+  await expect(group.locator(".paint-card").first()).toContainText("Kantor Blue");
 });
 
 // ---------- Home ----------
