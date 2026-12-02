@@ -95,7 +95,7 @@ The screenshots use [`sample-workshop.json`](sample-workshop.json), so you can i
 
 ### Accounts and sync (optional)
 
-- **Two ways to sign in:** email and password, or a one-time sign-in link sent by email. Includes account creation with email confirmation and password reset.
+- **Sign in with email and password.** Includes account creation with email confirmation and password reset. (Signing in with a one-time emailed link is built but switched off for now; `EMAIL_LINK_SIGN_IN` in `SignInDialog.tsx` turns it back on.)
 - **Remember me:** ticked by default, so you stay signed in. Untick it when signing in with a password on a shared device, and you are signed out when you close the tab or the app (the session is kept in `sessionStorage` instead of `localStorage`).
 - **Cloud sync:** when signed in, mixes, collections and photos are saved to [Supabase](https://supabase.com/) and appear on every device. Photos are stored in a private bucket.
 - **Moving a browser archive:** the first time you sign in, the app offers to move the mixes already saved in that browser into your account.

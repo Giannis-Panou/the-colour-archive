@@ -8,6 +8,12 @@ import { PasswordField } from "./PasswordField";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+/**
+ * Signing in with an emailed link is switched off for now, so the dialog only offers a password.
+ * The code is kept: set this to true to bring the "Email link" tab back.
+ */
+export const EMAIL_LINK_SIGN_IN = false;
+
 type Method = "password" | "link";
 type Mode = "signin" | "signup" | "forgot";
 type Sent = "link" | "confirm" | "reset";
@@ -18,7 +24,7 @@ const SENT_COPY: Record<Sent, [string, string]> = {
   reset: ["Check your inbox", "If there's an account for this address, a password reset link is on its way to"],
 };
 
-/** Sign in with a password or an emailed link; also creates accounts and sends password resets. */
+/** Sign in with a password (or an emailed link, when EMAIL_LINK_SIGN_IN is on); also creates accounts and sends password resets. */
 export function SignInDialog({ onClose }: { onClose: () => void }) {
   const [method, setMethod] = useState<Method>("password");
   const [mode, setMode] = useState<Mode>("signin");
@@ -114,7 +120,7 @@ export function SignInDialog({ onClose }: { onClose: () => void }) {
         <form onSubmit={submit} className="sign-in-form" noValidate>
           <h2 id="sign-in-title">{title}</h2>
           <p id="sign-in-description">{intro}</p>
-          {mode !== "forgot" && (
+          {EMAIL_LINK_SIGN_IN && mode !== "forgot" && (
             <div className="segmented" role="tablist" aria-label="How to sign in">
               <button type="button" role="tab" aria-selected={method === "password"} className={method === "password" ? "selected" : ""} onClick={() => switchTo("password", mode === "signup" ? "signup" : "signin")}>
                 <KeyRound size={14} /> Password

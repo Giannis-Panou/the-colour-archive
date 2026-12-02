@@ -11,22 +11,23 @@ test.describe("sign-in dialog", () => {
     await page.getByRole("button", { name: "Sign in to sync your archive" }).click();
   });
 
-  test("opens on Password, with a show/hide toggle", async ({ page }) => {
+  test("offers a password only (Email link is switched off), with a show/hide toggle", async ({ page }) => {
     const dialog = page.getByRole("dialog");
-    await expect(dialog.getByRole("tab", { name: /Password/ })).toHaveAttribute("aria-selected", "true");
+    await expect(dialog.getByRole("tablist", { name: "How to sign in" })).toHaveCount(0);
+    await expect(dialog.getByText(/Email link|sign-in link/)).toHaveCount(0);
     await dialog.getByLabel("Password", { exact: true }).fill("secret123");
     await expect(dialog.locator("#sign-in-password")).toHaveAttribute("type", "password");
     await dialog.getByRole("button", { name: "Show password" }).click();
     await expect(dialog.locator("#sign-in-password")).toHaveAttribute("type", "text");
   });
 
-  test("Remember me is ticked by default and only shown for a password sign-in", async ({ page }) => {
+  test("Remember me is ticked by default and only shown when signing in", async ({ page }) => {
     const dialog = page.getByRole("dialog");
     const remember = dialog.getByRole("checkbox", { name: "Remember me" });
     await expect(remember).toBeChecked();
     await remember.uncheck();
     await expect(remember).not.toBeChecked();
-    await dialog.getByRole("tab", { name: /Email link/ }).click();
+    await dialog.getByRole("button", { name: "Create an account" }).click();
     await expect(remember).toHaveCount(0);
   });
 
@@ -57,15 +58,14 @@ test.describe("sign-in dialog", () => {
     await expect(dialog.getByText("Use at least 8 characters")).toBeVisible();
   });
 
-  test("Forgot password and Email link switch views", async ({ page }) => {
+  test("Forgot password switches views and Back returns to sign in", async ({ page }) => {
     const dialog = page.getByRole("dialog");
     await dialog.getByRole("button", { name: "Forgot password?" }).click();
     await expect(dialog.getByRole("heading", { name: /Reset your password/i })).toBeVisible();
     await expect(dialog.locator("#sign-in-password")).toHaveCount(0);
     await dialog.getByRole("button", { name: "Back" }).click();
-    await dialog.getByRole("tab", { name: /Email link/ }).click();
-    await expect(dialog.getByRole("button", { name: "Email me a sign-in link" })).toBeVisible();
-    await expect(dialog.locator("#sign-in-password")).toHaveCount(0);
+    await expect(dialog.getByRole("heading", { name: "Sign in" })).toBeVisible();
+    await expect(dialog.locator("#sign-in-password")).toBeVisible();
   });
 
   test("Tab stays inside the open dialog", async ({ page }) => {

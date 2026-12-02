@@ -122,7 +122,7 @@ export function ProfilePage({ user, displayName, mixes, collections, onUpdateUse
 
         <section className="profile-card" aria-labelledby="profile-password-title">
           <h2 id="profile-password-title">Password</h2>
-          <p className="profile-help">Set a password to sign in without waiting for an email, or change the one you have. Email links keep working either way.</p>
+          <p className="profile-help">Change the password you sign in with.</p>
           <form onSubmit={savePassword} className="profile-form">
             <PasswordField id="profile-new-password" label="New password" value={password} onChange={(value) => { setPassword(value); setPasswordStatus(IDLE); }} autoComplete="new-password" hint={`At least ${MIN_PASSWORD_LENGTH} characters.`} />
             <PasswordField id="profile-confirm-password" label="Type it again" value={confirm} onChange={(value) => { setConfirm(value); setPasswordStatus(IDLE); }} autoComplete="new-password" />
