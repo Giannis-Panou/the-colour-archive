@@ -27,13 +27,14 @@ import { completeArchive, isArchiveEmpty } from "./lib/archive";
 import { createBackupFile, downloadBlob, MAX_BACKUP_FILE_SIZE, parseBackup } from "./lib/backup";
 import { imageToDataUrl } from "./lib/images";
 import { markMixUsed, markPaintUsed } from "./lib/recent";
-import { isSidebarScreen } from "./lib/media";
 import { paintsInUse, PaintShelf, shoppingList, STATUS_LABELS, type PaintRef } from "./lib/paints";
 import { createCompressedLink, createShortLink, sharedMixes } from "./lib/sharing";
 import { clearLocalArchive, describeCounts, readLocalArchive } from "./lib/stores/localStore";
 import { hasStoredSession } from "./lib/supabase";
 import { isSharePhotoUrl, plural } from "./lib/validation";
 import { ArchivePage } from "./pages/ArchivePage";
+import { HomePage } from "./pages/HomePage";
+import sampleArchiveUrl from "../sample-archive.json?url";
 import { CollectionsPage } from "./pages/CollectionsPage";
 import { PaintsPage } from "./pages/PaintsPage";
 import { ProfilePage } from "./pages/ProfilePage";
@@ -85,13 +86,13 @@ export default function App() {
   const viewMix = useCallback((mix: Mix) => { markMixUsed(mix.id); setViewingPaint(null); setViewingMixId(mix.id); }, []);
   const viewPaint = useCallback((paint: PaintRef) => { markPaintUsed(paint); setViewingMixId(null); setViewingPaint(paint); }, []);
   useScrollMemory();
-  const [sidebarOpen, setSidebarOpen] = useState(isSidebarScreen);
   const [shareError, setShareError] = useState("");
   const [backupError, setBackupError] = useState("");
 
   const collectionMatch = useMatch("/collections/:collectionId");
   const onProfile = Boolean(useMatch("/profile"));
   const projectMatch = useMatch("/projects/:projectId");
+  const onMixes = Boolean(useMatch("/mixes"));
   const onCollections = Boolean(useMatch("/collections"));
   const onRecipes = Boolean(useMatch("/recipes"));
   const onProjects = Boolean(useMatch("/projects"));
@@ -108,7 +109,7 @@ export default function App() {
 
   const sectionTitle = onProfile && auth.user ? "Profile"
     : selectedCollection?.name
-    ?? (onCollections ? "Collections" : onRecipes ? "Recipes" : onProjects ? "Projects" : projectMatch ? openProject?.name ?? "Project" : onPaints ? (paintsBrand ? `My paints · ${paintsBrand}` : "My paints") : onShopping ? "Shopping list" : null);
+    ?? (onMixes ? "Mixes" : onCollections ? "Collections" : onRecipes ? "Recipes" : onProjects ? "Projects" : projectMatch ? openProject?.name ?? "Project" : onPaints ? (paintsBrand ? `My paints · ${paintsBrand}` : "My paints") : onShopping ? "Shopping list" : null);
   const closeDialog = useCallback(() => setDialog(null), []);
 
   // After signing in, offer once to move this browser's archive into the account.
@@ -273,6 +274,21 @@ export default function App() {
     showNotice(message, 5000);
   }
 
+  /** The first-visit "Try the sample archive": sample-archive.json, added straight in. */
+  async function loadSample() {
+    try {
+      const response = await fetch(sampleArchiveUrl);
+      if (!response.ok) throw new Error(`The sample archive answered ${response.status}.`);
+      const sample = parseBackup(await response.text());
+      setBackupError("");
+      const result = await archive.importArchive(sample, { mode: "merge", label: "sample" });
+      if (result) showNotice("The sample archive is in. Explore it, change it, or delete any of it when you’re ready for your own.", 6000);
+    } catch (error) {
+      console.error("Could not load the sample archive:", error);
+      setBackupError("The sample archive couldn’t be loaded. Check your connection and try again.");
+    }
+  }
+
   async function moveLocalArchive() {
     if (!moveOffer || !userId) return;
     const result = await archive.importArchive(moveOffer, {
@@ -359,14 +375,12 @@ export default function App() {
   const dialogError = archive.kind === "cloud" ? archive.error : "";
 
   return (
-    <div className={`app-shell ${sidebarOpen ? "" : "desktop-sidebar-collapsed"}`}>
+    <div className="app-shell">
       <Sidebar shoppingCount={shoppingCount} />
 
       <main className="main-content" id="archive">
         <Topbar
           sectionTitle={sectionTitle}
-          sidebarOpen={sidebarOpen}
-          onToggleSidebar={() => setSidebarOpen((open) => !open)}
           canExport={!isArchiveEmpty(archive.archive)}
           onExport={exportBackup}
           onImportFile={chooseBackupFile}
@@ -379,7 +393,22 @@ export default function App() {
 
         <section className="page-content">
           <Routes>
-            {["/", "/collections/:collectionId"].map((path) => (
+            <Route
+              path="/"
+              element={(
+                <HomePage
+                  archive={archive}
+                  shelf={shelf}
+                  errors={accountBanner}
+                  notice={notice}
+                  onViewMix={viewMix}
+                  onNewMix={() => openMixForm(null)}
+                  onImportFile={chooseBackupFile}
+                  onLoadSample={loadSample}
+                />
+              )}
+            />
+            {["/mixes", "/collections/:collectionId"].map((path) => (
               <Route
                 key={path}
                 path={path}

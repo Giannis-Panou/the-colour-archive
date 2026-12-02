@@ -141,7 +141,7 @@ test("the database refuses bad values, duplicate paints and photos from another 
 
 test("selecting several mixes and paints deletes them from the account, photos included", async () => {
   // Three mixes with a photo each, made through the app so their photos are real stored files.
-  await page.goto("/");
+  await page.goto("/mixes");
   for (const name of ["Bulk one", "Bulk two", "Bulk keep"]) {
     await page.getByRole("button", { name: /New colour mix/ }).click();
     const dialog = page.getByRole("dialog");

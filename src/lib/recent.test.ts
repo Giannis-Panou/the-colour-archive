@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { markMixUsed, markPaintUsed, mixLastUsed, paintLastUsed, RECENT_KEY, resetRecentCache } from "./recent";
+import { markMixUsed, markPaintUsed, markProjectUsed, markRecipeUsed, mixLastUsed, paintLastUsed, projectLastUsed, recipeLastUsed, RECENT_KEY, resetRecentCache } from "./recent";
 
 // What was saved, as the sorted lists would read it.
 const snapshot = () => JSON.parse(localStorage.getItem(RECENT_KEY) || "{}") as Record<string, number>;
@@ -47,5 +47,25 @@ describe("recently used", () => {
     expect(Object.keys(kept)).toHaveLength(400);
     expect(kept["mix:m0"]).toBeUndefined();
     expect(kept["mix:m404"]).toBe(1_000_404);
+  });
+});
+
+describe("recently worked on, for the home page", () => {
+  it("a project counts its newest photo, and opening it moves it forward", () => {
+    const project = { id: "p", createdAt: "2026-10-01T00:00:00.000Z", photos: [{ addedAt: "2026-10-20T00:00:00.000Z" }, { addedAt: "2026-10-10T00:00:00.000Z" }] };
+    expect(projectLastUsed(project, snapshot())).toBe(Date.parse("2026-10-20T00:00:00.000Z"));
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-11-01T00:00:00.000Z"));
+    markProjectUsed("p");
+    expect(projectLastUsed(project, snapshot())).toBe(Date.parse("2026-11-01T00:00:00.000Z"));
+  });
+
+  it("a recipe falls back to when it was written until it's used", () => {
+    const recipe = { id: "r", createdAt: "2026-09-01T00:00:00.000Z" };
+    expect(recipeLastUsed(recipe, snapshot())).toBe(Date.parse(recipe.createdAt));
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-12-01T00:00:00.000Z"));
+    markRecipeUsed("r");
+    expect(recipeLastUsed(recipe, snapshot())).toBe(Date.parse("2026-12-01T00:00:00.000Z"));
   });
 });

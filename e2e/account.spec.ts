@@ -79,7 +79,7 @@ test.describe("sign-in dialog", () => {
 test.describe("signed in (mocked account)", () => {
   test("loads the archive from the account, and the profile shows details and stats", async ({ page, context }) => {
     await mockSignedIn(context);
-    await page.goto("/");
+    await page.goto("/mixes");
     await expect(page.getByText("Synced to your account")).toBeVisible();
     await expect(page.locator(".mix-card")).toHaveCount(14);
     await page.getByRole("link", { name: /Open profile for giannis/ }).click();
@@ -128,11 +128,13 @@ test.describe("signed in (mocked account)", () => {
     await page.goto("/");
     await page.getByRole("link", { name: /Open profile for/ }).click();
     await page.getByRole("link", { name: "Back to my archive" }).click();
-    await expect(page.locator(".mix-card").first()).toBeVisible();
+    await expect(page.locator("h1")).toHaveText(/^My archive/);
+    await expect(page.locator(".tile-continue")).toBeVisible();
     await page.goBack();
     await expect(page).toHaveURL(/\/profile$/);
     await page.getByRole("link", { name: /go to My archive/ }).click();
-    await expect(page.locator(".mix-card").first()).toBeVisible();
+    await expect(page).toHaveURL("http://localhost:5173/");
+    await expect(page.locator(".tile-continue")).toBeVisible();
   });
 
   test("the profile fits a phone screen", async ({ page, context }) => {
@@ -154,7 +156,7 @@ test.describe("signed in (mocked account)", () => {
 
   test("Escape closes only the top dialog when one opens from another", async ({ page, context }) => {
     await disableShareSheet(context);
-    await page.goto("/");
+    await page.goto("/mixes");
     await page.evaluate(() => localStorage.clear());
     await page.reload();
     await page.getByRole("button", { name: /New colour mix/ }).click();
@@ -173,7 +175,7 @@ test("an account whose database hasn't had the update yet still loads its mixes,
   const context = await browser.newContext({ baseURL });
   await mockSignedIn(context, { missingWorkshopTables: true });
   const page = await context.newPage();
-  await page.goto("/");
+  await page.goto("/mixes");
   await expect(page.locator(".mix-card")).toHaveCount(14);
   await expect(page.getByText("need a database update")).toBeVisible();
   await page.goto("/recipes");

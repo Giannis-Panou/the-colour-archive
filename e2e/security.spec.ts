@@ -90,6 +90,9 @@ test("script in a shared mix shows as text and never runs, even after saving", a
   expect(await inspect(page)).toMatchObject({ xss: undefined, injectedNodes: 0 });
   await page.getByRole("button", { name: /Save mix to my archive/ }).click();
   await page.goto("/");
+  await expect(page.locator(".tile-continue")).toBeVisible();
+  expect(await inspect(page)).toMatchObject({ xss: undefined, injectedNodes: 0 });
+  await page.goto("/mixes");
   await expect(page.locator(".mix-card")).toHaveCount(1);
   expect(await inspect(page)).toMatchObject({ xss: undefined, injectedNodes: 0 });
 });
@@ -127,10 +130,11 @@ test("a backup full of script and __proto__ keys imports as plain data", async (
   const file = tempFile("evil-backup.json", JSON.stringify({ app: "the-colour-archive", version: 1, mixes, collections: [{ id: "c-evil", name: XSS[0], mixIds: mixes.map((mix) => mix.id) }] })
     .replace('"mixes":[{', '"__proto__":{"polluted":true},"mixes":[{"__proto__":{"polluted":true},'));
   const page = await open();
-  await page.locator('input[type="file"][accept*="json"]').setInputFiles(file);
+  await page.getByRole("group", { name: "Backup" }).locator('input[type="file"]').setInputFiles(file);
   await page.getByRole("button", { name: "Add to archive" }).click();
   await expect(page.getByText("Imported 4 mixes")).toBeVisible();
-  await page.getByRole("link", { name: "Collections" }).click();
+  expect(await inspect(page)).toMatchObject({ xss: undefined, injectedNodes: 0, polluted: undefined });
+  await page.getByRole("navigation", { name: "Workshop" }).getByRole("link", { name: "Collections" }).click();
   expect(await inspect(page)).toMatchObject({ xss: undefined, injectedNodes: 0, polluted: undefined });
   await page.locator(".collection-card").first().click();
   expect(await inspect(page)).toMatchObject({ xss: undefined, injectedNodes: 0, polluted: undefined });
@@ -152,7 +156,7 @@ test("script in recipes, projects and paints from a backup shows as text and nev
     paints: [{ id: "pa-evil", name: XSS[3], brand: XSS[0], swatch: "#123456", status: "low", createdAt: date }],
   }));
   const page = await open();
-  await page.locator('input[type="file"][accept*="json"]').setInputFiles(file);
+  await page.getByRole("group", { name: "Backup" }).locator('input[type="file"]').setInputFiles(file);
   await page.getByRole("button", { name: "Add to archive" }).click();
   await expect(page.getByText("Imported 1 mix")).toBeVisible();
   for (const path of ["/recipes", "/projects", "/projects/p-evil", "/paints", "/paints/shopping"]) {
@@ -166,13 +170,13 @@ test("script in recipes, projects and paints from a backup shows as text and nev
 test("a file over 50 MB is refused before it is read", async () => {
   const file = tempFile("huge.json", Buffer.alloc(51 * 1024 * 1024, 32));
   const page = await open();
-  await page.locator('input[type="file"][accept*="json"]').setInputFiles(file);
+  await page.getByRole("group", { name: "Backup" }).locator('input[type="file"]').setInputFiles(file);
   await expect(page.getByText("too large to be a Colour Archive backup")).toBeVisible();
   fs.unlinkSync(file);
 });
 
 test("normal use causes no CSP violations: photo, export, share link, sign-in", async () => {
-  const page = await open();
+  const page = await open("/mixes");
   await page.getByRole("button", { name: /New colour mix/ }).click();
   const dialog = page.getByRole("dialog");
   await dialog.getByPlaceholder("e.g. Stormy midnight blue").fill("CSP check");
@@ -242,6 +246,8 @@ test("once installed, the app opens offline with the archive saved in the browse
 
     await offline.setOffline(true);
     await page.reload();
+    await expect(page.locator(".tile-continue").getByRole("heading", { name: "Offline ochre" })).toBeVisible();
+    await page.goto("/mixes");
     await expect(page.locator(".mix-card h3")).toHaveText("Offline ochre");
     // Other pages open offline too: every route is the same app.
     await page.goto("/recipes");

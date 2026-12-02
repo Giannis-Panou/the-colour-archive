@@ -219,6 +219,8 @@ const projects = [
       { id: photoId("legion-1"), caption: "Primed in Wraithbone", addedAt: day("2026-10-16", 19), image: figure({ bg: mat, base: "#cfc7ae", robe: "#d6ccae", body: "#dbd1b2", head: "#dbd1b2", weapon: "#cfc7ae" }) },
       { id: photoId("legion-2"), caption: "Bone, rust and robes done", addedAt: day("2026-10-22", 20), image: figure({ bg: mat, base: "#5a4a32", robe: "#14241a", body: "#7a3e1c", head: "#cdbf98", weapon: "#8b6a44" }) },
       { id: photoId("legion-3"), caption: "First glowing eyes", addedAt: day("2026-10-26", 21), image: figure({ bg: mat, base: "#6b5536", robe: "#1d3324", body: "#7a3e1c", head: "#e8e2c4", weapon: "#8b6a44", eyes: "#6fd08a" }) },
+      // The newest work in the sample, so a fresh import opens on this project's photo.
+      { id: photoId("legion-4"), caption: "The Barrow-king himself", addedAt: day("2026-11-28", 20), image: figure({ bg: mat, base: "#6b5536", robe: "#14241a", body: "#8b6a44", head: "#e8e2c4", weapon: "#c4953f", eyes: "#6fd08a" }) },
     ],
   },
   {

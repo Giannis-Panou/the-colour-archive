@@ -4,6 +4,7 @@ import { useSearchParams } from "react-router";
 import type { Mix, Recipe, RecipeInput } from "../types";
 import type { ArchiveApi } from "../hooks/useArchive";
 import { isString, usePageState } from "../hooks/usePageState";
+import { markRecipeUsed } from "../lib/recent";
 import type { PaintRef, PaintShelf } from "../lib/paints";
 import { PageBanners, PageHeading } from "../components/PageHeading";
 import { RecipeCard } from "../components/recipes/RecipeCard";
@@ -29,6 +30,7 @@ export function RecipesPage({ archive, shelf, errors, notice, showNotice, onView
   const linkedExists = archive.recipes.some((recipe) => recipe.id === linked);
   useEffect(() => {
     if (!linked || !linkedExists) return undefined;
+    markRecipeUsed(linked);
     // After the page has restored its scroll position.
     const frame = requestAnimationFrame(() => document.getElementById(`recipe-${linked}`)?.scrollIntoView({ block: "center", behavior: "smooth" }));
     const timer = window.setTimeout(() => setSearchParams({}, { replace: true }), 2500);
@@ -59,6 +61,7 @@ export function RecipesPage({ archive, shelf, errors, notice, showNotice, onView
     if (!editing) return;
     const saved = await archive.saveRecipe(values, editing.recipe);
     if (!saved) return;
+    markRecipeUsed(saved.id);
     setEditing(null);
     showNotice(editing.recipe ? "Recipe updated." : "Recipe saved.");
   }

@@ -19,7 +19,7 @@ test.beforeAll(async ({ browser, baseURL }) => {
     localStorage.clear();
     localStorage.setItem("the-colour-archive-mixes", JSON.stringify(mixes));
   }, sample.mixes);
-  await page.reload();
+  await page.goto("/mixes");
 });
 
 test.afterAll(async () => {
@@ -784,9 +784,11 @@ test("following the device picks each theme's light or dark version, and a chose
 test("on a phone, the bottom tabs reach every page without sideways scrolling", async () => {
   await page.setViewportSize({ width: 360, height: 760 });
   const tabs = page.getByRole("navigation", { name: "Workshop" });
-  for (const [name, url] of [["Collections", /\/collections$/], ["Recipes", /\/recipes$/], ["Projects", /\/projects$/], ["My paints", /\/paints$/], ["Mixes", /\/$/]] as const) {
+  for (const [name, url] of [["Collections", /\/collections$/], ["Recipes", /\/recipes$/], ["Projects", /\/projects$/], ["My paints", /\/paints$/], ["Mixes", /\/mixes$/], ["Home", /\/$/]] as const) {
     await tabs.getByRole("link", { name }).click();
     await expect(page).toHaveURL(url);
+    // Six tabs share the width: every label is shown whole.
+    expect(await tabs.getByRole("link", { name }).locator(".workshop-label").evaluate((label) => label.scrollWidth <= label.clientWidth), name).toBe(true);
     // Polled, because the page slides over for 0.28 s when the window narrows and the sidebar hides.
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), { message: name }).toBeLessThanOrEqual(0);
   }

@@ -57,7 +57,7 @@ interface ArchivePageProps {
   onDeleteCollection: (collection: Collection) => void;
 }
 
-/** "My archive" and a single collection: heading, summary, filters, sort and the mix grid. */
+/** All mixes (/mixes) and a single collection: heading, summary, filters, sort and the mix grid. */
 export function ArchivePage({
   mixes, collection, shelf, loading, loadFailed, errors, notice,
   busy, onRetry, onNewMix, onEditMix, onViewMix, onDeleteMix, onDeleteMixes, onShareMix, onToggleFavorite, onMatchColor, onShareCollection, onManageCollection, onDeleteCollection,
@@ -122,7 +122,7 @@ export function ArchivePage({
     setFavoritesOnly(false);
   }
 
-  const title = collection?.name || "My archive";
+  const title = collection?.name || "Mixes";
 
   return (
     <>

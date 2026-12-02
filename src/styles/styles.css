@@ -489,12 +489,6 @@ h1 { margin-top: 9px; font-size: 39px; }
   .empty-side-note { right: 19px; bottom: 19px; font-size: 10px; }
 }
 
-@media (min-width: 600px) {
-  .desktop-sidebar-collapsed .sidebar { transform: translateX(-100%); }
-  .desktop-sidebar-collapsed .main-content { margin-left: 0; }
-  .sidebar { transition: transform .28s cubic-bezier(.2,.8,.2,1); }
-}
-
 @media (min-width: 1200px) {
   .topbar { padding: 0 54px; }
   .page-content { padding: 53px 54px 27px; }

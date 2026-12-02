@@ -1,4 +1,4 @@
-import { Download, LogIn, Monitor, Moon, PanelLeftClose, PanelLeftOpen, Search, Sun, Upload } from "lucide-react";
+import { Download, LogIn, Monitor, Moon, Search, Sun, Upload } from "lucide-react";
 import { useRef, type ChangeEvent } from "react";
 import { Link } from "react-router";
 import type { ThemeChoice, useTheme } from "../../hooks/useTheme";
@@ -11,10 +11,8 @@ const MODE_LABELS: Record<ThemeChoice, { label: string; next: string }> = {
 };
 
 interface TopbarProps {
-  /** Shown after "My archive /" when inside a collection or the profile; null on the archive itself. */
+  /** Shown after "My archive /" on every page but the home page, where it is null. */
   sectionTitle: string | null;
-  sidebarOpen: boolean;
-  onToggleSidebar: () => void;
   canExport: boolean;
   onExport: () => void;
   onImportFile: (file: File) => void;
@@ -28,7 +26,7 @@ interface TopbarProps {
   theme: ReturnType<typeof useTheme>;
 }
 
-export function Topbar({ sectionTitle, sidebarOpen, onToggleSidebar, canExport, onExport, onImportFile, account, accountsEnabled, onSignIn, onSearch, theme }: TopbarProps) {
+export function Topbar({ sectionTitle, canExport, onExport, onImportFile, account, accountsEnabled, onSignIn, onSearch, theme }: TopbarProps) {
   // Mac keyboards show ⌘ for the shortcut; everything else shows Ctrl.
   const shortcut = /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘K" : "Ctrl K";
   const ModeIcon = theme.choice === "dark" ? Moon : theme.choice === "light" ? Sun : Monitor;
@@ -43,14 +41,6 @@ export function Topbar({ sectionTitle, sidebarOpen, onToggleSidebar, canExport, 
 
   return (
     <header className="topbar">
-      <button
-        className="desktop-sidebar-toggle"
-        aria-label={sidebarOpen ? "Collapse collections sidebar" : "Expand collections sidebar"}
-        title={sidebarOpen ? "Collapse collections sidebar" : "Expand collections sidebar"}
-        onClick={onToggleSidebar}
-      >
-        {sidebarOpen ? <PanelLeftClose size={18} /> : <PanelLeftOpen size={18} />}
-      </button>
       <div className="breadcrumb">
         {sectionTitle && (
           <>

@@ -1,4 +1,4 @@
-import { BookOpen, Folder, Hammer, Layers3, Palette, PaintBucket } from "lucide-react";
+import { BookOpen, Folder, Hammer, House, Layers3, Palette, PaintBucket } from "lucide-react";
 import { Link, NavLink } from "react-router";
 
 interface SidebarProps {
@@ -7,14 +7,15 @@ interface SidebarProps {
 }
 
 const WORKSHOP = [
-  { to: "/", label: "Mixes", icon: Palette, end: true },
+  { to: "/", label: "Home", icon: House, end: true },
+  { to: "/mixes", label: "Mixes", icon: Palette, end: false },
   { to: "/collections", label: "Collections", icon: Folder, end: false },
   { to: "/recipes", label: "Recipes", icon: BookOpen, end: false },
   { to: "/projects", label: "Projects", icon: Hammer, end: false },
   { to: "/paints", label: "My paints", icon: PaintBucket, end: false },
 ];
 
-/** The app's sections: a sidebar on desktops, an icon rail on tablets, bottom tabs on phones. */
+/** The app's sections: a slim rail beside the page from tablets up, bottom tabs on phones. */
 export function Sidebar({ shoppingCount }: SidebarProps) {
   return (
     <aside className="sidebar">
@@ -24,7 +25,6 @@ export function Sidebar({ shoppingCount }: SidebarProps) {
       </Link>
 
       <nav className="workshop-nav" aria-label="Workshop">
-        <div className="sidebar-section-label">WORKSHOP</div>
         {WORKSHOP.map(({ to, label, icon: Icon, end }) => (
           <NavLink
             key={to}

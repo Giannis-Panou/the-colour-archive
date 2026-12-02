@@ -63,6 +63,12 @@ To explore the app with example data, import [`sample-archive.json`](sample-arch
 
 ## Features
 
+### Home
+
+- **A tile for each part of the archive:** the home page (`/`) shows your latest mix colours as a mosaic (click one to open the mix), your projects by their newest photo, recipes as bars of their step colours, collections as fans of their mixes, and My paints with what's running low, on the wishlist or missing, linked straight to the shopping list. Each tile leads to its full page.
+- **Pick up where you left off:** a large tile with the project or recipe you worked on last (opened, edited, or given a photo), its newest photo or colours, and a button to carry on. The next few things you used are one click away beneath it.
+- **A first visit that shows what the app does:** an empty archive opens on three tiles: start your first mix, import a backup, or **try the sample archive**, which loads [`sample-archive.json`](sample-archive.json) in one click.
+
 ### Mixes and collections
 
 - **Mix records:** a name, a swatch colour, a list of paints (name, brand and number of drops) and notes for each mix.
@@ -75,7 +81,7 @@ To explore the app with example data, import [`sample-archive.json`](sample-arch
 - **Unsaved changes are safe:** closing any form you've changed asks before throwing the changes away.
 - **Search everything:** Ctrl+K (⌘K), `/` or the top bar's search button finds mixes, paints, recipes, projects, collections and pages from anywhere. Arrow keys move through the results and Enter opens one.
 - **Match a colour:** pick a colour from a reference photo, or choose one, and see your six closest mixes. Closeness is measured with CIEDE2000, which tracks how alike two colours look to the eye rather than how close their numbers are.
-- **Real addresses:** every page has its own address (`/collections`, `/collections/:id`, `/recipes`, `/projects/:id`, `/paints`, `/profile` and so on). You can bookmark them, and the browser's Back and Forward buttons work. Each page returns to where you'd scrolled.
+- **Real addresses:** every page has its own address (`/mixes`, `/collections`, `/collections/:id`, `/recipes`, `/projects/:id`, `/paints`, `/profile` and so on). You can bookmark them, and the browser's Back and Forward buttons work. Each page returns to where you'd scrolled.
 
 ### Recipes, projects and My paints
 
@@ -118,7 +124,7 @@ Whoever opens a link can save the recipe to their own archive. Shared photos are
 
 - **Export** downloads the whole archive (mixes, collections, recipes, projects, paints and every photo) as a JSON file. For signed-in users, photos are embedded in the file. Backups made before recipes existed still import.
 - **Import** either adds a backup to your archive, skipping mixes you already have, or replaces your archive with it. Importing the same backup twice doesn't create duplicates.
-- **Sample archive:** [`sample-archive.json`](sample-archive.json) is a whole hobby desk to import: an undead legion, a squad of elven rangers, a desert tank and a painted bust. It has 18 mixes (3 of them favourites), 4 collections, 4 recipes, 3 projects with 6 progress photos, and 30 paints across five brands with their ranges, some running low or on the wishlist. Two paints used in mixes aren't on the shelf, so every part of the shopping list fills in. Every paint and colour comes from the built-in paint list. The browser tests use their own fixed data in `e2e/fixtures/`, so the sample can change without breaking them.
+- **Sample archive:** [`sample-archive.json`](sample-archive.json) is a whole hobby desk to import: an undead legion, a squad of elven rangers, a desert tank and a painted bust. It has 18 mixes (3 of them favourites), 4 collections, 4 recipes, 3 projects with 7 progress photos, and 30 paints across five brands with their ranges, some running low or on the wishlist. Two paints used in mixes aren't on the shelf, so every part of the shopping list fills in. Every paint and colour comes from the built-in paint list. The browser tests use their own fixed data in `e2e/fixtures/`, so the sample can change without breaking them.
 
 ### Design
 
@@ -134,7 +140,7 @@ Whoever opens a link can save the recipe to their own archive. Shared photos are
   - focus moves into a dialog when it opens, and Tab stays inside it;
   - Escape closes only the top dialog;
   - focus returns to the button that opened the dialog.
-- Responsive from phone to desktop: bottom tabs on phones (Mixes, Collections, Recipes, Projects, My paints), an icon rail on tablets, and a full, collapsible sidebar on desktops.
+- Responsive from phone to desktop: bottom tabs on phones (Home, Mixes, Collections, Recipes, Projects, My paints), an icon rail on tablets, and on desktops a slim rail with a label under each icon, which leaves the page the width a full sidebar would take.
 
 ## Tech stack
 
@@ -193,10 +199,10 @@ npm run sample:update  # rebuild sample-archive.json (see scripts/build-sample.m
 
 | Suite | Tests | What it covers |
 |---|---|---|
-| Unit (`src/**/*.test.ts`) | 103 | Validation, where "Remember me" keeps the session, the "Recently used" order, backups (old and new versions), compressed links (including a "zip bomb" link), both stores, rollback when browser storage is full, CIEDE2000 against published reference values, colour families, paint matching and the shopping list, the sample archive (real paints from the built-in list, every reference valid) and the test fixtures, the built-in paint list (lookup, brand spellings, search order), where a paint is used |
-| `e2e/archive.spec.ts` | 32 | The whole app signed out: mixes, photo sampling by mouse and keyboard, collections, search, sort, deleting with Undo (also Ctrl+Z), sharing, backups, addresses, phone layout |
+| Unit (`src/**/*.test.ts`) | 105 | Validation, where "Remember me" keeps the session, the "Recently used" order, backups (old and new versions), compressed links (including a "zip bomb" link), both stores, rollback when browser storage is full, CIEDE2000 against published reference values, colour families, paint matching and the shopping list, the sample archive (real paints from the built-in list, every reference valid) and the test fixtures, the built-in paint list (lookup, brand spellings, search order), where a paint is used |
+| `e2e/archive.spec.ts` | 32 | The whole app signed out: the welcome page, the navigation rail, mixes, photo sampling by mouse and keyboard, collections, search, sort, deleting with Undo (also Ctrl+Z), sharing, backups, addresses, phone layout |
 | `e2e/workshop.spec.ts` | 38 | Favourites, colour and paint filters, colour matching, mix details, paint profiles, select mode, paint suggestions and colours from the built-in list, My paints, the shopping list, recipes, projects with photos, the theme menu and light/dark button (by mouse and keyboard, every theme in light and dark), phone tabs |
-| `e2e/everyday.spec.ts` | 10 | Unsaved-changes check on forms, search everything (Ctrl+K, /, arrow keys), duplicating mixes and recipes, pasting and dropping photos, the camera button on touch screens, pages that keep their filters and scroll position, "Recently used" for mixes and paints |
+| `e2e/everyday.spec.ts` | 13 | The home page (tiles, pick up where you left off, the one-click sample archive), unsaved-changes check on forms, search everything (Ctrl+K, /, arrow keys), duplicating mixes and recipes, pasting and dropping photos, the camera button on touch screens, pages that keep their filters and scroll position, "Recently used" for mixes and paints |
 | `e2e/account.spec.ts` | 15 | Sign-in dialog and "Remember me", profile page and sign-out against a mocked account; keyboard focus in dialogs; a database without the latest update |
 | `e2e/security.spec.ts` | 16 | The production build under the `netlify.toml` headers: script injection (including in recipes, projects and paints), prototype pollution, frame blocking, no policy violations, the manifest, opening offline |
 | `e2e/live/cloud.spec.ts` | 10 | Against Supabase: sync, stored photos, short links with photos, imports, export, profile |
@@ -231,7 +237,7 @@ npm run sample:update  # rebuild sample-archive.json (see scripts/build-sample.m
     ├── App.tsx               # Routes, layout and the one open dialog
     ├── types.ts              # Mix, Collection, Recipe, Project, OwnedPaint, Archive, share types
     ├── data/                 # paint-catalog.json: the built-in paint list (generated, see scripts/)
-    ├── pages/                # ArchivePage, CollectionsPage, RecipesPage, ProjectsPage, ProjectPage, PaintsPage, ProfilePage
+    ├── pages/                # HomePage, ArchivePage (Mixes), CollectionsPage, RecipesPage, ProjectsPage, ProjectPage, PaintsPage, ProfilePage
     ├── components/
     │   ├── Modal.tsx         # Accessible dialog: focus trap, Escape, scroll lock, focus return
     │   ├── ConfirmDialog.tsx # Small confirm dialogs built on Modal
@@ -273,6 +279,7 @@ npm run sample:update  # rebuild sample-archive.json (see scripts/build-sample.m
         ├── reset.css         # Base reset (from Tailwind's preflight, MIT)
         ├── styles.css        # Theme variables, layout, components and motion
         ├── workshop.css      # Dark mode, Workshop navigation, filters, recipes, projects, paints
+        ├── home.css          # The home page tiles, the first-visit welcome and the navigation rail
         └── themes.css        # Lamplight and Atelier in light and dark, and the theme menu
 ```
 

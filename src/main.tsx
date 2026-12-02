@@ -5,6 +5,7 @@ import App from "./App";
 import "./styles/reset.css";
 import "./styles/styles.css";
 import "./styles/workshop.css";
+import "./styles/home.css";
 import "./styles/themes.css";
 
 const root = document.getElementById("root");

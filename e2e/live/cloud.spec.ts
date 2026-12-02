@@ -21,7 +21,7 @@ test.beforeAll(async ({ browser, baseURL }) => {
   page = await context.newPage();
   page.on("pageerror", (error) => pageErrors.push(error.message));
   // A browser archive exists before signing in.
-  await page.goto("/");
+  await page.goto("/mixes");
   await page.evaluate(([mixes, collections]) => {
     localStorage.clear();
     localStorage.setItem("the-colour-archive-mixes", JSON.stringify(mixes));
@@ -137,7 +137,7 @@ test("collections: create, change, delete, and deleting a mix removes its links"
   await finishDelete(page, "“Cloud test set” deleted.");
   await expect.poll(() => count("collections")).toBe(3);
 
-  await page.getByRole("link", { name: /go to My archive/ }).click();
+  await page.getByRole("navigation", { name: "Workshop" }).getByRole("link", { name: "Mixes" }).click();
   await page.getByRole("button", { name: "Delete Gunmetal" }).click();
   await finishDelete(page, "“Gunmetal” deleted.");
   await expect.poll(async () => [await count("mixes"), await count("collection_mixes")]).toEqual([14, 12]);
@@ -151,12 +151,12 @@ test("export embeds photos, re-importing adds nothing, and Replace resets the ac
   expect(data.mixes).toHaveLength(14);
   expect(data.mixes.every((mix: { image: string; imagePath?: string }) => !("imagePath" in mix) && (mix.image === "" || mix.image.startsWith("data:image/")))).toBe(true);
 
-  await page.locator('input[type="file"][accept*="json"]').setInputFiles(backupFile);
+  await page.getByRole("group", { name: "Backup" }).locator('input[type="file"]').setInputFiles(backupFile);
   await page.getByRole("button", { name: "Add to archive" }).click();
   await expect(page.getByText("14 mixes were already in your archive")).toBeVisible();
   expect(await count("mixes")).toBe(14);
 
-  await page.locator('input[type="file"][accept*="json"]').setInputFiles(backupFile);
+  await page.getByRole("group", { name: "Backup" }).locator('input[type="file"]').setInputFiles(backupFile);
   await page.getByRole("button", { name: "Replace archive" }).click();
   await expect(page.getByText("Archive replaced")).toBeVisible();
   expect([await count("mixes"), await count("collections")]).toEqual([14, 3]);

@@ -194,7 +194,7 @@
   h1, .section-title-row h2, .empty-copy h3, .empty-search h3, .modal-header h2, .collection-delete-dialog h2,
   .confirm-box h4, .profile-card h2, .share-preview-copy strong, .recipe-card-title h3, .project-card-body strong,
   .photo-viewer-header h2, .paint-group h3, .mix-detail-heading h2, .brand-card-copy strong, .mix-card-title-row h3,
-  .selection-count strong, .profile-stats .summary-copy strong
+  .selection-count strong, .profile-stats .summary-copy strong, .home-tile-header h2, .tile-continue h2, .welcome-tile h2
 ) {
   text-transform: none;
   letter-spacing: 0;

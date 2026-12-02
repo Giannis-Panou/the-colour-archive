@@ -41,9 +41,14 @@ async function newCollection() {
   await page.getByRole("button", { name: /New collection/ }).first().click();
 }
 
-test("empty archive shows the welcome state and Export is disabled", async () => {
-  await expect(page.getByText("Your next favourite")).toBeVisible();
+test("an empty archive opens on the welcome page, Mixes shows its own empty state, and Export is disabled", async () => {
+  await expect(page.getByRole("heading", { name: "Start your first mix" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Load the sample" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Choose a backup file" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Export backup" })).toBeDisabled();
+  await page.getByRole("navigation", { name: "Workshop" }).getByRole("link", { name: "Mixes" }).click();
+  await expect(page).toHaveURL(/\/mixes$/);
+  await expect(page.getByText("Your next favourite")).toBeVisible();
 });
 
 test("the mix form checks the name, paints and drop counts", async () => {
@@ -255,7 +260,7 @@ test("a shared mix opens and can be saved", async () => {
   await expect(opened.getByText("Saved to my archive")).toBeVisible();
   expect((await stored(opened)).mixes).toHaveLength(3);
   await opened.close();
-  await page.goto("/");
+  await page.goto("/mixes");
 });
 
 test("a shared collection saves as '(shared)' when the name is taken", async () => {
@@ -268,7 +273,7 @@ test("a shared collection saves as '(shared)' when the name is taken", async () 
   await expect(opened.getByText("Collection saved")).toBeVisible();
   expect((await stored(opened)).collections).toContainEqual(expect.objectContaining({ name: "Cloaks (shared)", mixIds: expect.arrayContaining([expect.any(String)]) }));
   await opened.close();
-  await page.goto("/");
+  await page.goto("/mixes");
 });
 
 test("a broken share link shows an error page", async () => {
@@ -282,7 +287,8 @@ test("changing the address to a share link switches view without a reload", asyn
   await page.evaluate((hash) => { location.hash = hash; }, new URL(shareUrl).hash);
   await expect(page.getByText("A COLOUR MIX TO TRY")).toBeVisible();
   await page.getByRole("link", { name: "Open my archive" }).click();
-  await expect(page.getByText("Your colour mixes")).toBeVisible();
+  await expect(page.locator("h1")).toHaveText(/^My archive/);
+  await expect(page.getByRole("heading", { name: /^Mixes/ })).toBeVisible();
 });
 
 const backupFile = tempFile("backup.json", "");
@@ -298,7 +304,7 @@ test("Export downloads a complete backup", async () => {
 });
 
 test("Import refuses files that aren't backups", async () => {
-  const input = page.locator('input[type="file"][accept*="json"]');
+  const input = page.getByRole("group", { name: "Backup" }).locator('input[type="file"]');
   await input.setInputFiles(tempFile("not-json.json", "hello"));
   await expect(page.getByText("could not be read as JSON")).toBeVisible();
   await input.setInputFiles(tempFile("wrong.json", JSON.stringify({ app: "x", mixes: [], collections: [] })));
@@ -307,7 +313,7 @@ test("Import refuses files that aren't backups", async () => {
 
 test("adding a backup again creates no duplicates", async () => {
   const before = (await stored(page)).mixes.length;
-  await page.locator('input[type="file"][accept*="json"]').setInputFiles(backupFile);
+  await page.getByRole("group", { name: "Backup" }).locator('input[type="file"]').setInputFiles(backupFile);
   await page.getByRole("button", { name: "Add to archive" }).click();
   await expect(page.getByText("already in your archive")).toBeVisible();
   expect((await stored(page)).mixes).toHaveLength(before);
@@ -316,7 +322,7 @@ test("adding a backup again creates no duplicates", async () => {
 test("Replace restores a backup into an empty browser", async () => {
   await page.evaluate(() => localStorage.clear());
   await page.reload();
-  await page.locator('input[type="file"][accept*="json"]').setInputFiles(backupFile);
+  await page.getByRole("group", { name: "Backup" }).locator('input[type="file"]').setInputFiles(backupFile);
   await page.getByRole("button", { name: "Replace archive" }).click();
   await expect(page.getByText("Archive replaced")).toBeVisible();
   const data = JSON.parse(fs.readFileSync(backupFile, "utf8"));
@@ -356,10 +362,18 @@ test("damaged saved mixes are skipped, reported and kept in a recovery copy", as
   expect(await page.evaluate(() => localStorage.getItem("the-colour-archive-mixes-recovery"))).not.toBeNull();
 });
 
-test("the desktop sidebar collapses and expands", async () => {
-  await page.getByRole("button", { name: "Collapse collections sidebar" }).click();
-  await expect(page.locator(".app-shell.desktop-sidebar-collapsed")).toHaveCount(1);
-  await page.getByRole("button", { name: "Expand collections sidebar" }).click();
+test("on a desktop the slim rail labels every section and marks the page you're on", async () => {
+  await page.goto("/");
+  const nav = page.getByRole("navigation", { name: "Workshop" });
+  for (const label of ["Home", "Mixes", "Collections", "Recipes", "Projects", "My paints"]) {
+    await expect(nav.getByRole("link", { name: label })).toBeVisible();
+    await expect(nav.getByText(label, { exact: true })).toBeVisible();
+  }
+  await expect(nav.getByRole("link", { name: "Home" })).toHaveAttribute("aria-current", "page");
+  // The rail is slim: the page gets the width the old sidebar took.
+  expect((await page.locator(".sidebar").boundingBox())!.width).toBeLessThan(100);
+  await nav.getByRole("link", { name: "Mixes" }).click();
+  await expect(nav.getByRole("link", { name: "Mixes" })).toHaveAttribute("aria-current", "page");
 });
 
 test("the logo returns to My archive, and Back returns to the collection", async () => {

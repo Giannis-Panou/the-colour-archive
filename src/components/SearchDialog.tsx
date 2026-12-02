@@ -31,7 +31,8 @@ const PER_GROUP = 6;
 const KINDS: Record<string, string> = { Mixes: "mix", Paints: "paint", Recipes: "recipe", Projects: "project", Collections: "collection", "Go to": "page" };
 
 const PAGES: { label: string; to: string; icon: LucideIcon; words: string }[] = [
-  { label: "My archive", to: "/", icon: ArchiveIcon, words: "mixes home" },
+  { label: "My archive", to: "/", icon: ArchiveIcon, words: "home dashboard desk" },
+  { label: "Mixes", to: "/mixes", icon: Palette, words: "colours colors" },
   { label: "Collections", to: "/collections", icon: Folder, words: "" },
   { label: "Recipes", to: "/recipes", icon: BookOpen, words: "schemes" },
   { label: "Projects", to: "/projects", icon: Hammer, words: "models armies" },

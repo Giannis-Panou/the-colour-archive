@@ -5,6 +5,7 @@ import type { Mix, ProjectInput, ProjectPhoto } from "../types";
 import type { ArchiveApi } from "../hooks/useArchive";
 import type { PaintRef, PaintShelf } from "../lib/paints";
 import { preparePhoto } from "../lib/images";
+import { markProjectUsed } from "../lib/recent";
 import { draggingFiles, hasTouchCamera, imageFromTransfer, pastedImage } from "../lib/photoInput";
 import { Modal } from "../components/Modal";
 import { PageBanners, PageHeading } from "../components/PageHeading";
@@ -56,6 +57,12 @@ export function ProjectPage({ archive, shelf, errors, notice, showNotice, onView
       setPhotoError(error instanceof Error ? error.message : "The photo could not be read. Please try another image.");
     }
   }, [setError]);
+
+  // Opening a project counts as working on it, for "Pick up where you left off" on the home page.
+  const projectExists = Boolean(project);
+  useEffect(() => {
+    if (projectId && projectExists) markProjectUsed(projectId);
+  }, [projectId, projectExists]);
 
   // Pasting an image anywhere on the project's page adds it as a progress photo.
   useEffect(() => {

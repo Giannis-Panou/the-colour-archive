@@ -43,8 +43,20 @@ function mark(key: string) {
 
 export const markMixUsed = (id: string) => mark(mixEntry(id));
 export const markPaintUsed = (paint: { brand: string; name: string }) => mark(paintEntry(paint));
+/** Opened, edited or given a photo. Backs "Pick up where you left off" on the home page. */
+export const markProjectUsed = (id: string) => mark(`project:${id}`);
+export const markRecipeUsed = (id: string) => mark(`recipe:${id}`);
 
 const created = (date: string | undefined) => (date ? new Date(date).getTime() || 0 : 0);
+
+/** When the project was last worked on here: opened or edited, its newest photo, or when it was started. */
+export function projectLastUsed(project: { id: string; createdAt: string; photos: { addedAt: string }[] }, recent: RecentUse): number {
+  return Math.max(recent[`project:${project.id}`] ?? 0, created(project.createdAt), ...project.photos.map((photo) => created(photo.addedAt)));
+}
+
+export function recipeLastUsed(recipe: { id: string; createdAt: string }, recent: RecentUse): number {
+  return Math.max(recent[`recipe:${recipe.id}`] ?? 0, created(recipe.createdAt));
+}
 
 /** When the mix was last used here, or when it was made if it hasn't been used since. */
 export function mixLastUsed(mix: { id: string; createdAt: string }, recent: RecentUse): number {

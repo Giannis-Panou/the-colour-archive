@@ -21,8 +21,9 @@ test.beforeAll(async ({ browser, baseURL }) => {
   await page.goto("/");
   await page.evaluate(() => { localStorage.clear(); sessionStorage.clear(); });
   await page.reload();
-  await page.locator('input[type="file"][accept*="json"]').setInputFiles(WORKSHOP);
+  await page.getByRole("group", { name: "Backup" }).locator('input[type="file"]').setInputFiles(WORKSHOP);
   await page.getByRole("dialog").getByRole("button", { name: "Add to archive" }).click();
+  await page.getByRole("navigation", { name: "Workshop" }).getByRole("link", { name: "Mixes" }).click();
   await expect(page.locator(".mix-card")).toHaveCount(14);
 });
 
@@ -262,4 +263,61 @@ test("Recently used puts the mixes and paints you used last first, and the sort 
   await page.keyboard.press("Escape");
   const group = page.locator(".paint-group", { has: page.getByRole("button", { name: "View paint Kantor Blue" }) });
   await expect(group.locator(".paint-row").first()).toContainText("Kantor Blue");
+});
+
+// ---------- Home ----------
+
+test("home has a tile for each part of the archive, and each leads to its page", async () => {
+  await nav("Home").click();
+  await expect(page).toHaveURL(/\/$/);
+  for (const [title, count] of [["Mixes", "15"], ["Projects", "3"], ["Recipes", "4"], ["Collections", "3"], ["My paints", null]] as const) {
+    const heading = page.getByRole("heading", { level: 2, name: new RegExp(`^${title}`) });
+    await expect(heading).toBeVisible();
+    if (count) await expect(heading).toContainText(count);
+  }
+  // A colour in the mosaic opens its mix.
+  await page.getByRole("list", { name: "Your latest mixes" }).getByRole("button").first().click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.keyboard.press("Escape");
+  // The paints tile goes straight to the shopping list.
+  await page.getByRole("link", { name: /Shopping list/ }).click();
+  await expect(page).toHaveURL(/\/paints\/shopping$/);
+  await nav("Home").click();
+  await page.getByRole("link", { name: "All recipes" }).click();
+  await expect(page).toHaveURL(/\/recipes$/);
+});
+
+test("home picks up where you left off: the project or recipe you used last", async () => {
+  await nav("Projects").click();
+  await page.locator(".project-card", { hasText: "Woodland terrain" }).click();
+  await expect(page.locator("h1")).toHaveText(/^Woodland terrain/);
+  await nav("Home").click();
+  const current = page.locator(".tile-continue");
+  await expect(current.getByRole("heading", { name: "Woodland terrain" })).toBeVisible();
+  await expect(current).toContainText("PROJECT");
+
+  await nav("Recipes").click();
+  await page.goto("/recipes?recipe=" + await page.evaluate(() => JSON.parse(localStorage.getItem("the-colour-archive-recipes") || "[]").find((recipe: { name: string }) => recipe.name === "Red dragon scales").id));
+  await nav("Home").click();
+  await expect(current.getByRole("heading", { name: "Red dragon scales" })).toBeVisible();
+  await expect(current.getByRole("link", { name: /Open recipe/ })).toBeVisible();
+  // What came before is one click away.
+  await current.getByRole("link", { name: "Woodland terrain" }).click();
+  await expect(page).toHaveURL(/\/projects\/[\w-]+$/);
+});
+
+test("a first visit offers the sample archive, which loads in one click", async ({ browser, baseURL }) => {
+  const fresh = await browser.newContext({ baseURL, viewport: { width: 1280, height: 900 } });
+  const visitor = await fresh.newPage();
+  const errors: string[] = [];
+  visitor.on("pageerror", (error) => errors.push(error.message));
+  await visitor.goto("/");
+  await visitor.getByRole("button", { name: "Load the sample" }).click();
+  await expect(visitor.getByText("The sample archive is in.")).toBeVisible();
+  await expect(visitor.locator(".tile-continue").getByRole("heading", { name: "Barrow-king's legion" })).toBeVisible();
+  await expect(visitor.getByRole("heading", { level: 2, name: /^Mixes/ })).toContainText("18");
+  const saved = await visitor.evaluate(() => ["mixes", "recipes", "projects", "paints"].map((key) => JSON.parse(localStorage.getItem(`the-colour-archive-${key}`) || "[]").length));
+  expect(saved).toEqual([18, 4, 3, 30]);
+  expect(errors).toEqual([]);
+  await fresh.close();
 });
