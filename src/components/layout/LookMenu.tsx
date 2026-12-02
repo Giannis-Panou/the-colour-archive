@@ -1,30 +1,31 @@
-import { Brush, Check, LampDesk, Monitor, Moon, Sun, type LucideIcon } from "lucide-react";
+import { Brush, Check, Grid3x3, LampDesk, SwatchBook, type LucideIcon } from "lucide-react";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
-import { loadThemeFonts, THEME_OPTIONS, type ThemeChoice } from "../../hooks/useTheme";
+import { loadLookFonts, LOOK_OPTIONS, type Look, type Scheme } from "../../hooks/useTheme";
 
-const ICONS: Record<ThemeChoice, LucideIcon> = { system: Monitor, light: Sun, dark: Moon, lamplight: LampDesk, atelier: Brush };
+const ICONS: Record<Look, LucideIcon> = { workbench: Grid3x3, lamplight: LampDesk, atelier: Brush };
 
-interface ThemeMenuProps {
-  theme: ThemeChoice;
-  onChange: (theme: ThemeChoice) => void;
+interface LookMenuProps {
+  look: Look;
+  /** Light or dark in use, so the previews show the version you'd get. */
+  scheme: Scheme;
+  onChange: (look: Look) => void;
 }
 
-/** The top bar's theme button: a short menu of the app's looks, each with a colour preview. */
-export function ThemeMenu({ theme, onChange }: ThemeMenuProps) {
+/** The top bar's theme button: Workbench, Lamplight or Atelier, each with a colour preview. */
+export function LookMenu({ look, scheme, onChange }: LookMenuProps) {
   const [open, setOpen] = useState(false);
   const wrapper = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
   const items = useRef<(HTMLButtonElement | null)[]>([]);
-  const current = THEME_OPTIONS.find((option) => option.id === theme) ?? THEME_OPTIONS[0];
-  const Icon = ICONS[current.id];
+  const current = LOOK_OPTIONS.find((option) => option.id === look) ?? LOOK_OPTIONS[0];
   const title = `Theme: ${current.name}. Change theme`;
 
   // Opening the menu focuses the current theme and starts fetching the other themes' fonts,
   // so picking one switches without a flash of the fallback typeface.
   useEffect(() => {
     if (!open) return undefined;
-    THEME_OPTIONS.forEach((option) => loadThemeFonts(option.id));
-    items.current[THEME_OPTIONS.indexOf(current)]?.focus();
+    LOOK_OPTIONS.forEach((option) => loadLookFonts(option.id));
+    items.current[LOOK_OPTIONS.indexOf(current)]?.focus();
     function closeOutside(event: PointerEvent) {
       if (!wrapper.current?.contains(event.target as Node)) setOpen(false);
     }
@@ -39,14 +40,14 @@ export function ThemeMenu({ theme, onChange }: ThemeMenuProps) {
     if (returnFocus) button.current?.focus();
   }
 
-  function choose(id: ThemeChoice) {
+  function choose(id: Look) {
     onChange(id);
     close();
   }
 
   function moveFocus(event: KeyboardEvent<HTMLDivElement>) {
     const index = items.current.findIndex((item) => item === document.activeElement);
-    const last = THEME_OPTIONS.length - 1;
+    const last = LOOK_OPTIONS.length - 1;
     const target = event.key === "ArrowDown" ? (index + 1) % (last + 1)
       : event.key === "ArrowUp" ? (index <= 0 ? last : index - 1)
         : event.key === "Home" ? 0
@@ -76,13 +77,13 @@ export function ThemeMenu({ theme, onChange }: ThemeMenuProps) {
         aria-expanded={open}
         aria-controls={open ? "theme-menu" : undefined}
       >
-        <Icon size={16} />
+        <SwatchBook size={16} />
       </button>
       {open && (
         <div id="theme-menu" className="theme-menu" role="menu" aria-label="Theme" onKeyDown={moveFocus}>
-          {THEME_OPTIONS.map((option, index) => {
+          {LOOK_OPTIONS.map((option, index) => {
             const OptionIcon = ICONS[option.id];
-            const selected = option.id === theme;
+            const selected = option.id === look;
             return (
               <button
                 key={option.id}
@@ -99,7 +100,7 @@ export function ThemeMenu({ theme, onChange }: ThemeMenuProps) {
                   <small>{option.description}</small>
                 </span>
                 <span className="theme-swatches" aria-hidden="true">
-                  {option.swatches.map((colour) => <span key={colour} style={{ backgroundColor: colour }} />)}
+                  {option.swatches[scheme].map((colour) => <span key={colour} style={{ backgroundColor: colour }} />)}
                 </span>
                 <Check size={15} className="theme-option-check" aria-hidden="true" />
               </button>

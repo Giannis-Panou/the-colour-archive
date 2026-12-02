@@ -1,19 +1,59 @@
-/* Lamplight and Atelier: two looks beside Workbench, picked from the theme menu.
-   Both are variable sets over the same layout, plus their own typefaces (loaded on demand,
-   see src/hooks/useTheme.ts) and a few touches of their own. Loaded last, so they win. */
+/* Lamplight and Atelier: two looks beside Workbench, each in a light and a dark version.
+   The look is data-look on <html>, and data-scheme says whether light or dark is in use (set by
+   public/theme.js before the first paint, then by useTheme). Both looks are variable sets over the
+   same layout, plus their own typefaces (loaded on demand) and a few touches of their own.
+   Loaded last, so they win over Workbench's light and dark. */
 
 /* ---------- Lamplight ----------
-   Painting late under a desk lamp: charcoal surfaces that make mix colours glow, gold-leaf
-   buttons, a blood-red accent and inscription capitals for headings. */
-:root[data-theme="lamplight"] {
-  color-scheme: dark;
+   Painting under a desk lamp: gold-leaf buttons, a blood-red accent and inscription capitals for
+   headings. Light is the desk by day, pale stone under a charcoal sidebar; dark is the desk late at
+   night, charcoal surfaces that make mix colours glow. */
+:root[data-look="lamplight"] {
+  color-scheme: light;
   --display: "Cinzel", Georgia, serif;
   --body: "Alegreya Sans", system-ui, sans-serif;
   --mono: "IBM Plex Mono", ui-monospace, monospace;
-  --bg: #16151a;
-  --mat: #1c1b21;
+  --bg: #eeebe4;
+  --mat: #232128;
   --mat-grid: transparent;
   --page-grid: transparent;
+  --card: #fbfaf7;
+  --surface: #f7f5f0;
+  --chip: #e8e4da;
+  --line: #dcd6c9;
+  --line-strong: #bfb7a6;
+  --ink: #1f1d24;
+  --ink-2: #3a3640;
+  --muted: #615a50;
+  --green: #7f6118;          /* antique gold, dark enough to read as text */
+  --green-hover: #684f12;
+  --green-light: #f1e8d2;
+  --accent: #b03a2e;         /* blood red */
+  --accent-bright: #c9a24a;  /* gold leaf */
+  --accent-text: #93302a;
+  --accent-light: #f3e1dc;
+  --danger: #a33a2c;
+  --danger-hover: #852e23;
+  --danger-light: #f8e8e4;
+  --danger-text: #8f3428;
+  --on-green: #fffaf0;
+  --on-danger: #fffaf0;
+  --on-mat: #efe6d2;
+  --on-mat-muted: #a59c8c;
+  --overlay: rgba(251,250,247,.92);
+  --card-translucent: rgba(251,250,247,.72);
+  --topbar-bg: rgba(247,245,240,.55);
+  --status-have: #4f7a5a;
+  --status-low: #a47a14;
+  --status-want: #5f7891;
+  --lift-shadow: 0 6px 16px -6px rgba(31,29,36,.22);
+  --green-shadow: 0 8px 20px -8px rgba(127,97,24,.5);
+  --lamp-glow: rgba(201,162,74,.16);
+}
+:root[data-look="lamplight"][data-scheme="dark"] {
+  color-scheme: dark;
+  --bg: #16151a;
+  --mat: #1c1b21;
   --card: #232128;
   --surface: #26242c;
   --chip: #2f2c35;
@@ -22,10 +62,10 @@
   --ink: #efe6d2;
   --ink-2: #d8cfbd;
   --muted: #a59c8c;
-  --green: #c9a24a;          /* gold leaf */
+  --green: #c9a24a;
   --green-hover: #dbb55c;
   --green-light: #2e2a22;
-  --accent: #c4483b;         /* blood red */
+  --accent: #c4483b;
   --accent-bright: #c9a24a;
   --accent-text: #e3c271;
   --accent-light: #3a2423;
@@ -35,8 +75,6 @@
   --danger-text: #f0a497;
   --on-green: #1a1610;
   --on-danger: #1d0f0c;
-  --on-mat: #efe6d2;
-  --on-mat-muted: #a59c8c;
   --overlay: rgba(28,27,33,.88);
   --card-translucent: rgba(35,33,40,.75);
   --topbar-bg: rgba(22,21,26,.6);
@@ -45,28 +83,30 @@
   --status-want: #8fa7c0;
   --lift-shadow: 0 6px 16px -6px rgba(0,0,0,.55);
   --green-shadow: 0 8px 20px -8px rgba(201,162,74,.45);
+  --lamp-glow: rgba(201,162,74,.11);
 }
 /* The lamp: a warm pool of light at the top of the page instead of the cutting-mat grid. */
-:root[data-theme="lamplight"] body {
-  background-image: radial-gradient(ellipse 70% 55% at 62% -8%, rgba(201,162,74,.11), transparent 70%);
+:root[data-look="lamplight"] body {
+  background-image: radial-gradient(ellipse 70% 55% at 62% -8%, var(--lamp-glow), transparent 70%);
   background-size: auto;
   background-attachment: fixed;
 }
-/* Alegreya Sans has small lower-case letters: scaled up to read like the other themes' body text. */
-:root[data-theme="lamplight"] { font-size-adjust: .5; }
-:root[data-theme="lamplight"] .sidebar { border-color: var(--line); }
-:root[data-theme="lamplight"] .brand-mark { color: var(--on-green); }
-:root[data-theme="lamplight"] .brand:hover .brand-mark { background: var(--green-hover); }
-:root[data-theme="lamplight"] .mix-image::before { background: linear-gradient(135deg, rgba(255,255,255,.08), transparent 50%, rgba(0,0,0,.25)); }
+/* Alegreya Sans has small lower-case letters: scaled up to read like the other looks' body text. */
+:root[data-look="lamplight"] { font-size-adjust: .5; }
+:root[data-look="lamplight"] .sidebar { border-color: var(--line); }
+:root[data-look="lamplight"] .brand-mark { color: #1a1610; }
+:root[data-look="lamplight"] .brand:hover .brand-mark { background: #dbb55c; }
+:root[data-look="lamplight"][data-scheme="dark"] .mix-image::before { background: linear-gradient(135deg, rgba(255,255,255,.08), transparent 50%, rgba(0,0,0,.25)); }
 /* Cinzel is a wide, capitals-only face: a little smaller than the condensed Workbench headings. */
-:root[data-theme="lamplight"] h1 { font-size: 32px; letter-spacing: .5px; }
-@media (min-width: 600px) { :root[data-theme="lamplight"] h1 { font-size: 40px; } }
-:root[data-theme="lamplight"] :is(.section-title-row h2, .modal-header h2, .mix-detail-heading h2, .empty-copy h3) { letter-spacing: .4px; }
+:root[data-look="lamplight"] h1 { font-size: 32px; letter-spacing: .5px; }
+@media (min-width: 600px) { :root[data-look="lamplight"] h1 { font-size: 40px; } }
+:root[data-look="lamplight"] :is(.section-title-row h2, .modal-header h2, .mix-detail-heading h2, .empty-copy h3) { letter-spacing: .4px; }
 
 /* ---------- Atelier ----------
-   Display painting as fine art: a parchment page, oxblood like a classic paint, brass for
-   details, and a serif for headings. The sidebar is the oxblood binding of the book. */
-:root[data-theme="atelier"] {
+   Display painting as fine art: oxblood like a classic paint, brass for details and a serif for
+   headings, with the sidebar as the oxblood binding of the book. Light is a parchment page; dark is
+   the gallery after hours, warm umber walls with the oxblood lifted to a rose so it stays legible. */
+:root[data-look="atelier"] {
   color-scheme: light;
   --display: "Cormorant Garamond", Georgia, serif;
   --body: "Karla", system-ui, sans-serif;
@@ -106,12 +146,51 @@
   --status-want: #6c849b;
   --lift-shadow: 0 6px 16px -6px rgba(60,40,25,.22);
   --green-shadow: 0 8px 20px -8px rgba(125,42,37,.45);
+  --binding-edge: #3d1613;
 }
-:root[data-theme="atelier"] .sidebar { border-color: #3d1613; }
-:root[data-theme="atelier"] .brand-mark { color: #2b211b; }
+:root[data-look="atelier"][data-scheme="dark"] {
+  color-scheme: dark;
+  --bg: #1a1513;
+  --mat: #3a1512;
+  --card: #221c19;
+  --surface: #261f1c;
+  --chip: #2e2521;
+  --line: #3b302b;
+  --line-strong: #54463e;
+  --ink: #f1e8dc;
+  --ink-2: #dccfbf;
+  --muted: #a89888;
+  --green: #d4847a;          /* oxblood, lifted to a rose for the dark */
+  --green-hover: #e0998f;
+  --green-light: #3a2220;
+  --accent: #c79a4a;
+  --accent-bright: #c4953f;
+  --accent-text: #dcb46a;
+  --accent-light: #362a18;
+  --danger: #e8806a;
+  --danger-hover: #f09580;
+  --danger-light: #3a2421;
+  --danger-text: #f0a497;
+  --on-green: #2a0f0c;
+  --on-danger: #1d0f0c;
+  --on-mat: #f5e9dc;
+  --on-mat-muted: #d1b3a3;
+  --overlay: rgba(33,27,24,.88);
+  --card-translucent: rgba(34,28,25,.75);
+  --topbar-bg: rgba(26,21,19,.6);
+  --status-have: #8fbf94;
+  --status-low: #dcb46a;
+  --status-want: #9ab0c6;
+  --lift-shadow: 0 6px 16px -6px rgba(0,0,0,.55);
+  --green-shadow: 0 8px 20px -8px rgba(212,132,122,.4);
+  --binding-edge: #2a0e0c;
+}
+:root[data-look="atelier"] .sidebar { border-color: var(--binding-edge); }
+:root[data-look="atelier"] .brand-mark { color: #2b211b; }
+:root[data-look="atelier"][data-scheme="dark"] .mix-image::before { background: linear-gradient(135deg, rgba(255,255,255,.08), transparent 50%, rgba(0,0,0,.25)); }
 /* A serif reads as a title in its own right: no label-style capitals, and Cormorant's small
    letters are scaled up to sit level with the body text. */
-:root[data-theme="atelier"] :is(
+:root[data-look="atelier"] :is(
   h1, .section-title-row h2, .empty-copy h3, .empty-search h3, .modal-header h2, .collection-delete-dialog h2,
   .confirm-box h4, .profile-card h2, .share-preview-copy strong, .recipe-card-title h3, .project-card-body strong,
   .photo-viewer-header h2, .paint-group h3, .mix-detail-heading h2, .brand-card-copy strong, .mix-card-title-row h3,
@@ -122,9 +201,9 @@
   font-weight: 600;
   font-size-adjust: .5;
 }
-:root[data-theme="atelier"] h1 { margin-bottom: 12px; line-height: 1.15; letter-spacing: -.5px; }
-:root[data-theme="atelier"] .brand-name { text-transform: capitalize; letter-spacing: 0; font-size-adjust: .5; }
-:root[data-theme="atelier"] .primary-button { text-transform: none; letter-spacing: .2px; }
+:root[data-look="atelier"] h1 { margin-bottom: 12px; line-height: 1.15; letter-spacing: -.5px; }
+:root[data-look="atelier"] .brand-name { text-transform: capitalize; letter-spacing: 0; font-size-adjust: .5; }
+:root[data-look="atelier"] .primary-button { text-transform: none; letter-spacing: .2px; }
 
 /* ---------- Theme menu ---------- */
 .theme-menu-wrap { position: relative; display: flex; }

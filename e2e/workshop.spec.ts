@@ -675,43 +675,62 @@ test("the My paints tabs have no scrollbar", async () => {
 
 // ---------- Theme ----------
 
-test("the theme menu picks Workbench, Lamplight or Atelier, and the choice survives a reload", async () => {
-  const theme = () => page.evaluate(() => document.documentElement.dataset.theme ?? "system");
+test("the theme menu picks Workbench, Lamplight or Atelier, and each keeps its light or dark mode", async () => {
+  const look = () => page.evaluate(() => document.documentElement.dataset.look ?? "workbench");
+  const mode = () => page.evaluate(() => document.documentElement.dataset.theme ?? "system");
   const background = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-  const button = page.getByRole("button", { name: /^Theme:/ });
+  const themeButton = page.getByRole("button", { name: /^Theme:/ });
+  const modeButton = page.getByRole("button", { name: /^Light or dark:/ });
   const menu = page.getByRole("menu", { name: "Theme" });
   const pick = async (name: string) => {
-    await button.click();
+    await themeButton.click();
+    await expect(menu.getByRole("menuitemradio")).toHaveCount(3);
     await menu.getByRole("menuitemradio", { name: new RegExp(`^${name}`) }).click();
     await expect(menu).toHaveCount(0);
   };
-  expect(await theme()).toBe("system");
-  await expect(button).toHaveAccessibleName(/Match my device/);
+  expect(await look()).toBe("workbench");
+  expect(await mode()).toBe("system");
+  await expect(themeButton).toHaveAccessibleName(/Workbench/);
 
-  await pick("Workbench at night");
-  expect(await theme()).toBe("dark");
-  await page.reload();
-  expect(await theme()).toBe("dark");
+  // The mode button cycles device, light and dark for whichever theme is chosen.
+  await modeButton.click();
+  expect(await mode()).toBe("light");
+  expect(await background()).toBe("rgb(235, 236, 232)");
+  await modeButton.click();
+  expect(await mode()).toBe("dark");
   expect(await background()).toBe("rgb(21, 26, 24)");
 
   await pick("Lamplight");
-  expect(await theme()).toBe("lamplight");
+  expect(await look()).toBe("lamplight");
+  expect(await mode()).toBe("dark");
   expect(await background()).toBe("rgb(22, 21, 26)");
   await expect(page.locator("link[data-theme-fonts=lamplight]")).toHaveCount(1);
   await page.reload();
-  expect(await theme()).toBe("lamplight");
-  await expect(button).toHaveAccessibleName(/Lamplight/);
+  expect(await look()).toBe("lamplight");
+  expect(await background()).toBe("rgb(22, 21, 26)");
+  await expect(themeButton).toHaveAccessibleName(/Lamplight/);
   // Loaded once, before the page painted, not again by the app.
   await expect(page.locator("link[data-theme-fonts=lamplight]")).toHaveCount(1);
 
   await pick("Atelier");
-  expect(await theme()).toBe("atelier");
+  expect(await background()).toBe("rgb(26, 21, 19)");
+  await modeButton.click();
+  expect(await mode()).toBe("system");
+  await modeButton.click();
+  expect(await mode()).toBe("light");
   expect(await background()).toBe("rgb(245, 240, 230)");
   expect(await page.evaluate(() => getComputedStyle(document.querySelector("h1")!).textTransform)).toBe("none");
 
-  await pick("Match my device");
-  expect(await theme()).toBe("system");
-  expect(await page.evaluate(() => localStorage.getItem("the-colour-archive-theme"))).toBeNull();
+  await pick("Lamplight");
+  expect(await background()).toBe("rgb(238, 235, 228)");
+
+  await pick("Workbench");
+  expect(await look()).toBe("workbench");
+  expect(await background()).toBe("rgb(235, 236, 232)");
+  await modeButton.click();
+  await modeButton.click();
+  expect(await mode()).toBe("system");
+  expect(await page.evaluate(() => [localStorage.getItem("the-colour-archive-look"), localStorage.getItem("the-colour-archive-theme")])).toEqual([null, null]);
 });
 
 test("the theme menu works from the keyboard", async () => {
@@ -720,39 +739,43 @@ test("the theme menu works from the keyboard", async () => {
   await button.focus();
   await page.keyboard.press("Enter");
   // Opens on the current theme, marked as chosen.
-  await expect(menu.getByRole("menuitemradio", { name: /^Match my device/ })).toBeFocused();
-  await expect(menu.getByRole("menuitemradio", { name: /^Match my device/ })).toHaveAttribute("aria-checked", "true");
+  await expect(menu.getByRole("menuitemradio", { name: /^Workbench/ })).toBeFocused();
+  await expect(menu.getByRole("menuitemradio", { name: /^Workbench/ })).toHaveAttribute("aria-checked", "true");
   await page.keyboard.press("ArrowUp");
   await expect(menu.getByRole("menuitemradio", { name: /^Atelier/ })).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(menu).toHaveCount(0);
   await expect(button).toBeFocused();
-  expect(await page.evaluate(() => document.documentElement.dataset.theme ?? "system")).toBe("system");
+  expect(await page.evaluate(() => document.documentElement.dataset.look ?? "workbench")).toBe("workbench");
 
   await page.keyboard.press("Enter");
   await page.keyboard.press("End");
   await page.keyboard.press("ArrowUp");
   await page.keyboard.press("Enter");
-  expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe("lamplight");
+  expect(await page.evaluate(() => document.documentElement.dataset.look)).toBe("lamplight");
   await expect(button).toBeFocused();
 
   // A click elsewhere closes it without changing anything.
   await button.click();
   await page.locator("h1").click();
   await expect(menu).toHaveCount(0);
-  expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe("lamplight");
+  expect(await page.evaluate(() => document.documentElement.dataset.look)).toBe("lamplight");
   await button.click();
-  await menu.getByRole("menuitemradio", { name: /^Match my device/ }).click();
+  await menu.getByRole("menuitemradio", { name: /^Workbench/ }).click();
 });
 
-test("dark mode also follows the device setting, but a chosen light theme stays light", async ({ browser, baseURL }) => {
+test("following the device picks each theme's light or dark version, and a chosen mode wins", async ({ browser, baseURL }) => {
   const dark = await browser.newContext({ baseURL, colorScheme: "dark" });
   const darkPage = await dark.newPage();
+  const background = () => darkPage.evaluate(() => getComputedStyle(document.body).backgroundColor);
   await darkPage.goto("/");
-  expect(await darkPage.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe("rgb(21, 26, 24)");
-  await darkPage.evaluate(() => localStorage.setItem("the-colour-archive-theme", "atelier"));
+  expect(await background()).toBe("rgb(21, 26, 24)");
+  await darkPage.evaluate(() => localStorage.setItem("the-colour-archive-look", "atelier"));
   await darkPage.reload();
-  expect(await darkPage.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe("rgb(245, 240, 230)");
+  expect(await background()).toBe("rgb(26, 21, 19)");
+  await darkPage.evaluate(() => localStorage.setItem("the-colour-archive-theme", "light"));
+  await darkPage.reload();
+  expect(await background()).toBe("rgb(245, 240, 230)");
   await dark.close();
 });
 

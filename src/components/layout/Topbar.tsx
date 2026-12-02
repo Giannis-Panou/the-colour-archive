@@ -1,8 +1,14 @@
-import { Download, LogIn, PanelLeftClose, PanelLeftOpen, Search, Upload } from "lucide-react";
+import { Download, LogIn, Monitor, Moon, PanelLeftClose, PanelLeftOpen, Search, Sun, Upload } from "lucide-react";
 import { useRef, type ChangeEvent } from "react";
 import { Link } from "react-router";
-import type { ThemeChoice } from "../../hooks/useTheme";
-import { ThemeMenu } from "./ThemeMenu";
+import type { ThemeChoice, useTheme } from "../../hooks/useTheme";
+import { LookMenu } from "./LookMenu";
+
+const MODE_LABELS: Record<ThemeChoice, { label: string; next: string }> = {
+  system: { label: "Light or dark: matches your device", next: "light" },
+  light: { label: "Light or dark: light", next: "dark" },
+  dark: { label: "Light or dark: dark", next: "your device's setting" },
+};
 
 interface TopbarProps {
   /** Shown after "My archive /" when inside a collection or the profile; null on the archive itself. */
@@ -18,13 +24,15 @@ interface TopbarProps {
   onSignIn: () => void;
   /** Opens the search across everything. */
   onSearch: () => void;
-  theme: ThemeChoice;
-  onChangeTheme: (theme: ThemeChoice) => void;
+  /** The look (Workbench, Lamplight, Atelier) and its light or dark mode. */
+  theme: ReturnType<typeof useTheme>;
 }
 
-export function Topbar({ sectionTitle, sidebarOpen, onToggleSidebar, canExport, onExport, onImportFile, account, accountsEnabled, onSignIn, onSearch, theme, onChangeTheme }: TopbarProps) {
+export function Topbar({ sectionTitle, sidebarOpen, onToggleSidebar, canExport, onExport, onImportFile, account, accountsEnabled, onSignIn, onSearch, theme }: TopbarProps) {
   // Mac keyboards show ⌘ for the shortcut; everything else shows Ctrl.
   const shortcut = /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘K" : "Ctrl K";
+  const ModeIcon = theme.choice === "dark" ? Moon : theme.choice === "light" ? Sun : Monitor;
+  const modeTitle = `${MODE_LABELS[theme.choice].label}. Switch to ${MODE_LABELS[theme.choice].next}`;
   const fileInput = useRef<HTMLInputElement>(null);
 
   function chooseFile(event: ChangeEvent<HTMLInputElement>) {
@@ -92,7 +100,10 @@ export function Topbar({ sectionTitle, sidebarOpen, onToggleSidebar, canExport, 
             )}
           </>
         )}
-        <ThemeMenu theme={theme} onChange={onChangeTheme} />
+        <LookMenu look={theme.look} scheme={theme.scheme} onChange={theme.setLook} />
+        <button className="theme-button" onClick={theme.cycleMode} aria-label={modeTitle} title={modeTitle}>
+          <ModeIcon size={16} />
+        </button>
         <span className="topbar-divider" />
         <span className="date-label">YOUR PAINT DESK</span>
       </div>

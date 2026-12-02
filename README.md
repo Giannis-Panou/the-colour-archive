@@ -49,7 +49,7 @@ Signed-in users need the paints' new `range` column. To add it, run [`supabase/s
 | ![A project with progress photos and the recipes it uses](docs/screenshots/project.jpg) | ![The shopping list: paints running low, on the wishlist, or missing from the shelf](docs/screenshots/shopping-list.jpg) |
 | **Projects** — the recipes for a model or army, with progress photos | **Shopping list** — worked out from My paints and the paints your mixes need |
 | ![My archive in dark mode](docs/screenshots/archive-dark.jpg) | |
-| **Dark mode** — follows the device, or pick it, Lamplight or Atelier from the theme menu | |
+| **Dark mode** — follows the device, or set it for any of the three themes | |
 
 On a phone, the sections become bottom tabs:
 
@@ -126,11 +126,11 @@ Whoever opens a link can save the recipe to their own archive. Shared photos are
 
 - The "Workbench" look: a cutting-mat green sidebar, primer-grey surfaces and a paint-pot-cap yellow accent, with Barlow Condensed, Barlow and Space Mono.
 - **Dark mode:** "the workbench at night", with charcoal-green surfaces and the same yellow accent. It follows the device setting by default.
-- **Two more looks:**
-  - **Lamplight** (dark): painting late under a desk lamp. Charcoal surfaces that make mix colours glow, gold-leaf buttons, a blood-red accent and Cinzel capitals for headings, with Alegreya Sans and IBM Plex Mono.
-  - **Atelier** (light): display painting as fine art. A parchment page, an oxblood sidebar and buttons, brass details and Cormorant Garamond headings, with Karla and IBM Plex Mono.
-- **The theme menu** in the top bar lists all five choices (match my device, Workbench, Workbench at night, Lamplight, Atelier), each with a colour preview, and remembers your pick. It works with the arrow keys too. Lamplight and Atelier fonts download only when one of them is picked or the menu is opened, so Workbench users never load them. A tiny script (`public/theme.js`) applies a saved theme before the first paint, so the page never flashes the wrong one.
-- Colours are defined as CSS custom properties: Workbench light at the top of `src/styles/styles.css`, dark in `src/styles/workshop.css`, Lamplight and Atelier in `src/styles/themes.css`.
+- **Three themes, each light or dark:**
+  - **Lamplight:** painting under a desk lamp. Gold-leaf buttons, a blood-red accent and Cinzel capitals for headings, with Alegreya Sans and IBM Plex Mono. Light is pale stone under a charcoal sidebar; dark is charcoal surfaces that make mix colours glow.
+  - **Atelier:** display painting as fine art. Oxblood buttons and sidebar, brass details and Cormorant Garamond headings, with Karla and IBM Plex Mono. Light is a parchment page; dark is warm umber with the oxblood lifted to a rose.
+- **Two buttons in the top bar:** the theme menu picks Workbench, Lamplight or Atelier (each with a colour preview, and arrow keys work), and the button beside it switches that theme between your device setting, light and dark. Both choices are remembered. Lamplight and Atelier fonts download only when one is picked or the menu is opened, so Workbench users never load them. A tiny script (`public/theme.js`) applies the saved theme and mode before the first paint, so the page never flashes the wrong one.
+- Colours are defined as CSS custom properties: Workbench light at the top of `src/styles/styles.css`, dark in `src/styles/workshop.css`, Lamplight and Atelier (light and dark) in `src/styles/themes.css`. All text pairs meet WCAG AA contrast.
 - Text meets WCAG AA contrast, controls have visible focus states, and hover and enter animations respect `prefers-reduced-motion`.
 - **Dialogs work from the keyboard:**
   - focus moves into a dialog when it opens, and Tab stays inside it;
@@ -196,7 +196,7 @@ npm run paints:update  # rebuild the built-in paint list (see scripts/build-pain
 |---|---|---|
 | Unit (`src/**/*.test.ts`) | 99 | Validation, where "Remember me" keeps the session, the "Recently used" order, backups (old and new versions), compressed links (including a "zip bomb" link), both stores, rollback when browser storage is full, CIEDE2000 against published reference values, colour families, paint matching and the shopping list, both sample files, the built-in paint list (lookup, brand spellings, search order), where a paint is used |
 | `e2e/archive.spec.ts` | 32 | The whole app signed out: mixes, photo sampling by mouse and keyboard, collections, search, sort, deleting with Undo (also Ctrl+Z), sharing, backups, addresses, phone layout |
-| `e2e/workshop.spec.ts` | 38 | Favourites, colour and paint filters, colour matching, mix details, paint profiles, select mode, paint suggestions and colours from the built-in list, My paints, the shopping list, recipes, projects with photos, the theme menu (by mouse and keyboard, all five themes), phone tabs |
+| `e2e/workshop.spec.ts` | 38 | Favourites, colour and paint filters, colour matching, mix details, paint profiles, select mode, paint suggestions and colours from the built-in list, My paints, the shopping list, recipes, projects with photos, the theme menu and light/dark button (by mouse and keyboard, every theme in light and dark), phone tabs |
 | `e2e/everyday.spec.ts` | 10 | Unsaved-changes check on forms, search everything (Ctrl+K, /, arrow keys), duplicating mixes and recipes, pasting and dropping photos, the camera button on touch screens, pages that keep their filters and scroll position, "Recently used" for mixes and paints |
 | `e2e/account.spec.ts` | 15 | Sign-in dialog and "Remember me", profile page and sign-out against a mocked account; keyboard focus in dialogs; a database without the latest update |
 | `e2e/security.spec.ts` | 16 | The production build under the `netlify.toml` headers: script injection (including in recipes, projects and paints), prototype pollution, frame blocking, no policy violations, the manifest, opening offline |
@@ -240,7 +240,7 @@ npm run paints:update  # rebuild the built-in paint list (see scripts/build-pain
     │   ├── PageHeading.tsx   # The heading and banners every page starts with
     │   ├── SearchDialog.tsx  # Search everything (Ctrl+K, /)
     │   ├── UndoToast.tsx     # The Undo bar after a delete
-    │   ├── layout/           # Sidebar (the Workshop tabs), Topbar, ThemeMenu
+    │   ├── layout/           # Sidebar (the Workshop tabs), Topbar, LookMenu (the theme menu)
     │   ├── mixes/            # MixCard, MixSwatch, PaintList, MixForm, ColorSampler, MatchDialog
     │   ├── recipes/          # RecipeCard, RecipeForm
     │   ├── projects/         # ProjectForm, PhotoDialog
@@ -255,7 +255,7 @@ npm run paints:update  # rebuild the built-in paint list (see scripts/build-pain
     │   ├── usePageState.ts   # Searches, filters and sorts that are kept when you leave a page
     │   ├── useScrollMemory.ts # Each page's scroll position, restored when you come back
     │   ├── useSharedLink.ts  # The share in the address (/s/…, #s=…, #share=…)
-    │   ├── useTheme.ts       # Device, Workbench light or dark, Lamplight or Atelier
+    │   ├── useTheme.ts       # Workbench, Lamplight or Atelier, each light, dark or following the device
     │   └── useNotice.ts      # Success messages with one shared timer
     ├── lib/
     │   ├── stores/           # ArchiveStore interface, localStore (browser), cloudStore (Supabase)
@@ -275,7 +275,7 @@ npm run paints:update  # rebuild the built-in paint list (see scripts/build-pain
         ├── reset.css         # Base reset (from Tailwind's preflight, MIT)
         ├── styles.css        # Theme variables, layout, components and motion
         ├── workshop.css      # Dark mode, Workshop navigation, filters, recipes, projects, paints
-        └── themes.css        # Lamplight and Atelier, and the theme menu
+        └── themes.css        # Lamplight and Atelier in light and dark, and the theme menu
 ```
 
 **How the pieces fit:** `useArchive` picks a store depending on whether you're signed in. `localStore` saves to the browser, and `cloudStore` saves to Supabase. Both implement the same `ArchiveStore` interface, so no component needs to know where data is saved. `App.tsx` holds the routes and a single `dialog` state, because only one dialog is ever open at a time.

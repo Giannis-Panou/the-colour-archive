@@ -374,8 +374,7 @@ export default function App() {
           accountsEnabled={auth.enabled}
           onSignIn={() => setDialog({ type: "signIn" })}
           onSearch={() => setDialog({ type: "search" })}
-          theme={theme.choice}
-          onChangeTheme={theme.setTheme}
+          theme={theme}
         />
 
         <section className="page-content">
