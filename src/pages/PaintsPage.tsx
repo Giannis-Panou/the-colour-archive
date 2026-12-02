@@ -285,6 +285,7 @@ export function PaintsPage({ tab, archive, errors, notice, showNotice, onViewPai
                             >
                               <span className="paint-circle" style={{ backgroundColor: paint.swatch, color: textColorOn(paint.swatch) }}>
                                 <span className="paint-circle-name">{paint.name}</span>
+                                <i className={`paint-status-dot status-dot-${paint.status}`} aria-hidden="true" />
                               </span>
                               {selected && <span className="paint-card-check" aria-hidden="true"><Check size={14} strokeWidth={3} /></span>}
                             </button>

@@ -802,20 +802,41 @@ test("following the device picks each theme's light or dark version, and a chose
   await dark.close();
 });
 
-test("each paint is a card: its colour as a circle, with its name inside in black or white", async () => {
+test("each paint is a colour circle with its name inside, no card behind it, and a dot for its status", async () => {
   await openBrand("Citadel");
   const cards = page.locator(".paint-groups .paint-card");
   await expect(cards.first()).toBeVisible();
+  const statusColors = await page.evaluate(() => {
+    const root = getComputedStyle(document.documentElement);
+    const rgb = (value: string) => { const probe = document.createElement("i"); probe.style.color = value; document.body.append(probe); const color = getComputedStyle(probe).color; probe.remove(); return color; };
+    return { have: rgb(root.getPropertyValue("--status-have")), low: rgb(root.getPropertyValue("--status-low")), want: rgb(root.getPropertyValue("--status-want")) };
+  });
+  // Start from the wishlist, so the dot is seen to change below.
+  await setPaintStatus("Nuln Oil", "Wishlist");
+  const stored = await page.evaluate(() => Object.fromEntries((JSON.parse(localStorage.getItem("the-colour-archive-paints") || "[]") as { name: string; status: string }[]).map((paint) => [paint.name, paint.status])));
   const looks = await cards.evaluateAll((elements) => elements.map((card) => {
     const circle = card.querySelector(".paint-circle") as HTMLElement;
     const style = getComputedStyle(circle);
-    return { name: circle.textContent, radius: style.borderRadius, background: style.backgroundColor, text: style.color, extra: card.querySelectorAll("select, small, .paint-row-actions").length };
+    const dot = card.querySelector(".paint-status-dot") as HTMLElement | null;
+    return {
+      name: (card.querySelector(".paint-circle-name") as HTMLElement).textContent ?? "",
+      radius: style.borderRadius, text: style.color, cardBackground: getComputedStyle(card).backgroundColor,
+      dot: dot ? getComputedStyle(dot).backgroundColor : null,
+      extra: card.querySelectorAll("select, small, .paint-row-actions").length,
+    };
   }));
   for (const look of looks) {
-    expect(look.radius, look.name ?? "").toBe("50%");
-    expect(["rgb(0, 0, 0)", "rgb(255, 255, 255)"], look.name ?? "").toContain(look.text);
-    expect(look.extra, `${look.name}: only the colour and the name`).toBe(0);
+    expect(look.radius, look.name).toBe("50%");
+    expect(["rgb(0, 0, 0)", "rgb(255, 255, 255)"], look.name).toContain(look.text);
+    expect(look.cardBackground, `${look.name}: no card behind the circle`).toBe("rgba(0, 0, 0, 0)");
+    expect(look.dot, `${look.name}: the dot shows its status`).toBe(statusColors[stored[look.name] as "have" | "low" | "want"]);
+    expect(look.extra, `${look.name}: only the colour, the name and the status`).toBe(0);
   }
+  // Changing the status changes the dot: blue for the wishlist, then green on the shelf.
+  const nulnDot = page.locator(".paint-card", { hasText: "Nuln Oil" }).locator(".paint-status-dot");
+  await expect(nulnDot).toHaveCSS("background-color", statusColors.want);
+  await setPaintStatus("Nuln Oil", "On the shelf");
+  await expect(nulnDot).toHaveCSS("background-color", statusColors.have);
   // Pressing a card opens the paint's profile.
   await cards.first().click();
   await expect(page.locator(".paint-detail")).toBeVisible();
