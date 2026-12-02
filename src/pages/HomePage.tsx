@@ -72,7 +72,7 @@ function Welcome({ errors, notice, onNewMix, onImportFile, onLoadSample }: Pick<
   }
 
   return (
-    <>
+    <div className="home-page">
       <PageHeading
         eyebrow="WELCOME TO YOUR PAINT DESK"
         title="My archive"
@@ -103,7 +103,7 @@ function Welcome({ errors, notice, onNewMix, onImportFile, onLoadSample }: Pick<
           <input ref={fileInput} type="file" accept="application/json,.json" hidden onChange={chooseFile} />
         </section>
       </div>
-    </>
+    </div>
   );
 }
 
@@ -143,7 +143,7 @@ function Dashboard({ archive, shelf, recent, errors, notice, onViewMix, onNewMix
   const usedIn = (recipe: Recipe) => projects.filter((project) => project.recipeIds.includes(recipe.id));
 
   return (
-    <>
+    <div className="home-page">
       <PageHeading
         eyebrow="YOUR PAINT DESK"
         title="My archive"
@@ -229,7 +229,7 @@ function Dashboard({ archive, shelf, recent, errors, notice, onViewMix, onNewMix
           )}
         </Tile>
       </div>
-    </>
+    </div>
   );
 }
 

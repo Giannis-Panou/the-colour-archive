@@ -233,3 +233,18 @@
 .theme-swatches span:last-child { border-radius: 0 4px 4px 0; }
 .theme-option-check { flex: none; color: var(--green); visibility: hidden; }
 .theme-option.selected .theme-option-check { visibility: visible; }
+
+/* ---------- Home page fit ----------
+   Lamplight's wide capitals and Atelier's larger serif made the home page a little taller than
+   Workbench's, so a screen it just fits in Workbench showed a scrollbar in these looks. These keep
+   the home page within Workbench's height; other pages are unchanged. */
+:root[data-look="lamplight"] .home-page .tile-continue h2 { font-size: 24px; line-height: 1.15; letter-spacing: .3px; }
+:root[data-look="atelier"] .home-page h1 { margin-bottom: 10px; line-height: 1.05; }
+:root[data-look="atelier"] .home-page .tile-continue h2 { font-size: 27px; line-height: 1.1; }
+:root[data-look="lamplight"] .home-page .welcome-tile { padding: 20px; gap: 8px; }
+:root[data-look="lamplight"] .home-page .welcome-tile h2 { font-size: 18px; letter-spacing: .3px; }
+:root[data-look="lamplight"] .home-page .welcome-tile p { line-height: 1.45; }
+:root[data-look="atelier"] .home-page .welcome-tile { padding: 20px; gap: 8px; }
+:root[data-look="atelier"] .home-page .welcome-tile h2 { font-size: 21px; line-height: 1.1; }
+:root[data-look="atelier"] .home-page .welcome-tile p { font-size: 12.5px; line-height: 1.45; }
+:root[data-look="atelier"] .home-page :is(.continue-meta, .tile-note) { font-size: 11px; letter-spacing: -.1px; }
