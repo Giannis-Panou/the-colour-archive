@@ -59,7 +59,7 @@ On a phone, the sections become bottom tabs:
   <img src="docs/screenshots/phone-paints.jpg" alt="My paints on a phone" width="260">
 </p>
 
-The screenshots use [`sample-workshop.json`](sample-workshop.json), so you can import it and see the same archive.
+To explore the app with example data, import [`sample-archive.json`](sample-archive.json) from the top bar.
 
 ## Features
 
@@ -118,9 +118,7 @@ Whoever opens a link can save the recipe to their own archive. Shared photos are
 
 - **Export** downloads the whole archive (mixes, collections, recipes, projects, paints and every photo) as a JSON file. For signed-in users, photos are embedded in the file. Backups made before recipes existed still import.
 - **Import** either adds a backup to your archive, skipping mixes you already have, or replaces your archive with it. Importing the same backup twice doesn't create duplicates.
-- **Sample files to try the app:**
-  - [`sample-workshop.json`](sample-workshop.json) has a little of everything: 14 mixes (3 of them favourites), 3 collections, 4 recipes, 3 projects with progress photos, and 22 paints that are on the shelf, running low or on the wishlist, so the shopping list fills in too.
-  - [`sample-archive.json`](sample-archive.json) has only the mixes and collections (a version 1 backup). The browser tests use it.
+- **Sample archive:** [`sample-archive.json`](sample-archive.json) is a whole hobby desk to import: an undead legion, a squad of elven rangers, a desert tank and a painted bust. It has 18 mixes (3 of them favourites), 4 collections, 4 recipes, 3 projects with 6 progress photos, and 30 paints across five brands with their ranges, some running low or on the wishlist. Two paints used in mixes aren't on the shelf, so every part of the shopping list fills in. Every paint and colour comes from the built-in paint list. The browser tests use their own fixed data in `e2e/fixtures/`, so the sample can change without breaking them.
 
 ### Design
 
@@ -190,11 +188,12 @@ npm test            # Vitest unit tests (validation, backups, share links, both 
 npm run test:e2e    # Playwright browser tests
 npm run test:live   # Playwright tests against the real Supabase project
 npm run paints:update  # rebuild the built-in paint list (see scripts/build-paint-catalog.mjs)
+npm run sample:update  # rebuild sample-archive.json (see scripts/build-sample.mjs)
 ```
 
 | Suite | Tests | What it covers |
 |---|---|---|
-| Unit (`src/**/*.test.ts`) | 99 | Validation, where "Remember me" keeps the session, the "Recently used" order, backups (old and new versions), compressed links (including a "zip bomb" link), both stores, rollback when browser storage is full, CIEDE2000 against published reference values, colour families, paint matching and the shopping list, both sample files, the built-in paint list (lookup, brand spellings, search order), where a paint is used |
+| Unit (`src/**/*.test.ts`) | 103 | Validation, where "Remember me" keeps the session, the "Recently used" order, backups (old and new versions), compressed links (including a "zip bomb" link), both stores, rollback when browser storage is full, CIEDE2000 against published reference values, colour families, paint matching and the shopping list, the sample archive (real paints from the built-in list, every reference valid) and the test fixtures, the built-in paint list (lookup, brand spellings, search order), where a paint is used |
 | `e2e/archive.spec.ts` | 32 | The whole app signed out: mixes, photo sampling by mouse and keyboard, collections, search, sort, deleting with Undo (also Ctrl+Z), sharing, backups, addresses, phone layout |
 | `e2e/workshop.spec.ts` | 38 | Favourites, colour and paint filters, colour matching, mix details, paint profiles, select mode, paint suggestions and colours from the built-in list, My paints, the shopping list, recipes, projects with photos, the theme menu and light/dark button (by mouse and keyboard, every theme in light and dark), phone tabs |
 | `e2e/everyday.spec.ts` | 10 | Unsaved-changes check on forms, search everything (Ctrl+K, /, arrow keys), duplicating mixes and recipes, pasting and dropping photos, the camera button on touch screens, pages that keep their filters and scroll position, "Recently used" for mixes and paints |
@@ -215,7 +214,7 @@ npm run paints:update  # rebuild the built-in paint list (see scripts/build-pain
 ```
 ├── index.html                # HTML entry, fonts, manifest and meta tags
 ├── public/                   # sw.js (service worker), manifest, icons, theme.js, brands/ (brand logos)
-├── scripts/                  # build-paint-catalog.mjs: the built-in paint list
+├── scripts/                  # build-paint-catalog.mjs: the built-in paint list; build-sample.mjs: sample-archive.json
 ├── THIRD_PARTY_NOTICES.md    # Licences for included third-party material
 ├── docs/screenshots/         # The screenshots in this README
 ├── .github/workflows/        # supabase-keep-alive.yml: stops a free Supabase project pausing
@@ -224,10 +223,9 @@ npm run paints:update  # rebuild the built-in paint list (see scripts/build-pain
 ├── eslint.config.js          # ESLint with TypeScript and React Hooks rules
 ├── playwright.config.ts      # Browser tests (dev server and production build)
 ├── playwright.live.config.ts # Browser tests against the real Supabase project
-├── sample-workshop.json      # Example archive with everything: mixes to projects and paints
-├── sample-archive.json       # Smaller example (mixes and collections), used by the tests
+├── sample-archive.json       # Example archive to import: mixes, collections, recipes, projects, paints
 ├── supabase/schema.sql       # Tables, row-level security, share lookup, storage buckets
-├── e2e/                      # Playwright tests and shared helpers
+├── e2e/                      # Playwright tests and shared helpers; fixtures/ holds their fixed test data
 └── src/
     ├── main.tsx              # React root and router
     ├── App.tsx               # Routes, layout and the one open dialog

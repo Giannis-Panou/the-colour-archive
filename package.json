@@ -14,7 +14,8 @@
     "test:e2e": "playwright test",
     "test:live": "playwright test -c playwright.live.config.ts",
     "check": "npm run typecheck && npm run lint && npm test && npm run test:e2e",
-    "paints:update": "node scripts/build-paint-catalog.mjs"
+    "paints:update": "node scripts/build-paint-catalog.mjs",
+    "sample:update": "node scripts/build-sample.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.118.0",

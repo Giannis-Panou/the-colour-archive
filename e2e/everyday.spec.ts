@@ -3,11 +3,11 @@ import fs from "node:fs";
 import path from "node:path";
 import { finishDelete, TWO_TONE } from "./support";
 
-// Everyday conveniences, signed out, on the workshop sample: search everything, duplicating,
+// Everyday conveniences, signed out, on the workshop fixture: search everything, duplicating,
 // photos without the file picker, pages that remember where you were, and "Recently used".
 test.describe.configure({ mode: "serial" });
 
-const WORKSHOP = path.join(import.meta.dirname, "..", "sample-workshop.json");
+const WORKSHOP = path.join(import.meta.dirname, "fixtures", "workshop.json");
 const PHOTO = fs.readFileSync(TWO_TONE).toString("base64");
 
 let context: BrowserContext;

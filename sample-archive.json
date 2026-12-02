@@ -1,63 +1,249 @@
 {
   "app": "the-colour-archive",
-  "version": 1,
-  "exportedAt": "2026-11-09T10:09:57.995Z",
+  "version": 2,
+  "exportedAt": "2026-12-02T09:00:00.000Z",
   "mixes": [
     {
-      "id": "56f18afd-3cc1-4d2b-9f66-b7fd828f6f63",
-      "name": "Dragon scale red",
-      "color": "#7e1f1c",
-      "notes": "Base coat for the wyrm's back scales. Two thin coats.",
+      "id": "21f00358-2cd3-4f38-b895-7fa46463d748",
+      "name": "Barrow bone",
+      "color": "#cdbf98",
+      "notes": "Main bone colour for the skeletons. Two thin coats over a Wraithbone spray.",
       "image": "",
       "paints": [
         {
-          "name": "Mephiston Red",
+          "name": "Wraithbone",
           "brand": "Citadel",
           "drops": "3",
-          "swatch": "#9a1115"
+          "swatch": "#dbd1b2"
         },
         {
-          "name": "Abaddon Black",
+          "name": "Zandri Dust",
           "brand": "Citadel",
           "drops": "1",
-          "swatch": "#231f20"
+          "swatch": "#988e56"
         }
       ],
-      "createdAt": "2026-11-07T10:00:00.000Z"
+      "createdAt": "2026-10-12T10:00:00.000Z",
+      "favorite": true
     },
     {
-      "id": "29394f72-0cfd-4417-90d8-4b812a89bc02",
-      "name": "Dragon belly gold",
-      "color": "#b88a3a",
-      "notes": "Belly plates. Shade the recesses afterwards.",
+      "id": "c63ea339-d506-4505-a625-9ead4138129f",
+      "name": "Bone shadow",
+      "color": "#8a7b55",
+      "notes": "Between the ribs and under the skull, before the bone goes on top.",
+      "image": "",
+      "paints": [
+        {
+          "name": "Zandri Dust",
+          "brand": "Citadel",
+          "drops": "2",
+          "swatch": "#988e56"
+        },
+        {
+          "name": "Rhinox Hide",
+          "brand": "Citadel",
+          "drops": "1",
+          "swatch": "#462f30"
+        }
+      ],
+      "createdAt": "2026-10-12T10:00:00.000Z",
+      "favorite": false
+    },
+    {
+      "id": "12c2ca62-8d2b-481c-a1ee-3b3c4c3a7acd",
+      "name": "Grave rust",
+      "color": "#7a3e1c",
+      "notes": "Stippled onto the armour plates with an old brush, then dry-brushed lighter.",
+      "image": "",
+      "paints": [
+        {
+          "name": "Skrag Brown",
+          "brand": "Citadel",
+          "drops": "2",
+          "swatch": "#8b4806"
+        },
+        {
+          "name": "Rhinox Hide",
+          "brand": "Citadel",
+          "drops": "1",
+          "swatch": "#462f30"
+        },
+        {
+          "name": "Troll Slayer Orange",
+          "brand": "Citadel",
+          "drops": "1",
+          "swatch": "#f16c23"
+        }
+      ],
+      "createdAt": "2026-10-14T10:00:00.000Z",
+      "favorite": false
+    },
+    {
+      "id": "1879196a-8695-4219-9fda-fc8a19c40cf4",
+      "name": "Tarnished bronze",
+      "color": "#8b6a44",
+      "notes": "Shield bosses and the king's crown. Wash with Agrax when dry.",
       "image": "",
       "paints": [
         {
           "name": "Balthasar Gold",
           "brand": "Citadel",
           "drops": "2",
-          "swatch": "#a47552"
+          "swatch": "#a77353"
         },
         {
-          "name": "Retributor Armour",
-          "brand": "Citadel",
-          "drops": "2",
-          "swatch": "#c39e51"
-        },
-        {
-          "name": "Agrax Earthshade",
+          "name": "Steel Legion Drab",
           "brand": "Citadel",
           "drops": "1",
-          "swatch": "#5a4a2e"
+          "swatch": "#584e2d"
         }
       ],
-      "createdAt": "2026-11-06T10:00:00.000Z"
+      "createdAt": "2026-10-15T10:00:00.000Z",
+      "favorite": false
     },
     {
-      "id": "d12fc5d1-b89d-4335-ac92-962d4cc64eab",
-      "name": "Ember glow",
-      "color": "#e0702a",
-      "notes": "Glazed over the mouth and eyes.",
+      "id": "144877c1-0674-4e12-a1e4-a7bd91c95f8c",
+      "name": "Barrow glow",
+      "color": "#6fd08a",
+      "notes": "Eye sockets and sword runes. Glaze outwards onto the skull so the light spills.",
+      "image": "",
+      "paints": [
+        {
+          "name": "Moot Green",
+          "brand": "Citadel",
+          "drops": "2",
+          "swatch": "#3daf44"
+        },
+        {
+          "name": "White Scar",
+          "brand": "Citadel",
+          "drops": "1",
+          "swatch": "#ffffff"
+        }
+      ],
+      "createdAt": "2026-10-18T10:00:00.000Z",
+      "favorite": true
+    },
+    {
+      "id": "4d7a7ee0-9889-4f44-a341-d701f557c969",
+      "name": "Tomb shadow",
+      "color": "#14241a",
+      "notes": "The deepest folds of the robes. Never pure black.",
+      "image": "",
+      "paints": [
+        {
+          "name": "Abaddon Black",
+          "brand": "Citadel",
+          "drops": "2",
+          "swatch": "#000000"
+        },
+        {
+          "name": "Caliban Green",
+          "brand": "Citadel",
+          "drops": "1",
+          "swatch": "#003d15"
+        }
+      ],
+      "createdAt": "2026-10-18T10:00:00.000Z",
+      "favorite": false
+    },
+    {
+      "id": "8ec14391-4760-4993-a1cb-058f0180862f",
+      "name": "Old ivory highlight",
+      "color": "#e8e2c4",
+      "notes": "Final edge on bone: skull tops, knuckles, teeth.",
+      "image": "",
+      "paints": [
+        {
+          "name": "Bright Ivory",
+          "brand": "Pro Acryl",
+          "drops": "2",
+          "swatch": "#e7e8c8"
+        },
+        {
+          "name": "Wraithbone",
+          "brand": "Citadel",
+          "drops": "1",
+          "swatch": "#dbd1b2"
+        }
+      ],
+      "createdAt": "2026-10-20T10:00:00.000Z",
+      "favorite": false
+    },
+    {
+      "id": "0d85cf30-6e64-4672-8ecd-1a5cf2c08619",
+      "name": "Ranger cloak",
+      "color": "#2f4a26",
+      "notes": "Cloaks and hoods. Wash with Athonian Camoshade, then highlight.",
+      "image": "",
+      "paints": [
+        {
+          "name": "Castellan Green",
+          "brand": "Citadel",
+          "drops": "2",
+          "swatch": "#264715"
+        },
+        {
+          "name": "Death Guard Green",
+          "brand": "Citadel",
+          "drops": "1",
+          "swatch": "#6d774d"
+        }
+      ],
+      "createdAt": "2026-10-27T10:00:00.000Z",
+      "favorite": false
+    },
+    {
+      "id": "20ed0ff9-0b84-4b26-9d90-4f018d178a69",
+      "name": "Cloak highlight",
+      "color": "#6c7a4f",
+      "notes": "Top edges of the folds only, thinned well.",
+      "image": "",
+      "paints": [
+        {
+          "name": "Death Guard Green",
+          "brand": "Citadel",
+          "drops": "2",
+          "swatch": "#6d774d"
+        },
+        {
+          "name": "Screaming Skull",
+          "brand": "Citadel",
+          "drops": "1",
+          "swatch": "#b9c099"
+        }
+      ],
+      "createdAt": "2026-10-27T10:00:00.000Z",
+      "favorite": false
+    },
+    {
+      "id": "f605bd4f-4abb-45c7-8940-546c2714efa9",
+      "name": "Saddle leather",
+      "color": "#5a3220",
+      "notes": "Belts, quivers, boots and bracers.",
+      "image": "",
+      "paints": [
+        {
+          "name": "Mournfang Brown",
+          "brand": "Citadel",
+          "drops": "2",
+          "swatch": "#490f06"
+        },
+        {
+          "name": "Fur Brown",
+          "brand": "The Army Painter",
+          "drops": "1",
+          "swatch": "#774544"
+        }
+      ],
+      "createdAt": "2026-10-28T10:00:00.000Z",
+      "favorite": false
+    },
+    {
+      "id": "4484e20d-385c-4fc7-890b-a2fc2d4b28f0",
+      "name": "Autumn leaf",
+      "color": "#e08a2a",
+      "notes": "Fallen leaves on every base in the army, and the rangers' fletchings.",
       "image": "",
       "paints": [
         {
@@ -67,303 +253,760 @@
           "swatch": "#fbb81c"
         },
         {
-          "name": "Dragon Red",
-          "brand": "The Army Painter",
+          "name": "Troll Slayer Orange",
+          "brand": "Citadel",
           "drops": "1",
-          "swatch": "#b0212b"
+          "swatch": "#f16c23"
         }
       ],
-      "createdAt": "2026-11-05T10:00:00.000Z"
+      "createdAt": "2026-10-29T10:00:00.000Z",
+      "favorite": false
     },
     {
-      "id": "8ade3e12-28ec-4f47-936a-a262a94c8496",
-      "name": "Weathered bronze",
-      "color": "#6f5a32",
-      "notes": "Horn tips and armour trim.",
+      "id": "5c398d68-3bce-4a8d-802a-612d640de725",
+      "name": "Elven skin",
+      "color": "#d9a77e",
+      "notes": "Pale and warm. One wash of Seraphim Sepia, then reapply on the cheekbones.",
       "image": "",
       "paints": [
         {
-          "name": "Balthasar Gold",
+          "name": "Kislev Flesh",
           "brand": "Citadel",
-          "drops": "3",
-          "swatch": "#a47552"
+          "drops": "2",
+          "swatch": "#d1a570"
         },
         {
-          "name": "Nuln Oil",
+          "name": "Cadian Fleshtone",
           "brand": "Citadel",
           "drops": "1",
-          "swatch": "#14100e"
+          "swatch": "#c47652"
         }
       ],
-      "createdAt": "2026-11-03T10:00:00.000Z"
+      "createdAt": "2026-10-30T10:00:00.000Z",
+      "favorite": false
     },
     {
-      "id": "717f3541-10a2-43c4-ba67-637307f3e552",
-      "name": "Mossy stone",
-      "color": "#5d6b3c",
-      "notes": "Drybrush on rocks, then a light Wraithbone edge.",
+      "id": "5c93eee4-6aa6-4ec8-b78f-69b234b66756",
+      "name": "Desert hull",
+      "color": "#c69a5a",
+      "notes": "Airbrushed over a dark brown base, leaving the panel edges darker.",
       "image": "",
       "paints": [
         {
-          "name": "Greenskin",
-          "brand": "The Army Painter",
-          "drops": "3",
-          "swatch": "#2c6e3a"
-        },
-        {
-          "name": "Flat Earth",
+          "name": "Iraqi Sand",
           "brand": "Vallejo",
           "drops": "2",
-          "swatch": "#7e5d3d"
+          "swatch": "#b49360"
         },
         {
-          "name": "Matt Black",
-          "brand": "The Army Painter",
+          "name": "Desert Yellow",
+          "brand": "Vallejo",
           "drops": "1",
-          "swatch": "#000000"
+          "swatch": "#b6854a"
         }
       ],
-      "createdAt": "2026-11-01T10:00:00.000Z"
+      "createdAt": "2026-11-05T10:00:00.000Z",
+      "favorite": true
     },
     {
-      "id": "86311dec-c2f8-4175-a0b8-1085cb6ffe44",
-      "name": "Forest floor",
-      "color": "#4a3a26",
-      "notes": "Base texture before static grass.",
+      "id": "30f6db4f-a9fa-4ffc-be5a-d49e871cb831",
+      "name": "Chipping brown",
+      "color": "#3c2620",
+      "notes": "Sponged onto hatches and edges where crews climb.",
       "image": "",
       "paints": [
         {
           "name": "Rhinox Hide",
           "brand": "Citadel",
-          "drops": "3",
-          "swatch": "#493435"
+          "drops": "2",
+          "swatch": "#462f30"
         },
         {
-          "name": "Army Green",
-          "brand": "The Army Painter",
+          "name": "Abaddon Black",
+          "brand": "Citadel",
           "drops": "1",
-          "swatch": "#555b39"
+          "swatch": "#000000"
         }
       ],
-      "createdAt": "2026-10-31T10:00:00.000Z"
+      "createdAt": "2026-11-06T10:00:00.000Z",
+      "favorite": false
     },
     {
-      "id": "366eb2fe-26ce-48ea-aad0-68e989d3935d",
-      "name": "Dead grass tufts",
-      "color": "#b5a16a",
-      "notes": "",
+      "id": "4334fad1-96b4-4b21-bb10-5960f264b086",
+      "name": "Rust streak",
+      "color": "#9a4a1e",
+      "notes": "Thin vertical lines under bolts, softened with a damp brush.",
       "image": "",
       "paints": [
         {
-          "name": "Ushabti Bone",
+          "name": "Dark Rust",
+          "brand": "AK Interactive",
+          "drops": "1",
+          "swatch": "#73402b"
+        },
+        {
+          "name": "Troll Slayer Orange",
+          "brand": "Citadel",
+          "drops": "1",
+          "swatch": "#f16c23"
+        }
+      ],
+      "createdAt": "2026-11-07T10:00:00.000Z",
+      "favorite": false
+    },
+    {
+      "id": "a6ffe0a6-8213-4702-adc3-e38e56a8ab9f",
+      "name": "Exhaust soot",
+      "color": "#2b2d2e",
+      "notes": "Exhaust stacks and the gun barrel's muzzle, dabbed on.",
+      "image": "",
+      "paints": [
+        {
+          "name": "Abaddon Black",
+          "brand": "Citadel",
+          "drops": "1",
+          "swatch": "#000000"
+        },
+        {
+          "name": "Mechanicus Standard Grey",
+          "brand": "Citadel",
+          "drops": "1",
+          "swatch": "#39484a"
+        }
+      ],
+      "createdAt": "2026-11-07T10:00:00.000Z",
+      "favorite": false
+    },
+    {
+      "id": "56c7acbe-c925-4e64-89c3-882b2d738bc3",
+      "name": "Warm skin midtone",
+      "color": "#c98a68",
+      "notes": "The bust's main skin tone. Many thin layers, wet blended.",
+      "image": "",
+      "paints": [
+        {
+          "name": "Kislev Flesh",
           "brand": "Citadel",
           "drops": "2",
-          "swatch": "#bbbb7f"
+          "swatch": "#d1a570"
         },
         {
-          "name": "Pale Sand",
-          "brand": "Vallejo",
-          "drops": "2",
-          "swatch": "#d6c69b"
-        },
-        {
-          "name": "Army Green",
-          "brand": "The Army Painter",
+          "name": "Cadian Fleshtone",
+          "brand": "Citadel",
           "drops": "1",
-          "swatch": "#555b39"
+          "swatch": "#c47652"
         }
       ],
-      "createdAt": "2026-10-30T10:00:00.000Z"
+      "createdAt": "2026-11-18T10:00:00.000Z",
+      "favorite": false
     },
     {
-      "id": "1fc25d78-6850-446a-b17c-51b17a059c9b",
-      "name": "Lichen highlight",
-      "color": "#8e9a5a",
-      "notes": "Dot onto stones sparingly.",
+      "id": "0ca85856-aa64-4328-8145-7589a5576705",
+      "name": "Skin blush",
+      "color": "#a65a5a",
+      "notes": "Cheeks, nose, ears and knuckles, as very thin glazes.",
       "image": "",
       "paints": [
         {
-          "name": "Elysian Green",
+          "name": "Cadian Fleshtone",
           "brand": "Citadel",
           "drops": "2",
-          "swatch": "#6c8e3a"
+          "swatch": "#c47652"
         },
         {
-          "name": "Wraithbone",
+          "name": "Pink Horror",
           "brand": "Citadel",
           "drops": "1",
-          "swatch": "#dbd1b2"
+          "swatch": "#8e2757"
         }
       ],
-      "createdAt": "2026-10-29T10:00:00.000Z"
-    },
-    {
-      "id": "4ade2a56-339e-4a86-811b-0f06c85598ec",
-      "name": "Deep ocean blue",
-      "color": "#1f3550",
-      "notes": "Shadow layer for blue armour.",
-      "image": "",
-      "paints": [
-        {
-          "name": "Kantor Blue",
-          "brand": "Citadel",
-          "drops": "3",
-          "swatch": "#02134e"
-        },
-        {
-          "name": "Dark Sea Blue",
-          "brand": "Vallejo",
-          "drops": "1",
-          "swatch": "#2f4a5f"
-        }
-      ],
-      "createdAt": "2026-10-26T10:00:00.000Z"
-    },
-    {
-      "id": "34eae882-d223-4a3d-9a7e-177807da0b1c",
-      "name": "Ultramarine armour",
-      "color": "#2b4c8c",
-      "notes": "Main armour colour. Edge with Calgar Blue.",
-      "image": "",
-      "paints": [
-        {
-          "name": "Macragge Blue",
-          "brand": "Citadel",
-          "drops": "3",
-          "swatch": "#0d407f"
-        },
-        {
-          "name": "Ultramarine Blue",
-          "brand": "The Army Painter",
-          "drops": "1",
-          "swatch": "#2a4fa0"
-        }
-      ],
-      "createdAt": "2026-10-25T10:00:00.000Z"
-    },
-    {
-      "id": "a73a3949-2911-4286-b4d4-bb0c2f7d7a0e",
-      "name": "Icy edge highlight",
-      "color": "#8fb3d9",
-      "notes": "Fine edges and lens glints only.",
-      "image": "",
-      "paints": [
-        {
-          "name": "Macragge Blue",
-          "brand": "Citadel",
-          "drops": "1",
-          "swatch": "#0d407f"
-        },
-        {
-          "name": "Matt White",
-          "brand": "The Army Painter",
-          "drops": "3",
-          "swatch": "#ffffff"
-        }
-      ],
-      "createdAt": "2026-10-24T10:00:00.000Z"
-    },
-    {
-      "id": "093f365d-c217-42a7-8b1d-585106562042",
-      "name": "Gunmetal",
-      "color": "#5b6064",
-      "notes": "Bolters and backpack vents.",
-      "image": "",
-      "paints": [
-        {
-          "name": "Leadbelcher",
-          "brand": "Citadel",
-          "drops": "3",
-          "swatch": "#888d8f"
-        },
-        {
-          "name": "Nuln Oil",
-          "brand": "Citadel",
-          "drops": "1",
-          "swatch": "#14100e"
-        }
-      ],
-      "createdAt": "2026-10-22T10:00:00.000Z"
-    },
-    {
-      "id": "1405a606-6b60-412e-bfc6-f7b1b27acb49",
-      "name": "Old parchment",
-      "color": "#d8c79b",
-      "notes": "Purity seals and scrolls.",
-      "image": "",
-      "paints": [
-        {
-          "name": "Ushabti Bone",
-          "brand": "Citadel",
-          "drops": "2",
-          "swatch": "#bbbb7f"
-        },
-        {
-          "name": "Ivory",
-          "brand": "Vallejo",
-          "drops": "2",
-          "swatch": "#f1e7cf"
-        }
-      ],
-      "createdAt": "2026-10-20T10:00:00.000Z"
-    },
-    {
-      "id": "39a29c80-8b02-4c86-8200-784c43c8e615",
-      "name": "Warpstone glow",
-      "color": "#3f9e46",
-      "notes": "Lenses and plasma coils. Glaze onto a white base.",
-      "image": "",
-      "paints": [
-        {
-          "name": "Warpstone Glow",
-          "brand": "Citadel",
-          "drops": "2",
-          "swatch": "#1e7331"
-        },
-        {
-          "name": "Moot Green",
-          "brand": "Citadel",
-          "drops": "1",
-          "swatch": "#52b244"
-        }
-      ],
-      "createdAt": "2026-10-16T10:00:00.000Z"
+      "createdAt": "2026-11-19T10:00:00.000Z",
+      "favorite": false
     }
   ],
   "collections": [
     {
-      "id": "72f63e74-fa61-4c16-9a27-2b261390eae1",
-      "name": "Dragon commission",
+      "id": "ac96f6c7-c2b8-4c02-8b34-fc78ac26c986",
+      "name": "Barrow-king's legion",
       "mixIds": [
-        "56f18afd-3cc1-4d2b-9f66-b7fd828f6f63",
-        "29394f72-0cfd-4417-90d8-4b812a89bc02",
-        "d12fc5d1-b89d-4335-ac92-962d4cc64eab",
-        "8ade3e12-28ec-4f47-936a-a262a94c8496"
+        "21f00358-2cd3-4f38-b895-7fa46463d748",
+        "c63ea339-d506-4505-a625-9ead4138129f",
+        "12c2ca62-8d2b-481c-a1ee-3b3c4c3a7acd",
+        "1879196a-8695-4219-9fda-fc8a19c40cf4",
+        "144877c1-0674-4e12-a1e4-a7bd91c95f8c",
+        "4d7a7ee0-9889-4f44-a341-d701f557c969",
+        "8ec14391-4760-4993-a1cb-058f0180862f"
       ],
-      "createdAt": "2026-11-08T10:00:00.000Z"
+      "createdAt": "2026-10-12T10:00:00.000Z"
     },
     {
-      "id": "c97286fd-6b2f-4b0a-bcdd-1f682412c87a",
-      "name": "Woodland bases",
+      "id": "97696139-e2e1-4acb-9b3f-9e3b54a7d600",
+      "name": "Forest palette",
       "mixIds": [
-        "717f3541-10a2-43c4-ba67-637307f3e552",
-        "86311dec-c2f8-4175-a0b8-1085cb6ffe44",
-        "366eb2fe-26ce-48ea-aad0-68e989d3935d",
-        "1fc25d78-6850-446a-b17c-51b17a059c9b"
-      ],
-      "createdAt": "2026-11-02T10:00:00.000Z"
-    },
-    {
-      "id": "6067b5c8-41f1-4505-82ab-fed7eba83c35",
-      "name": "Ultramarines squad",
-      "mixIds": [
-        "4ade2a56-339e-4a86-811b-0f06c85598ec",
-        "34eae882-d223-4a3d-9a7e-177807da0b1c",
-        "a73a3949-2911-4286-b4d4-bb0c2f7d7a0e",
-        "093f365d-c217-42a7-8b1d-585106562042",
-        "1405a606-6b60-412e-bfc6-f7b1b27acb49"
+        "0d85cf30-6e64-4672-8ecd-1a5cf2c08619",
+        "20ed0ff9-0b84-4b26-9d90-4f018d178a69",
+        "f605bd4f-4abb-45c7-8940-546c2714efa9",
+        "4484e20d-385c-4fc7-890b-a2fc2d4b28f0",
+        "5c398d68-3bce-4a8d-802a-612d640de725"
       ],
       "createdAt": "2026-10-27T10:00:00.000Z"
+    },
+    {
+      "id": "7f4597a0-ed9c-47fa-9ea7-4dca7f7b0bc2",
+      "name": "Weathering",
+      "mixIds": [
+        "12c2ca62-8d2b-481c-a1ee-3b3c4c3a7acd",
+        "30f6db4f-a9fa-4ffc-be5a-d49e871cb831",
+        "4334fad1-96b4-4b21-bb10-5960f264b086",
+        "a6ffe0a6-8213-4702-adc3-e38e56a8ab9f"
+      ],
+      "createdAt": "2026-11-06T10:00:00.000Z"
+    },
+    {
+      "id": "b91d3ced-86f9-4ac8-a2f8-db07972fb0d8",
+      "name": "Skin tones",
+      "mixIds": [
+        "5c398d68-3bce-4a8d-802a-612d640de725",
+        "56c7acbe-c925-4e64-89c3-882b2d738bc3",
+        "0ca85856-aa64-4328-8145-7589a5576705"
+      ],
+      "createdAt": "2026-11-18T10:00:00.000Z"
+    }
+  ],
+  "recipes": [
+    {
+      "id": "91c2481d-aefe-41df-8660-2ebed48b1361",
+      "name": "Skeleton warrior",
+      "createdAt": "2026-10-20T10:00:00.000Z",
+      "notes": "From white primer to glowing eyes. About forty minutes a model once you're in a rhythm.",
+      "steps": [
+        {
+          "role": "Primer",
+          "mixId": null,
+          "paint": "Wraithbone",
+          "note": "Spray, one light coat"
+        },
+        {
+          "role": "Shadow",
+          "mixId": "c63ea339-d506-4505-a625-9ead4138129f",
+          "paint": "",
+          "note": "Ribs, eye sockets, under the skull"
+        },
+        {
+          "role": "Base",
+          "mixId": "21f00358-2cd3-4f38-b895-7fa46463d748",
+          "paint": "",
+          "note": "Two thin coats, leave the shadow in the recesses"
+        },
+        {
+          "role": "Wash",
+          "mixId": null,
+          "paint": "Agrax Earthshade",
+          "note": "All over, let it pool"
+        },
+        {
+          "role": "Metal",
+          "mixId": "12c2ca62-8d2b-481c-a1ee-3b3c4c3a7acd",
+          "paint": "",
+          "note": "Armour plates, stippled"
+        },
+        {
+          "role": "Highlight",
+          "mixId": "8ec14391-4760-4993-a1cb-058f0180862f",
+          "paint": "",
+          "note": "Skull, knuckles, sword edge"
+        },
+        {
+          "role": "Glow",
+          "mixId": "144877c1-0674-4e12-a1e4-a7bd91c95f8c",
+          "paint": "",
+          "note": "Eye sockets, glazed outwards"
+        }
+      ]
+    },
+    {
+      "id": "4953e3bf-662e-4e62-89aa-dca747475fc0",
+      "name": "Ranger cloak and leather",
+      "createdAt": "2026-10-30T10:00:00.000Z",
+      "notes": "Earthy and muted, so the orange leaves on the bases do the talking.",
+      "steps": [
+        {
+          "role": "Base",
+          "mixId": "0d85cf30-6e64-4672-8ecd-1a5cf2c08619",
+          "paint": "",
+          "note": "Cloak and hood"
+        },
+        {
+          "role": "Shade",
+          "mixId": null,
+          "paint": "Athonian Camoshade",
+          "note": "Into the folds"
+        },
+        {
+          "role": "Highlight",
+          "mixId": "20ed0ff9-0b84-4b26-9d90-4f018d178a69",
+          "paint": "",
+          "note": "Fold tops only"
+        },
+        {
+          "role": "Leather",
+          "mixId": "f605bd4f-4abb-45c7-8940-546c2714efa9",
+          "paint": "",
+          "note": "Belts, quiver, boots"
+        },
+        {
+          "role": "Shade",
+          "mixId": null,
+          "paint": "Strong Tone",
+          "note": "Leather only"
+        },
+        {
+          "role": "Skin",
+          "mixId": "5c398d68-3bce-4a8d-802a-612d640de725",
+          "paint": "",
+          "note": "Face and hands"
+        }
+      ]
+    },
+    {
+      "id": "89d29409-cbed-4fe3-b815-0b84f34492d1",
+      "name": "Desert tank weathering",
+      "createdAt": "2026-11-08T10:00:00.000Z",
+      "notes": "Work from clean to dirty. Seal with matt varnish before the dust so it can be wiped back.",
+      "steps": [
+        {
+          "role": "Primer",
+          "mixId": null,
+          "paint": "Rhinox Hide",
+          "note": "Airbrush, the dark base shows through as shadow"
+        },
+        {
+          "role": "Base",
+          "mixId": "5c93eee4-6aa6-4ec8-b78f-69b234b66756",
+          "paint": "",
+          "note": "Panel centres, light from above"
+        },
+        {
+          "role": "Chipping",
+          "mixId": "30f6db4f-a9fa-4ffc-be5a-d49e871cb831",
+          "paint": "",
+          "note": "Sponge on edges and hatches"
+        },
+        {
+          "role": "Wash",
+          "mixId": null,
+          "paint": "Seraphim Sepia",
+          "note": "Panel lines only"
+        },
+        {
+          "role": "Rust",
+          "mixId": "4334fad1-96b4-4b21-bb10-5960f264b086",
+          "paint": "",
+          "note": "Under bolts and on the tracks"
+        },
+        {
+          "role": "Soot",
+          "mixId": "a6ffe0a6-8213-4702-adc3-e38e56a8ab9f",
+          "paint": "",
+          "note": "Exhausts and gun barrel"
+        },
+        {
+          "role": "Dust",
+          "mixId": null,
+          "paint": "Dark Sand",
+          "note": "Dry-brush the tracks and lower hull"
+        }
+      ]
+    },
+    {
+      "id": "036a15a5-7e59-49b0-a9e5-079614252417",
+      "name": "Warm skin for a bust",
+      "createdAt": "2026-11-20T10:00:00.000Z",
+      "notes": "Thin everything until it runs. Patience beats paint here.",
+      "steps": [
+        {
+          "role": "Base",
+          "mixId": "56c7acbe-c925-4e64-89c3-882b2d738bc3",
+          "paint": "",
+          "note": "Two to three thin coats"
+        },
+        {
+          "role": "Shade",
+          "mixId": null,
+          "paint": "Druchii Violet",
+          "note": "Thinned 1:1, eye sockets and under the jaw"
+        },
+        {
+          "role": "Blush",
+          "mixId": "0ca85856-aa64-4328-8145-7589a5576705",
+          "paint": "",
+          "note": "Cheeks, nose and ears"
+        },
+        {
+          "role": "Highlight",
+          "mixId": null,
+          "paint": "Kislev Flesh",
+          "note": "Brow, nose bridge, cheekbones"
+        },
+        {
+          "role": "Final highlight",
+          "mixId": null,
+          "paint": "Bright Ivory",
+          "note": "Tiny dots on the highest points"
+        }
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "id": "2ee54af5-91b7-4d4a-b476-1232226ecb48",
+      "name": "Barrow-king's legion",
+      "createdAt": "2026-10-12T10:00:00.000Z",
+      "notes": "Twenty skeleton warriors and their king for a narrative campaign. Bases: cracked earth with autumn leaves.",
+      "recipeIds": [
+        "91c2481d-aefe-41df-8660-2ebed48b1361"
+      ],
+      "mixIds": [
+        "1879196a-8695-4219-9fda-fc8a19c40cf4",
+        "4d7a7ee0-9889-4f44-a341-d701f557c969",
+        "4484e20d-385c-4fc7-890b-a2fc2d4b28f0"
+      ],
+      "photos": [
+        {
+          "id": "863d93fe-d8f5-441c-8c9e-780443e1607b",
+          "caption": "Primed in Wraithbone",
+          "addedAt": "2026-10-16T19:00:00.000Z",
+          "image": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKAAAACgCAIAAAAErfB6AAACHUlEQVR42u3cMWrDQBRF0VlRlpIlZIkqsgk3BpPGTTaTIhBMiFRIVubNnwO3NraOBizNl9rL26sK1xwCwAIswAIswAIswIAFWIAFWIAFWIABC7AAC7AAC7AACzBgARZgARZgAdb0wJ8f76d+/u2yPAb4P0S3A1yW9gxmwIm6TzQGHKr7LGPAubpPMQYcrXvcGHC67kFjwIAB99Y9YgwYMOAA3d3GgAEDBgwYMGDAVYBP0t1nDNgKBgwYMGDAgAEDdi8aMGDA9oMBAwZsJguwqUpz0eaiPdkA2LNJgD1dCDh0A/jg2QAYMGDAgAEDBgwYMGDAgAEDBgwYMGDAgAEDBgwYMGDAgAEDBgwYMGDAgAEDBgwYMGDAgAEDBgwYMGDAgAEDBgwYMGDAgAFXAL5fl/t16Qj8/QUAAwYMGPAacPcAV9bdNgYMGDBgwICrAUfpbhgDBgwYMGDApYADddeMAQMGDBgw4DrAsbp/GgMuDpwWYMCAAU+rm28MGDBgwCd1uyxDACdcDg0D/HgROYTuj3HOtW8i8K/7A0MDR0m3TNoawAnMLZO2EnBf5pZJWw+4F3OL1a1aZeDJabswAwZMd2RjwIDpjmxsBVvBgAEz9i8a8ATAmIvfyWJsNwntTPvBaItPdKAtPpPFtf5UJdSJXqNEtP67KnuRj3uIxgbed05M9XunA54twIAFWIAFWIAFWIABC7AAC7AAC7DW+wJUTWH+zNc8+gAAAABJRU5ErkJggg=="
+        },
+        {
+          "id": "c270556a-e471-4fd5-b8ff-3447f2ecba70",
+          "caption": "Bone, rust and robes done",
+          "addedAt": "2026-10-22T20:00:00.000Z",
+          "image": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKAAAACgCAIAAAAErfB6AAACK0lEQVR42u3cvW0CQRCA0S2CCDkkdkABjhwRuAACF+AS3IIboBsqoCcHSCcHvrN8P+zs7JO+FAT3WAndzl55fn9T4opLAFiABViABViABRiwAAuwAAuwAAswYAEWYAEWYAEWYAEGLMACLMACLMDqHvh2vWz6/l8frz8D/AjR6QCnpd2CGXBE3RWNAQfVXcsYcFzdVYwBh9Zdbgw4uu5CY8CAAdfWXWIMGDDgALqzjQEDBgwYMGDAgLMAb6Q7zxiwFQwYMGDAgAEDBuxeNGDAgO0HAwYM2EwWYFOV5qLNRTvZANjZJMBOFwKe3+fL0+xu18uSlwOODrwwwIABAwYMGDBgwIABAwYMGDBgwIABAwYMGDBgwIABAwYMGDBgwIABAwYMGDBgwIABAwYMGDBgwIABAwYMGDBgwIABAwZ8b3fY7w77isD3DwAYMGDAgMeAqwc4s+60MWDAgAEDBpwNOJTuhDFgwIABAwacCjig7pgxYMCAAQMGnAc4rO6vxoCTA0cLMGDAgLvVjW8MGDBgwBt1Ph2bAD6fjoD/gTrUhO5gPAT4D9fWgUNJl5i0OYAjMJeYtJmA6zKXmLT5gGsxl7C6WcsM3DltFWbAgOm2bAwYMN2Wja1gKxgwYMb+RQPuABhz8jtZjO0moe1pPxht8okOtMlnsrjmn6qE2tFjlIjmf1ZlLfJ2L1HbwPN+E1193+6AewswYAEWYAEWYAEWYMACLMACLMACrPG+AcpOdPIwKeowAAAAAElFTkSuQmCC"
+        },
+        {
+          "id": "2e9def8a-636f-472b-ac05-17dad5d26f33",
+          "caption": "First glowing eyes",
+          "addedAt": "2026-10-26T21:00:00.000Z",
+          "image": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKAAAACgCAIAAAAErfB6AAACSElEQVR42u3csW3CQBSAYQ8SOuo0SJSpUqejzQChoM8IZC0GYAYqxkiBhFAUmwQb7t27T/rLA4E/LB2+s7vn9zclrnMIAAuwAAuwAAuwAAMWYAEWYAEWYAEGLMACLMACLMACLMCABViABViABVjNAx8Pu7u+/9fH62WAHyE6HOC0tPdgBhxRd0JjwEF1pzIGHFd3EmPAoXXHGwOOrjvSGDBgwKV1xxgDBgx4It3NfvtHy76RgIMCb/bby4ZpB0YCBgz44cA/zAaMr44E7AwGXGKGNRXwDcaAzaIBB/gTDBgwYMCAAQN2LRowYOvB1oMBA7YnC7BdlYDtiwbszgbA7k0C7O7CaoE/X55u7njYjXk54OjAIwMMGDBgwIABAwYMGDBgwIABAwYMGDBgwIABAwYMGDBgwIABAwYMGDBgwIABAwYMGDBgwIABAwYMGDBgwIABAwYMGDBgwKdmi/lsMS8IfPoAgAEDBgy4D7h4gDPrDhsDBgwYMGDA2YBD6Q4YAwYMGDBgwKmAA+r2GQMGDBgwYMB5gMPq/moMODlwtAADBgy4Wd34xoABAwZ8p9arZRXA69US8D9Qz1WhezY+B/iKa+3AoaS7mLQ5gCMwdzFpMwGXZe5i0uYDLsXchdXNWmbgxmmLMAMGTLdmY8CA6dZs7Ax2BgMGzNgsGnADwJiTX8libDUJbUvrwWiT7+hAm3xPFtf8uyqhNvQYJaL5n1VZirzeQ1Q38G2/iaa+b3PArQUYsAALsAALsAALMGABFmABFmABVn/fdTX3OGQUYVsAAAAASUVORK5CYII="
+        }
+      ]
+    },
+    {
+      "id": "828f8be5-c8d8-4401-afc3-bf7f9eb72604",
+      "name": "Thornwood rangers",
+      "createdAt": "2026-10-27T10:00:00.000Z",
+      "notes": "Ten elven rangers for skirmish games. Same autumn bases as the legion, so they share a table.",
+      "recipeIds": [
+        "4953e3bf-662e-4e62-89aa-dca747475fc0"
+      ],
+      "mixIds": [
+        "4484e20d-385c-4fc7-890b-a2fc2d4b28f0"
+      ],
+      "photos": [
+        {
+          "id": "c130b1f4-fbd4-4f15-af53-10af29828bbb",
+          "caption": "Cloaks blocked in",
+          "addedAt": "2026-11-01T18:00:00.000Z",
+          "image": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKAAAACgCAIAAAAErfB6AAACGUlEQVR42u3cvW3DMBSFUU6TMtkjRUbIOC40gAtNmy4wglgI9BNePh7ga23AOhYgkU9qr58fKlxzCAALsAALsAALsAADFmABFmABFmABBizAAizAAizAAizAgAVYgAVYgAVY0wOv6/3S71+W22OA/0N0O8Blaa9gBpyoe6Ix4FDds4wB5+qeYgw4Wve4MeB03YPGgAED7q17xBgwYMABuruNAQMGDBgwYMCAqwBfpLvPGLAzGDBgwIABAwYM2Fo0YMCA7QcDBgzYTBZgU5Xmos1Fe7IBsGeTAHu6EPD+3t5fdreu9yMfB5wOfDDAgAEDBgwYMGDAgAEDBgwYMGDAgAEDBgwYMGDAgAEDBgwYMGDAgAEDBgwYMGDAgAEDBgwYMGDAgAEDBgwYMGDAgAEDBtyd9o/MgAEDBgwYcEHgEN1tY8CAAQMGDLgacJTuhjFgwIABAwZcCjhQ95kxYMCAAQMGXAc4VvdXY8DFgdMCDBgw4Gl1840BAwYM+KKW5TYEcMLt0DDAjzeRQ+h+G+fc+yYC/1gfGBo4Srpl0tYATmBumbSVgPsyt0zaesC9mFusbtUqA09O24UZMGC6IxsDBkx3ZGNnsDMYMGDGrqIBTwCMufhKFmO7SWhn2g9GW3yiA23xmSyu9acqoU70GiWi9d9V2Yt83EM0NvC+/8RUv3c64NkCDFiABViABViABRiwAAuwAAuwAOt5X2FSK1wDcXxtAAAAAElFTkSuQmCC"
+        },
+        {
+          "id": "6cdb6068-270f-4afd-8b32-5f079209fcee",
+          "caption": "First squad finished, bases next",
+          "addedAt": "2026-11-04T20:00:00.000Z",
+          "image": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKAAAACgCAIAAAAErfB6AAACJElEQVR42u3cvW0CQRCA0S3FEQGBkVwGgQsgcCkUQCPUREYpBEgnB9xZ3I93dvZJXwqCfayEbueufP58K3HFEgAWYAEWYAEWYAEGLMACLMACLMACDFiABViABViABViAAQuwAAuwAAuwuge+Xc+bvv/p6+N3gP9DdDrAaWm3YAYcUXdFY8BBddcyBhxXdxVjwKF1lxsDjq670BgwYMC1dZcYAwYMOIDubGPAgAEDBgwYMOAswBvpzjMGbAcDBgwYMGDAgAG7Fg0YMGDnwYABAzaTBdhUpbloc9HubADs3iTA7i4EvNoivtXtel7ycsDRgRcGGDBgwIABAwYMGDBgwIABAwYMGDBgwIABAwYMGDBgwIABAwYMGDBgwIABAwYMGDBgwIABAwYMGDBgwIABAwYMGDBgwICfHY67w3FXEfj5AQADBgwY8Bhw9QBn1p02BgwYMGDAgLMBh9KdMAYMGDBgwIBTAQfUHTMGDBgwYMCA8wCH1X1pDDg5cLQAAwYMuFvd+MaAAQMGvFH3y74J4PtlD/gN1KEmdAfjIcB/uLYOHEq6xKTNARyBucSkzQRcl7nEpM0HXIu5hNXNWmbgzmmrMAMGTLdlY8CA6bZsbAfbwYABM/YvGnAHwJiTX8li7DQJbU/nwWiTT3SgTT6TxTX/VCXUjh6jRDT/syprkbe7RG0Dz/tNdPV9uwPuLcCABViABViABViAAQuwAAuwAAuwxnsAVFloN5GnqtwAAAAASUVORK5CYII="
+        }
+      ]
+    },
+    {
+      "id": "ca5b3c2d-ef1f-4b09-8e1f-1ca231363bbd",
+      "name": "Dune-crawler tank",
+      "createdAt": "2026-11-05T10:00:00.000Z",
+      "notes": "One big model to practise weathering on before the rest of the desert company.",
+      "recipeIds": [
+        "89d29409-cbed-4fe3-b815-0b84f34492d1"
+      ],
+      "mixIds": [],
+      "photos": [
+        {
+          "id": "2b44fb76-5b8f-44f2-87b2-451fad5d7a2b",
+          "caption": "Hull airbrushed, chipping started",
+          "addedAt": "2026-11-09T17:00:00.000Z",
+          "image": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKAAAACgCAIAAAAErfB6AAABnElEQVR42u3d0Q0BQRiF0VuKJy9CBWpQgAeFKUhdWiCEnfuf5GvAHrNrZmwmp9tFxcUlACzAAizAAizAAgxYgAVYgAVYgAUYsAALsAALsAALsAADFmABFmABFmABBizAAizAAizAAgxYgAVYgAVYgAVYgAELsAALsAB/ucf9CrgE8t0AF6IWYwdtN3PQdjMHbTdz6HYbh263cei+0uF42lrNwL8fsoABA1750QsYMGDAgDc7NQI8Yvq74oQYMGDAgGcaW6oEXAS8qTtnR4ABAwYMGDBgwIABC7AAAwYMGDBgwIABAxZgAQYMGDBgwIABAwYswAIswIABAwYMGDBgwIAFWIABL/B+8Hm/U9sL4ET/iB2u3dLh2i0dtN3MQdvNHLrdxqHbbQwYMN2VjY1gIxjwZGDG5b+iGffPgzH3r2RhHrEWTXrEbhLpKfvBsKf8o4O3Mxt61B3KUQLvgOjtfktGfd5xwNMCDFiABViABViABRiwAAuwAAuwAAswYAEWYAEWYAEWYAEGLMACLMACLMACDFiABViABVgf9wS9sCkNtMFz3wAAAABJRU5ErkJggg=="
+        }
+      ]
+    }
+  ],
+  "paints": [
+    {
+      "id": "ade87c4d-7bd2-4215-9853-631f13cbe4f1",
+      "name": "Wraithbone",
+      "brand": "Citadel",
+      "range": "Base",
+      "swatch": "#dbd1b2",
+      "status": "have",
+      "createdAt": "2026-10-10T10:00:00.000Z"
+    },
+    {
+      "id": "6d664a9c-143a-4dfd-b881-8cb1e93b8617",
+      "name": "Zandri Dust",
+      "brand": "Citadel",
+      "range": "Base",
+      "swatch": "#988e56",
+      "status": "have",
+      "createdAt": "2026-10-10T10:00:00.000Z"
+    },
+    {
+      "id": "02f2cd7e-895b-4923-ae41-9624c9122def",
+      "name": "Rhinox Hide",
+      "brand": "Citadel",
+      "range": "Base",
+      "swatch": "#462f30",
+      "status": "have",
+      "createdAt": "2026-10-10T10:00:00.000Z"
+    },
+    {
+      "id": "fd86a06f-b445-4e1e-b10e-b82955b4bc8d",
+      "name": "Skrag Brown",
+      "brand": "Citadel",
+      "range": "Layer",
+      "swatch": "#8b4806",
+      "status": "low",
+      "createdAt": "2026-10-10T10:00:00.000Z"
+    },
+    {
+      "id": "8bc96ba6-2727-48a9-919d-08cdadd61bbd",
+      "name": "Abaddon Black",
+      "brand": "Citadel",
+      "range": "Base",
+      "swatch": "#000000",
+      "status": "have",
+      "createdAt": "2026-10-10T10:00:00.000Z"
+    },
+    {
+      "id": "622d6a63-81ea-44fc-a749-5dfd298578e1",
+      "name": "Caliban Green",
+      "brand": "Citadel",
+      "range": "Base",
+      "swatch": "#003d15",
+      "status": "have",
+      "createdAt": "2026-10-10T10:00:00.000Z"
+    },
+    {
+      "id": "ebbf2886-43ea-4b23-8ea5-f0ff93a497b3",
+      "name": "Moot Green",
+      "brand": "Citadel",
+      "range": "Layer",
+      "swatch": "#3daf44",
+      "status": "have",
+      "createdAt": "2026-10-10T10:00:00.000Z"
+    },
+    {
+      "id": "fcad97f8-d5e1-4504-8d66-1de1182001b3",
+      "name": "White Scar",
+      "brand": "Citadel",
+      "range": "Layer",
+      "swatch": "#ffffff",
+      "status": "low",
+      "createdAt": "2026-10-10T10:00:00.000Z"
+    },
+    {
+      "id": "e7a1d57a-1781-42a0-b454-79a19b32b00e",
+      "name": "Castellan Green",
+      "brand": "Citadel",
+      "range": "Base",
+      "swatch": "#264715",
+      "status": "have",
+      "createdAt": "2026-10-10T10:00:00.000Z"
+    },
+    {
+      "id": "160a7db6-5d12-467e-af07-57f184e969b7",
+      "name": "Death Guard Green",
+      "brand": "Citadel",
+      "range": "Base",
+      "swatch": "#6d774d",
+      "status": "have",
+      "createdAt": "2026-10-10T10:00:00.000Z"
+    },
+    {
+      "id": "43e8b779-a1ab-4fd4-8b1f-5a46f2b2b510",
+      "name": "Screaming Skull",
+      "brand": "Citadel",
+      "range": "Layer",
+      "swatch": "#b9c099",
+      "status": "have",
+      "createdAt": "2026-10-10T10:00:00.000Z"
+    },
+    {
+      "id": "8c3ee533-7fbe-495f-864e-06c6c2130b62",
+      "name": "Mournfang Brown",
+      "brand": "Citadel",
+      "range": "Base",
+      "swatch": "#490f06",
+      "status": "have",
+      "createdAt": "2026-10-10T10:00:00.000Z"
+    },
+    {
+      "id": "b55d5665-5c51-43c0-82e5-1820e8792918",
+      "name": "Averland Sunset",
+      "brand": "Citadel",
+      "range": "Base",
+      "swatch": "#fbb81c",
+      "status": "have",
+      "createdAt": "2026-10-10T10:00:00.000Z"
+    },
+    {
+      "id": "8dc78eca-cf38-4abe-89c1-7780eef9b38c",
+      "name": "Troll Slayer Orange",
+      "brand": "Citadel",
+      "range": "Layer",
+      "swatch": "#f16c23",
+      "status": "have",
+      "createdAt": "2026-10-10T10:00:00.000Z"
+    },
+    {
+      "id": "39676d85-d491-4e1a-8169-6aa41c8ab1bc",
+      "name": "Kislev Flesh",
+      "brand": "Citadel",
+      "range": "Layer",
+      "swatch": "#d1a570",
+      "status": "have",
+      "createdAt": "2026-10-10T10:00:00.000Z"
+    },
+    {
+      "id": "9ddd35f8-cdce-42b2-af15-b120204d15f9",
+      "name": "Cadian Fleshtone",
+      "brand": "Citadel",
+      "range": "Layer",
+      "swatch": "#c47652",
+      "status": "low",
+      "createdAt": "2026-10-10T10:00:00.000Z"
+    },
+    {
+      "id": "2e938fa6-3aae-4449-a242-94cebae13889",
+      "name": "Balthasar Gold",
+      "brand": "Citadel",
+      "range": "Base",
+      "swatch": "#a77353",
+      "status": "have",
+      "createdAt": "2026-10-10T10:00:00.000Z"
+    },
+    {
+      "id": "2efa9b38-df04-4cfa-83eb-f46fa15226bf",
+      "name": "Steel Legion Drab",
+      "brand": "Citadel",
+      "range": "Base",
+      "swatch": "#584e2d",
+      "status": "have",
+      "createdAt": "2026-10-10T10:00:00.000Z"
+    },
+    {
+      "id": "a8676bef-524d-4645-ac98-b46e01017021",
+      "name": "Agrax Earthshade",
+      "brand": "Citadel",
+      "range": "Shade",
+      "swatch": "#a99d8d",
+      "status": "have",
+      "createdAt": "2026-10-10T10:00:00.000Z"
+    },
+    {
+      "id": "b5b42547-3bd9-45f1-9dd4-80147a81d9eb",
+      "name": "Athonian Camoshade",
+      "brand": "Citadel",
+      "range": "Shade",
+      "swatch": "#b6b788",
+      "status": "want",
+      "createdAt": "2026-10-10T10:00:00.000Z"
+    },
+    {
+      "id": "3d67f386-9470-45cf-ad00-092ec48b1de5",
+      "name": "Druchii Violet",
+      "brand": "Citadel",
+      "range": "Shade",
+      "swatch": "#8f6592",
+      "status": "have",
+      "createdAt": "2026-10-10T10:00:00.000Z"
+    },
+    {
+      "id": "d3e68c87-3375-4a84-a233-47f409b718c0",
+      "name": "Seraphim Sepia",
+      "brand": "Citadel",
+      "range": "Shade",
+      "swatch": "#ae8158",
+      "status": "have",
+      "createdAt": "2026-10-10T10:00:00.000Z"
+    },
+    {
+      "id": "d2591b57-1ff7-4c71-a5f7-9dfa8632e0ae",
+      "name": "Mechanicus Standard Grey",
+      "brand": "Citadel",
+      "range": "Base",
+      "swatch": "#39484a",
+      "status": "have",
+      "createdAt": "2026-10-10T10:00:00.000Z"
+    },
+    {
+      "id": "ab4787eb-c3bc-4868-b279-bee62f8d3ebc",
+      "name": "Tesseract Glow",
+      "brand": "Citadel",
+      "range": "Technical",
+      "swatch": "#65ab46",
+      "status": "want",
+      "createdAt": "2026-10-10T10:00:00.000Z"
+    },
+    {
+      "id": "0ba84fff-eb4e-46cf-9809-8cf41accf6e4",
+      "name": "Fur Brown",
+      "brand": "The Army Painter",
+      "range": "Warpaints Fanatic",
+      "swatch": "#774544",
+      "status": "have",
+      "createdAt": "2026-10-10T10:00:00.000Z"
+    },
+    {
+      "id": "df6cda2f-7b43-42a7-972d-e6558bf70e7a",
+      "name": "Strong Tone",
+      "brand": "The Army Painter",
+      "range": "Warpaints Fanatic Wash",
+      "swatch": "#211913",
+      "status": "have",
+      "createdAt": "2026-10-10T10:00:00.000Z"
+    },
+    {
+      "id": "95e2cb60-0e45-4eed-a615-1936c26e5f74",
+      "name": "Iraqi Sand",
+      "brand": "Vallejo",
+      "range": "Model Color",
+      "swatch": "#b49360",
+      "status": "have",
+      "createdAt": "2026-10-10T10:00:00.000Z"
+    },
+    {
+      "id": "dd4a48a2-e6f1-4e8f-ae45-322b15b6a3c4",
+      "name": "Desert Yellow",
+      "brand": "Vallejo",
+      "range": "Model Color",
+      "swatch": "#b6854a",
+      "status": "have",
+      "createdAt": "2026-10-10T10:00:00.000Z"
+    },
+    {
+      "id": "64cc2854-aa57-42a8-bccb-2b9d45d83739",
+      "name": "Dark Sand",
+      "brand": "Vallejo",
+      "range": "Model Color",
+      "swatch": "#cba868",
+      "status": "want",
+      "createdAt": "2026-10-10T10:00:00.000Z"
+    },
+    {
+      "id": "69fc32b7-d7d4-4456-8be8-f2857cd5848e",
+      "name": "Bright Ivory",
+      "brand": "Pro Acryl",
+      "range": "Monument Pro Acrylic Paints",
+      "swatch": "#e7e8c8",
+      "status": "low",
+      "createdAt": "2026-10-10T10:00:00.000Z"
     }
   ]
 }

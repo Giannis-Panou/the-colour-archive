@@ -21,8 +21,8 @@ export const AUTH_STORAGE_KEY = HAS_SUPABASE ? `sb-${new URL(SUPABASE_URL).hostn
 
 interface SampleMix { id: string; name: string; color: string; notes: string; image: string; createdAt: string; paints: { name: string; brand: string; drops: string; swatch: string }[] }
 interface SampleCollection { id: string; name: string; mixIds: string[]; createdAt?: string }
-export const sample: { mixes: SampleMix[]; collections: SampleCollection[] } = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, "..", "sample-archive.json"), "utf8"));
-export const SAMPLE_PATH = path.join(import.meta.dirname, "..", "sample-archive.json");
+export const sample: { mixes: SampleMix[]; collections: SampleCollection[] } = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, "fixtures", "archive.json"), "utf8"));
+export const SAMPLE_PATH = path.join(import.meta.dirname, "fixtures", "archive.json");
 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "colour-archive-e2e-"));
 export const tempFile = (name: string, contents: string | Buffer) => {
