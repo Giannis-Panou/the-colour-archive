@@ -160,3 +160,7 @@
   .breadcrumb-home, .crumb-slash { display: none; }
   .breadcrumb strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 }
+/* Phones: the "pick up" photo is a banner, not a whole screen, so the other tiles show below it. */
+@media (max-width: 599px) {
+  .continue-cover, .continue-swatch { height: 210px; min-height: 0; }
+}
