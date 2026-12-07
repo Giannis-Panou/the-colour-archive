@@ -13,6 +13,7 @@ It works straight away in the browser with no account, and can be installed as a
 - **Several photos at once:** on a project's page, choose, drop or paste a handful of progress photos together. They open in one window where each gets its own optional caption, and any you change your mind about can be left out before saving.
 - **Reference images:** each project now has a **Reference images** section for the look you're aiming for: box art, a model you admire, a colour scheme. It works like the progress photos, with up to 12 of each.
 - **Pick the project's cover:** the pin on any photo or reference image makes it the picture that stands for the project on the projects list and the home page. With nothing pinned, one of the progress photos is picked at random (and labelled **Random cover**), so the project still has a face.
+- **A sample with real photos:** the sample archive is now a painted *Nemesis: Lockdown* set (the Carnomorph aliens, their Queen and the crew), with photos of the finished models and mixes and recipes taken from their colours.
 
 Signed-in users need two new columns on the projects table. To add them, run [`supabase/schema.sql`](supabase/schema.sql) again (see [Connecting Supabase](#connecting-supabase-for-accounts-sync-and-short-links)). Until then, everything else keeps working, and adding a reference image or pinning a cover says the database needs updating.
 
@@ -150,7 +151,7 @@ Whoever opens a link can save the recipe to their own archive. Shared photos are
 
 - **Export** downloads the whole archive (mixes, collections, recipes, projects, paints and every photo) as a JSON file. For signed-in users, photos are embedded in the file. Backups made before recipes existed still import.
 - **Import** either adds a backup to your archive, skipping mixes you already have, or replaces your archive with it. Importing the same backup twice doesn't create duplicates.
-- **Sample archive:** [`sample-archive.json`](sample-archive.json) is a whole hobby desk to import: an undead legion, a squad of elven rangers, a desert tank and a painted bust. It has 18 mixes (3 of them favourites), 4 collections, 4 recipes, 3 projects with 7 progress photos and 2 reference images, and 30 paints across five brands with their ranges, some running low or on the wishlist. Two paints used in mixes aren't on the shelf, so every part of the shopping list fills in. Every paint and colour comes from the built-in paint list. The browser tests use their own fixed data in `e2e/fixtures/`, so the sample can change without breaking them.
+- **Sample archive:** [`sample-archive.json`](sample-archive.json) is a painted set of miniatures from the board game *Nemesis: Lockdown*: the Carnomorph aliens (adults, brutes, the swarm and their Queen) and the six crew members, with real photos of the finished models. It has 18 mixes (3 of them favourites) taken from the colours on the models, 4 collections, 4 recipes, 5 projects with 11 progress photos and a reference image (one project has a pinned cover; the rest pick one at random), and 32 paints across three brands with their ranges, some running low or on the wishlist. Two paints used in mixes aren't on the shelf, so every part of the shopping list fills in. Every paint and colour comes from the built-in paint list. The browser tests use their own fixed data in `e2e/fixtures/`, so the sample can change without breaking them.
 
 ### Design
 
@@ -219,7 +220,8 @@ npm test            # Vitest unit tests (validation, backups, share links, both 
 npm run test:e2e    # Playwright browser tests
 npm run test:live   # Playwright tests against the real Supabase project
 npm run paints:update  # rebuild the built-in paint list (see scripts/build-paint-catalog.mjs)
-npm run sample:update  # rebuild sample-archive.json (see scripts/build-sample.mjs)
+npm run sample:update  # rebuild sample-archive.json from scripts/build-sample.mjs and scripts/sample-photos/
+npm run screenshots    # retake the README screenshots (with npm run dev running)
 ```
 
 | Suite | Tests | What it covers |
@@ -245,7 +247,7 @@ npm run sample:update  # rebuild sample-archive.json (see scripts/build-sample.m
 ```
 ├── index.html                # HTML entry, fonts, manifest and meta tags
 ├── public/                   # sw.js (service worker), manifest, icons, theme.js, brands/ (brand logos)
-├── scripts/                  # build-paint-catalog.mjs: the built-in paint list; build-sample.mjs: sample-archive.json
+├── scripts/                  # build-paint-catalog.mjs (the built-in paint list), build-sample.mjs and sample-photos/ (sample-archive.json), take-screenshots.mjs
 ├── THIRD_PARTY_NOTICES.md    # Licences for included third-party material
 ├── docs/screenshots/         # The screenshots in this README
 ├── .github/workflows/        # supabase-keep-alive.yml: stops a free Supabase project pausing
@@ -350,6 +352,8 @@ npm run sample:update  # rebuild sample-archive.json (see scripts/build-sample.m
 ## Credits
 
 Paint names and colours come from the [miniature-paints](https://github.com/Arcturus5404/miniature-paints) list by the Miniature Painter Pro team (MIT License, Copyright (c) 2022 Rick Fleuren). Paint and brand names belong to their owners. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for the full licence texts.
+
+The sample archive's photos show painted miniatures from the board game *Nemesis: Lockdown* by Awaken Realms. The game, its names and its miniature designs belong to their owners; the photos are used here only as example data.
 
 ## Deployment
 

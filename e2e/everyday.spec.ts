@@ -314,10 +314,10 @@ test("a first visit offers the sample archive, which loads in one click", async 
   await visitor.goto("/");
   await visitor.getByRole("button", { name: "Load the sample" }).click();
   await expect(visitor.getByText("The sample archive is in.")).toBeVisible();
-  await expect(visitor.locator(".tile-continue").getByRole("heading", { name: "Barrow-king's legion" })).toBeVisible();
+  await expect(visitor.locator(".tile-continue").getByRole("heading", { name: "The Carnomorph Queen" })).toBeVisible();
   await expect(visitor.getByRole("heading", { level: 2, name: /^Mixes/ })).toContainText("18");
   const saved = await visitor.evaluate(() => ["mixes", "recipes", "projects", "paints"].map((key) => JSON.parse(localStorage.getItem(`the-colour-archive-${key}`) || "[]").length));
-  expect(saved).toEqual([18, 4, 3, 30]);
+  expect(saved).toEqual([18, 4, 5, 32]);
   expect(errors).toEqual([]);
   await fresh.close();
 });

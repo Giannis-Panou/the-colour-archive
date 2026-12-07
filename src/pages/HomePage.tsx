@@ -91,7 +91,7 @@ function Welcome({ errors, notice, onNewMix, onImportFile, onLoadSample }: Pick<
           <span className="welcome-tag">QUICKEST LOOK</span>
           <span className="welcome-icon"><Sparkles size={20} /></span>
           <h2>Try the sample archive</h2>
-          <p>An undead legion, elven rangers, a desert tank and a painted bust: 18 mixes, 4 recipes, 3 projects with photos and 30 paints. Delete any of it whenever you like.</p>
+          <p>A painted Nemesis: Lockdown set, the Carnomorph aliens, their Queen and the crew: 18 mixes, 4 recipes, 5 projects with photos and 32 paints. Delete any of it whenever you like.</p>
           <button className="primary-button" onClick={loadSample} disabled={loadingSample}>
             {loadingSample ? <LoaderCircle size={16} className="spin" /> : <Sparkles size={16} />} {loadingSample ? "Loading the sample…" : "Load the sample"}
           </button>

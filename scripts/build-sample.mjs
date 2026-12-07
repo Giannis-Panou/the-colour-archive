@@ -1,9 +1,9 @@
-// Builds sample-archive.json: an undead legion, elven rangers, a desert tank and a painted bust.
+// Builds sample-archive.json: a painted Nemesis: Lockdown set, the Carnomorph aliens, their Queen and
+// the crew, with progress photos from scripts/sample-photos/.
 // Run with: npm run sample:update. Same input, same output: ids are derived from names, not random.
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import zlib from "node:zlib";
 
 const root = path.join(import.meta.dirname, "..");
 const catalog = JSON.parse(fs.readFileSync(path.join(root, "src/data/paint-catalog.json"), "utf8")).brands;
@@ -21,63 +21,66 @@ function paint(brand, name, range) {
 }
 
 const P = {
-  wraithbone: paint("Citadel", "Wraithbone", "Base"),
-  zandri: paint("Citadel", "Zandri Dust", "Base"),
-  rhinox: paint("Citadel", "Rhinox Hide", "Base"),
-  skrag: paint("Citadel", "Skrag Brown", "Layer"),
-  abaddon: paint("Citadel", "Abaddon Black", "Base"),
-  caliban: paint("Citadel", "Caliban Green", "Base"),
-  moot: paint("Citadel", "Moot Green", "Layer"),
-  whiteScar: paint("Citadel", "White Scar", "Layer"),
-  castellan: paint("Citadel", "Castellan Green", "Base"),
-  deathGuard: paint("Citadel", "Death Guard Green", "Base"),
+  ushabti: paint("Citadel", "Ushabti Bone", "Layer"),
   skull: paint("Citadel", "Screaming Skull", "Layer"),
-  mournfang: paint("Citadel", "Mournfang Brown", "Base"),
-  averland: paint("Citadel", "Averland Sunset", "Base"),
-  trollSlayer: paint("Citadel", "Troll Slayer Orange", "Layer"),
-  kislev: paint("Citadel", "Kislev Flesh", "Layer"),
-  cadian: paint("Citadel", "Cadian Fleshtone", "Layer"),
+  deathGuard: paint("Citadel", "Death Guard Green", "Base"),
+  wraithbone: paint("Citadel", "Wraithbone", "Base"),
+  adminGrey: paint("Citadel", "Administratum Grey", "Layer"),
+  naggaroth: paint("Citadel", "Naggaroth Night", "Base"),
+  daemonette: paint("Citadel", "Daemonette Hide", "Base"),
+  slaanesh: paint("Citadel", "Slaanesh Grey", "Layer"),
+  whiteScar: paint("Citadel", "White Scar", "Layer"),
+  rhinox: paint("Citadel", "Rhinox Hide", "Base"),
+  khorne: paint("Citadel", "Khorne Red", "Base"),
   pinkHorror: paint("Citadel", "Pink Horror", "Layer"),
-  balthasar: paint("Citadel", "Balthasar Gold", "Base"),
-  drab: paint("Citadel", "Steel Legion Drab", "Base"),
-  agrax: paint("Citadel", "Agrax Earthshade", "Shade"),
-  camoshade: paint("Citadel", "Athonian Camoshade", "Shade"),
-  druchii: paint("Citadel", "Druchii Violet", "Shade"),
-  sepia: paint("Citadel", "Seraphim Sepia", "Shade"),
+  evilSunz: paint("Citadel", "Evil Sunz Scarlet", "Layer"),
+  abaddon: paint("Citadel", "Abaddon Black", "Base"),
   mechGrey: paint("Citadel", "Mechanicus Standard Grey", "Base"),
-  tesseract: paint("Citadel", "Tesseract Glow", "Technical"),
-  furBrown: paint("The Army Painter", "Fur Brown", "Warpaints Fanatic"),
+  trollSlayer: paint("Citadel", "Troll Slayer Orange", "Layer"),
+  skrag: paint("Citadel", "Skrag Brown", "Layer"),
+  fenrisian: paint("Citadel", "Fenrisian Grey", "Layer"),
+  moot: paint("Citadel", "Moot Green", "Layer"),
+  averland: paint("Citadel", "Averland Sunset", "Base"),
+  calgar: paint("Citadel", "Calgar Blue", "Layer"),
+  kantor: paint("Citadel", "Kantor Blue", "Base"),
+  fireDragon: paint("Citadel", "Fire Dragon Bright", "Layer"),
+  warpstone: paint("Citadel", "Warpstone Glow", "Layer"),
+  druchii: paint("Citadel", "Druchii Violet", "Shade"),
+  nulnOil: paint("Citadel", "Nuln Oil", "Shade"),
+  leadbelcher: paint("Citadel", "Leadbelcher", "Base"),
+  mephiston: paint("Citadel", "Mephiston Red", "Base"),
+  alaitoc: paint("Citadel", "Alaitoc Blue", "Layer"),
+  kislev: paint("Citadel", "Kislev Flesh", "Layer"),
+  ironbreaker: paint("Citadel", "Ironbreaker", "Layer"),
+  xereus: paint("Citadel", "Xereus Purple", "Layer"),
   strongTone: paint("The Army Painter", "Strong Tone", "Warpaints Fanatic Wash"),
-  iraqiSand: paint("Vallejo", "Iraqi Sand", "Model Color"),
-  desertYellow: paint("Vallejo", "Desert Yellow", "Model Color"),
-  darkSand: paint("Vallejo", "Dark Sand", "Model Color"),
   ivory: paint("Pro Acryl", "Bright Ivory"),
-  darkRust: paint("AK Interactive", "Dark Rust", "AFV"),
 };
 
 const day = (date, hour = 10) => new Date(`${date}T${String(hour).padStart(2, "0")}:00:00.000Z`).toISOString();
 const uses = (...entries) => entries.map(([p, drops]) => ({ name: p.name, brand: p.brand, drops: String(drops), swatch: p.swatch }));
 
 // ---------- Mixes ----------
+// Colours read from the finished models in the photos.
 const mixSpecs = [
-  ["bone", "Barrow bone", "#cdbf98", "Main bone colour for the skeletons. Two thin coats over a Wraithbone spray.", [[P.wraithbone, 3], [P.zandri, 1]], "2026-10-12", true],
-  ["boneShadow", "Bone shadow", "#8a7b55", "Between the ribs and under the skull, before the bone goes on top.", [[P.zandri, 2], [P.rhinox, 1]], "2026-10-12"],
-  ["graveRust", "Grave rust", "#7a3e1c", "Stippled onto the armour plates with an old brush, then dry-brushed lighter.", [[P.skrag, 2], [P.rhinox, 1], [P.trollSlayer, 1]], "2026-10-14"],
-  ["bronze", "Tarnished bronze", "#8b6a44", "Shield bosses and the king's crown. Wash with Agrax when dry.", [[P.balthasar, 2], [P.drab, 1]], "2026-10-15"],
-  ["glow", "Barrow glow", "#6fd08a", "Eye sockets and sword runes. Glaze outwards onto the skull so the light spills.", [[P.moot, 2], [P.whiteScar, 1]], "2026-10-18", true],
-  ["tombShadow", "Tomb shadow", "#14241a", "The deepest folds of the robes. Never pure black.", [[P.abaddon, 2], [P.caliban, 1]], "2026-10-18"],
-  ["ivory", "Old ivory highlight", "#e8e2c4", "Final edge on bone: skull tops, knuckles, teeth.", [[P.ivory, 2], [P.wraithbone, 1]], "2026-10-20"],
-  ["cloak", "Ranger cloak", "#2f4a26", "Cloaks and hoods. Wash with Athonian Camoshade, then highlight.", [[P.castellan, 2], [P.deathGuard, 1]], "2026-10-27"],
-  ["cloakHighlight", "Cloak highlight", "#6c7a4f", "Top edges of the folds only, thinned well.", [[P.deathGuard, 2], [P.skull, 1]], "2026-10-27"],
-  ["leather", "Saddle leather", "#5a3220", "Belts, quivers, boots and bracers.", [[P.mournfang, 2], [P.furBrown, 1]], "2026-10-28"],
-  ["leaf", "Autumn leaf", "#e08a2a", "Fallen leaves on every base in the army, and the rangers' fletchings.", [[P.averland, 2], [P.trollSlayer, 1]], "2026-10-29"],
-  ["elfSkin", "Elven skin", "#d9a77e", "Pale and warm. One wash of Seraphim Sepia, then reapply on the cheekbones.", [[P.kislev, 2], [P.cadian, 1]], "2026-10-30"],
-  ["hull", "Desert hull", "#c69a5a", "Airbrushed over a dark brown base, leaving the panel edges darker.", [[P.iraqiSand, 2], [P.desertYellow, 1]], "2026-11-05", true],
-  ["chips", "Chipping brown", "#3c2620", "Sponged onto hatches and edges where crews climb.", [[P.rhinox, 2], [P.abaddon, 1]], "2026-11-06"],
-  ["rustStreak", "Rust streak", "#9a4a1e", "Thin vertical lines under bolts, softened with a damp brush.", [[P.darkRust, 1], [P.trollSlayer, 1]], "2026-11-07"],
-  ["soot", "Exhaust soot", "#2b2d2e", "Exhaust stacks and the gun barrel's muzzle, dabbed on.", [[P.abaddon, 1], [P.mechGrey, 1]], "2026-11-07"],
-  ["skinMid", "Warm skin midtone", "#c98a68", "The bust's main skin tone. Many thin layers, wet blended.", [[P.kislev, 2], [P.cadian, 1]], "2026-11-18"],
-  ["blush", "Skin blush", "#a65a5a", "Cheeks, nose, ears and knuckles, as very thin glazes.", [[P.cadian, 2], [P.pinkHorror, 1]], "2026-11-19"],
+  ["carapace", "Carapace bone", "#c6bf92", "The bone-green plates on every Carnomorph. Two thin coats over the flesh colour.", [[P.ushabti, 2], [P.skull, 1]], "2026-10-08", true],
+  ["carapaceShade", "Carapace shade", "#5f5b3c", "Brushed into the plate recesses so the ridges stand out.", [[P.strongTone, 2], [P.deathGuard, 1]], "2026-10-08"],
+  ["carapaceEdge", "Carapace edge", "#e6e2c8", "Fine line along the plate edges and ridges.", [[P.ivory, 2], [P.wraithbone, 1]], "2026-10-09"],
+  ["queenCarapace", "Queen's grey-green carapace", "#9aa08a", "A greyer bone for the Queen's limbs, so she reads apart from the adults.", [[P.ushabti, 2], [P.adminGrey, 1]], "2026-11-20"],
+  ["flesh", "Flesh purple", "#4c4a6c", "Legs, tails and the body under the plates.", [[P.naggaroth, 2], [P.daemonette, 1]], "2026-10-08", true],
+  ["fleshHighlight", "Flesh highlight", "#a3a3cc", "Lavender on the raised ridges of the flesh only.", [[P.slaanesh, 2], [P.whiteScar, 1]], "2026-10-09"],
+  ["bruteHide", "Brute hide", "#4a3640", "A browner purple for the brutes' heavy hide.", [[P.naggaroth, 1], [P.rhinox, 1]], "2026-11-02"],
+  ["membrane", "Membrane crimson", "#8c1d2b", "Wing and frill membranes, and the swarm's crests.", [[P.khorne, 2], [P.pinkHorror, 1]], "2026-10-10"],
+  ["membraneEdge", "Membrane edge", "#c2475a", "Tops of the membrane ribs, thinned well.", [[P.evilSunz, 1], [P.pinkHorror, 1], [P.whiteScar, 1]], "2026-10-10"],
+  ["claw", "Claw white", "#ece8da", "Claws, teeth and talons, built up from bone to white.", [[P.whiteScar, 2], [P.wraithbone, 1]], "2026-10-11"],
+  ["blood", "Fresh blood", "#b0101f", "Just the claw tips. Gloss varnish over it so it looks wet.", [[P.evilSunz, 2], [P.khorne, 1]], "2026-10-11", true],
+  ["deckBlack", "Deck plate black", "#1d1f21", "The grating on every base.", [[P.abaddon, 2], [P.mechGrey, 1]], "2026-10-05"],
+  ["rust", "Grating rust", "#b4501e", "Stippled patches on the grating, heavier near the edges.", [[P.trollSlayer, 1], [P.skrag, 1]], "2026-10-05"],
+  ["bulkhead", "Bulkhead grey", "#8e97a2", "The pillars and machinery the adults climb on.", [[P.adminGrey, 2], [P.fenrisian, 1]], "2026-10-24"],
+  ["slime", "Hive slime", "#a6b52a", "Around the swarm's feet and the Queen's egg clutch.", [[P.averland, 2], [P.moot, 1]], "2026-11-10"],
+  ["drumBlue", "Oil drum blue", "#2c3e6e", "The oil drums on the adults' bases, rusted at the rims.", [[P.calgar, 2], [P.kantor, 1]], "2026-10-26"],
+  ["hazardOrange", "Hazard orange", "#ec7420", "The engineer's jumpsuit.", [[P.trollSlayer, 2], [P.fireDragon, 1]], "2026-11-14"],
+  ["marineGreen", "Marine green", "#2f8c3e", "The soldier's armour plates.", [[P.warpstone, 2], [P.moot, 1]], "2026-11-14"],
 ];
 const mixId = Object.fromEntries(mixSpecs.map(([key]) => [key, id(`mix:${key}`)]));
 const mixes = mixSpecs.map(([key, name, color, notes, paints, date, favorite]) => ({
@@ -87,10 +90,10 @@ const mixes = mixSpecs.map(([key, name, color, notes, paints, date, favorite]) =
 // ---------- Collections ----------
 const collection = (key, name, keys, date) => ({ id: id(`collection:${key}`), name, mixIds: keys.map((k) => mixId[k]), createdAt: day(date) });
 const collections = [
-  collection("legion", "Barrow-king's legion", ["bone", "boneShadow", "graveRust", "bronze", "glow", "tombShadow", "ivory"], "2026-10-12"),
-  collection("forest", "Forest palette", ["cloak", "cloakHighlight", "leather", "leaf", "elfSkin"], "2026-10-27"),
-  collection("weathering", "Weathering", ["graveRust", "chips", "rustStreak", "soot"], "2026-11-06"),
-  collection("skin", "Skin tones", ["elfSkin", "skinMid", "blush"], "2026-11-18"),
+  collection("carnomorphs", "Carnomorph flesh and bone", ["carapace", "carapaceShade", "carapaceEdge", "queenCarapace", "flesh", "fleshHighlight", "bruteHide"], "2026-10-08"),
+  collection("membranes", "Membranes, claws and blood", ["membrane", "membraneEdge", "claw", "blood"], "2026-10-10"),
+  collection("bases", "Bases and terrain", ["deckBlack", "rust", "bulkhead", "drumBlue", "slime"], "2026-10-05"),
+  collection("crew", "Crew colours", ["hazardOrange", "marineGreen"], "2026-11-14"),
 ];
 
 // ---------- Recipes ----------
@@ -100,171 +103,128 @@ const step = (role, what, note = "") => (typeof what === "string" && mixId[what]
 const recipeId = (key) => id(`recipe:${key}`);
 const recipes = [
   {
-    id: recipeId("skeleton"), name: "Skeleton warrior", createdAt: day("2026-10-20"),
-    notes: "From white primer to glowing eyes. About forty minutes a model once you're in a rhythm.",
+    id: recipeId("carnomorph"), name: "Carnomorph flesh and carapace", createdAt: day("2026-10-09"),
+    notes: "Purple flesh under bone-green plates. Wash the plates heavily so the ridges read, then pick the edges out.",
     steps: [
-      step("Primer", P.wraithbone, "Spray, one light coat"),
-      step("Shadow", "boneShadow", "Ribs, eye sockets, under the skull"),
-      step("Base", "bone", "Two thin coats, leave the shadow in the recesses"),
-      step("Wash", P.agrax, "All over, let it pool"),
-      step("Metal", "graveRust", "Armour plates, stippled"),
-      step("Highlight", "ivory", "Skull, knuckles, sword edge"),
-      step("Glow", "glow", "Eye sockets, glazed outwards"),
+      step("Base", "flesh", "Flesh, legs and tail"),
+      step("Shade", P.druchii, "Into the flesh folds"),
+      step("Highlight", "fleshHighlight", "Raised ridges only"),
+      step("Base", "carapace", "Plates and limbs"),
+      step("Wash", "carapaceShade", "Let it pool in the recesses"),
+      step("Highlight", "carapaceEdge", "Plate edges and ridges"),
     ],
   },
   {
-    id: recipeId("ranger"), name: "Ranger cloak and leather", createdAt: day("2026-10-30"),
-    notes: "Earthy and muted, so the orange leaves on the bases do the talking.",
+    id: recipeId("membranes"), name: "Membranes, claws and blood", createdAt: day("2026-10-11"),
+    notes: "The finishing colours. Keep the blood to the very tips, or it stops looking fresh.",
     steps: [
-      step("Base", "cloak", "Cloak and hood"),
-      step("Shade", P.camoshade, "Into the folds"),
-      step("Highlight", "cloakHighlight", "Fold tops only"),
-      step("Leather", "leather", "Belts, quiver, boots"),
-      step("Shade", P.strongTone, "Leather only"),
-      step("Skin", "elfSkin", "Face and hands"),
+      step("Base", "membrane", "Wing and frill membranes"),
+      step("Shade", P.nulnOil, "Between the membrane ribs"),
+      step("Highlight", "membraneEdge", "Rib tops"),
+      step("Claws", "claw", "Claws, teeth and talons"),
+      step("Blood", "blood", "Tips only, then gloss varnish"),
     ],
   },
   {
-    id: recipeId("tank"), name: "Desert tank weathering", createdAt: day("2026-11-08"),
-    notes: "Work from clean to dirty. Seal with matt varnish before the dust so it can be wiped back.",
+    id: recipeId("bases"), name: "Deck-plate bases", createdAt: day("2026-10-05"),
+    notes: "Station decking for everything in the set, with a little hive slime where the aliens nest.",
     steps: [
-      step("Primer", P.rhinox, "Airbrush, the dark base shows through as shadow"),
-      step("Base", "hull", "Panel centres, light from above"),
-      step("Chipping", "chips", "Sponge on edges and hatches"),
-      step("Wash", P.sepia, "Panel lines only"),
-      step("Rust", "rustStreak", "Under bolts and on the tracks"),
-      step("Soot", "soot", "Exhausts and gun barrel"),
-      step("Dust", P.darkSand, "Dry-brush the tracks and lower hull"),
+      step("Base", "deckBlack", "The whole base"),
+      step("Drybrush", P.leadbelcher, "Very light, just to catch the grating"),
+      step("Rust", "rust", "Stippled patches"),
+      step("Terrain", "bulkhead", "Pillars and bulkheads"),
+      step("Terrain", "drumBlue", "Oil drums"),
+      step("Slime", "slime", "Swarm and Queen bases"),
     ],
   },
   {
-    id: recipeId("skin"), name: "Warm skin for a bust", createdAt: day("2026-11-20"),
-    notes: "Thin everything until it runs. Patience beats paint here.",
+    id: recipeId("crew"), name: "Crew uniforms", createdAt: day("2026-11-15"),
+    notes: "Each crew member in one strong colour, so they're easy to tell apart on the board.",
     steps: [
-      step("Base", "skinMid", "Two to three thin coats"),
-      step("Shade", P.druchii, "Thinned 1:1, eye sockets and under the jaw"),
-      step("Blush", "blush", "Cheeks, nose and ears"),
-      step("Highlight", P.kislev, "Brow, nose bridge, cheekbones"),
-      step("Final highlight", P.ivory, "Tiny dots on the highest points"),
+      step("Armour", "marineGreen", "The soldier"),
+      step("Jumpsuit", "hazardOrange", "The engineer"),
+      step("Jacket", P.mephiston, "The red jacket"),
+      step("Denim", P.alaitoc, "Jeans and the blue jacket"),
+      step("Skin", P.kislev, "Faces and hands"),
+      step("Wash", P.strongTone, "All over, thinned"),
     ],
   },
 ];
 
-// ---------- Progress photos ----------
-// Small drawn PNGs (a model on its base, or a tank) at each stage, so the sample stays light.
-function crc32(buffer) {
-  let crc = ~0;
-  for (const byte of buffer) {
-    crc ^= byte;
-    for (let k = 0; k < 8; k += 1) crc = (crc >>> 1) ^ (0xedb88320 & -(crc & 1));
-  }
-  return ~crc >>> 0;
-}
-function png(width, height, pixel) {
-  const raw = Buffer.alloc((width * 3 + 1) * height);
-  for (let y = 0; y < height; y += 1) {
-    raw[y * (width * 3 + 1)] = 0;
-    for (let x = 0; x < width; x += 1) {
-      const [r, g, b] = pixel(x, y);
-      const at = y * (width * 3 + 1) + 1 + x * 3;
-      raw[at] = r; raw[at + 1] = g; raw[at + 2] = b;
-    }
-  }
-  const chunk = (type, data) => {
-    const body = Buffer.concat([Buffer.from(type), data]);
-    const length = Buffer.alloc(4); length.writeUInt32BE(data.length);
-    const crc = Buffer.alloc(4); crc.writeUInt32BE(crc32(body));
-    return Buffer.concat([length, body, crc]);
-  };
-  const header = Buffer.alloc(13);
-  header.writeUInt32BE(width, 0); header.writeUInt32BE(height, 4);
-  header[8] = 8; header[9] = 2; header[10] = 0; header[11] = 0; header[12] = 0;
-  const file = Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk("IHDR", header), chunk("IDAT", zlib.deflateSync(raw, { level: 9 })), chunk("IEND", Buffer.alloc(0))]);
-  return `data:image/png;base64,${file.toString("base64")}`;
-}
-const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
-const inEllipse = (x, y, cx, cy, rx, ry) => ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1;
+// ---------- Projects and their photos ----------
+const photosDir = path.join(root, "scripts/sample-photos");
+const jpeg = (file) => `data:image/jpeg;base64,${fs.readFileSync(path.join(photosDir, file)).toString("base64")}`;
+const photo = (key, file, caption, date, hour) => ({ id: id(`photo:${key}`), caption, addedAt: day(date, hour), image: jpeg(file) });
 
-/** A figure on a round base: background, base, legs/robe, body, head, a weapon and optional glowing eyes. */
-function figure({ bg, base, robe, body, head, weapon, eyes }) {
-  return png(160, 160, (x, y) => {
-    if (eyes && (inEllipse(x, y, 73, 44, 3, 3) || inEllipse(x, y, 87, 44, 3, 3))) return rgb(eyes);
-    if (inEllipse(x, y, 80, 46, 15, 16)) return rgb(head);
-    if (weapon && x >= 112 && x <= 116 && y >= 30 && y <= 112) return rgb(weapon);
-    if (x >= 60 && x <= 100 && y >= 62 && y <= 98) return rgb(body);
-    if (x >= 52 && x <= 108 && y >= 96 && y <= 124 && Math.abs(x - 80) <= 22 + (y - 96) * 0.25) return rgb(robe);
-    if (inEllipse(x, y, 80, 130, 46, 14)) return rgb(base);
-    return rgb(bg);
-  });
-}
-/** A tank from the side: hull, turret, barrel, tracks. */
-function tank({ bg, hull, track, barrel }) {
-  return png(160, 160, (x, y) => {
-    if (x >= 98 && x <= 146 && y >= 58 && y <= 64) return rgb(barrel);
-    if (inEllipse(x, y, 82, 64, 24, 14) && y <= 70) return rgb(hull);
-    if (x >= 24 && x <= 136 && y >= 70 && y <= 100) return rgb(hull);
-    if (inEllipse(x, y, 80, 110, 60, 13)) return rgb(track);
-    return rgb(bg);
-  });
-}
-
-const mat = "#2e5e4e";
-const photoId = (label) => id(`photo:${label}`);
+const crewFront = photo("crew-front", "07-crew-front.jpg", "The crew, front", "2026-11-22", 19);
 const projects = [
   {
-    id: id("project:legion"), name: "Barrow-king's legion", createdAt: day("2026-10-12"),
-    notes: "Twenty skeleton warriors and their king for a narrative campaign. Bases: cracked earth with autumn leaves.",
-    recipeIds: [recipeId("skeleton")], mixIds: [mixId.bronze, mixId.tombShadow, mixId.leaf],
+    id: id("project:adults"), name: "Carnomorph adults", createdAt: day("2026-10-08"),
+    notes: "The eight adults from the box, two of each pose. Same scheme on all of them, so they read as one brood.",
+    recipeIds: [recipeId("carnomorph"), recipeId("membranes"), recipeId("bases")], mixIds: [mixId.bulkhead, mixId.drumBlue],
     photos: [
-      { id: photoId("legion-1"), caption: "Primed in Wraithbone", addedAt: day("2026-10-16", 19), image: figure({ bg: mat, base: "#cfc7ae", robe: "#d6ccae", body: "#dbd1b2", head: "#dbd1b2", weapon: "#cfc7ae" }) },
-      { id: photoId("legion-2"), caption: "Bone, rust and robes done", addedAt: day("2026-10-22", 20), image: figure({ bg: mat, base: "#5a4a32", robe: "#14241a", body: "#7a3e1c", head: "#cdbf98", weapon: "#8b6a44" }) },
-      { id: photoId("legion-3"), caption: "First glowing eyes", addedAt: day("2026-10-26", 21), image: figure({ bg: mat, base: "#6b5536", robe: "#1d3324", body: "#7a3e1c", head: "#e8e2c4", weapon: "#8b6a44", eyes: "#6fd08a" }) },
-      // The newest work in the sample, so a fresh import opens on this project's photo.
-      { id: photoId("legion-4"), caption: "The Barrow-king himself", addedAt: day("2026-11-28", 20), image: figure({ bg: mat, base: "#6b5536", robe: "#14241a", body: "#8b6a44", head: "#e8e2c4", weapon: "#c4953f", eyes: "#6fd08a" }) },
-    ],
-    // The look being aimed for. No cover is pinned, so the app picks one of the photos at random.
-    references: [
-      { id: photoId("legion-ref-1"), caption: "Box art: the Barrow-king", addedAt: day("2026-10-12", 9), image: figure({ bg: "#1c2420", base: "#3b2f22", robe: "#0f1a13", body: "#7a5a34", head: "#efe8cf", weapon: "#d8b04a", eyes: "#8ef0a8" }) },
+      photo("adults-1", "02-adults-standing.jpg", "First pair, on the egg rocks", "2026-10-20", 20),
+      photo("adults-2", "01-adults-crouching.jpg", "Crouching pair", "2026-10-23", 21),
+      photo("adults-3", "03-adults-pillars.jpg", "Climbing the bulkhead pillars", "2026-10-27", 20),
+      photo("adults-4", "04-adults-drums.jpg", "On the oil drums", "2026-10-30", 19),
     ],
   },
   {
-    id: id("project:rangers"), name: "Thornwood rangers", createdAt: day("2026-10-27"),
-    notes: "Ten elven rangers for skirmish games. Same autumn bases as the legion, so they share a table.",
-    recipeIds: [recipeId("ranger")], mixIds: [mixId.leaf],
+    id: id("project:brutes"), name: "Carnomorph brutes", createdAt: day("2026-11-02"),
+    notes: "The two big ones. A browner hide, but the same bone, membranes and claws as the adults.",
+    recipeIds: [recipeId("carnomorph"), recipeId("membranes"), recipeId("bases")], mixIds: [mixId.bruteHide],
+    photos: [photo("brutes-1", "05-brutes.jpg", "Both brutes finished", "2026-11-08", 20)],
+    // A finished adult, kept to hand so the brutes' bone and claws match.
+    references: [photo("brutes-ref-1", "02-adults-standing.jpg", "Match the adults' bone and claws", "2026-11-02", 9)],
+  },
+  {
+    id: id("project:swarm"), name: "The swarm", createdAt: day("2026-11-09"),
+    notes: "The small ones: three winged and four crawlers, on slime-covered decking.",
+    recipeIds: [recipeId("membranes"), recipeId("bases")], mixIds: [mixId.carapace, mixId.flesh, mixId.slime],
     photos: [
-      { id: photoId("rangers-1"), caption: "Cloaks blocked in", addedAt: day("2026-11-01", 18), image: figure({ bg: mat, base: "#8a8a86", robe: "#2f4a26", body: "#2f4a26", head: "#9a9a96", weapon: "#8a8a86" }) },
-      { id: photoId("rangers-2"), caption: "First squad finished, bases next", addedAt: day("2026-11-04", 20), image: figure({ bg: mat, base: "#e08a2a", robe: "#2f4a26", body: "#5a3220", head: "#d9a77e", weapon: "#5a3220" }) },
+      photo("swarm-1", "08-swarm-winged.jpg", "The winged three", "2026-11-12", 20),
+      photo("swarm-2", "09-swarm-small.jpg", "The crawlers, from behind", "2026-11-13", 21),
     ],
   },
   {
-    id: id("project:tank"), name: "Dune-crawler tank", createdAt: day("2026-11-05"),
-    notes: "One big model to practise weathering on before the rest of the desert company.",
-    recipeIds: [recipeId("tank")], mixIds: [],
+    id: id("project:crew"), name: "Lockdown crew", createdAt: day("2026-11-14"),
+    notes: "The six playable characters. Bright uniforms against the dark station.",
+    recipeIds: [recipeId("crew"), recipeId("bases")], mixIds: [],
+    photos: [crewFront, photo("crew-back", "06-crew-back.jpg", "The crew, back", "2026-11-22", 20)],
+    // The front view is pinned as the cover; the other projects pick one of their photos at random.
+    coverPhotoId: crewFront.id,
+  },
+  {
+    id: id("project:queen"), name: "The Carnomorph Queen", createdAt: day("2026-11-20"),
+    notes: "The centrepiece, on her egg clutch. Greyer carapace so she stands apart from the brood.",
+    recipeIds: [recipeId("carnomorph"), recipeId("membranes"), recipeId("bases")], mixIds: [mixId.queenCarapace, mixId.slime],
+    // The newest work in the sample, so a fresh import opens on this project.
     photos: [
-      { id: photoId("tank-1"), caption: "Hull airbrushed, chipping started", addedAt: day("2026-11-09", 17), image: tank({ bg: mat, hull: "#c69a5a", track: "#3c2620", barrel: "#2b2d2e" }) },
-    ],
-    references: [
-      { id: photoId("tank-ref-1"), caption: "A weathered desert hull to match", addedAt: day("2026-11-05", 11), image: tank({ bg: "#d9c9a3", hull: "#b48a4e", track: "#4a3324", barrel: "#3a3a36" }) },
+      photo("queen-1", "10-queen-front.jpg", "The Queen, front", "2026-11-29", 20),
+      photo("queen-2", "11-queen-side.jpg", "From the side: the egg clutch", "2026-11-29", 21),
     ],
   },
 ];
 
 // ---------- My paints ----------
-// On the shelf, running low and on the wishlist. Dark Rust and Pink Horror are used but not owned,
-// so the shopping list also shows paints missing from the shelf.
+// On the shelf, running low and on the wishlist. Fire Dragon Bright and Fenrisian Grey are used but
+// not owned, so the shopping list also shows paints missing from the shelf.
 const shelf = [
-  [P.wraithbone, "have"], [P.zandri, "have"], [P.rhinox, "have"], [P.skrag, "low"], [P.abaddon, "have"],
-  [P.caliban, "have"], [P.moot, "have"], [P.whiteScar, "low"], [P.castellan, "have"], [P.deathGuard, "have"],
-  [P.skull, "have"], [P.mournfang, "have"], [P.averland, "have"], [P.trollSlayer, "have"], [P.kislev, "have"],
-  [P.cadian, "low"], [P.balthasar, "have"], [P.drab, "have"], [P.agrax, "have"], [P.camoshade, "want"],
-  [P.druchii, "have"], [P.sepia, "have"], [P.mechGrey, "have"], [P.tesseract, "want"], [P.furBrown, "have"],
-  [P.strongTone, "have"], [P.iraqiSand, "have"], [P.desertYellow, "have"], [P.darkSand, "want"], [P.ivory, "low"],
+  [P.ushabti, "low"], [P.skull, "have"], [P.deathGuard, "have"], [P.wraithbone, "have"], [P.adminGrey, "have"],
+  [P.naggaroth, "have"], [P.daemonette, "have"], [P.slaanesh, "want"], [P.whiteScar, "low"], [P.rhinox, "have"],
+  [P.khorne, "have"], [P.pinkHorror, "have"], [P.evilSunz, "low"], [P.abaddon, "have"], [P.mechGrey, "have"],
+  [P.trollSlayer, "have"], [P.skrag, "have"], [P.moot, "have"], [P.averland, "have"], [P.calgar, "have"],
+  [P.kantor, "have"], [P.warpstone, "have"], [P.druchii, "have"], [P.nulnOil, "have"], [P.leadbelcher, "have"],
+  [P.mephiston, "have"], [P.alaitoc, "have"], [P.kislev, "have"], [P.strongTone, "have"], [P.ivory, "low"],
+  [P.ironbreaker, "want"], [P.xereus, "want"],
 ];
 const paints = shelf.map(([p, status]) => ({
   id: id(`paint:${p.brand}:${p.name}`), name: p.name, brand: p.brand, ...(p.range ? { range: p.range } : {}),
-  swatch: p.swatch, status, createdAt: day("2026-10-10"),
+  swatch: p.swatch, status, createdAt: day("2026-10-01"),
 }));
 
-const archive = { app: "the-colour-archive", version: 2, exportedAt: day("2026-12-02", 9), mixes, collections, recipes, projects, paints };
+const archive = { app: "the-colour-archive", version: 2, exportedAt: day("2026-12-07", 9), mixes, collections, recipes, projects, paints };
 fs.writeFileSync(path.join(root, "sample-archive.json"), `${JSON.stringify(archive, null, 2)}\n`);
-console.log(`mixes ${mixes.length}, collections ${collections.length}, recipes ${recipes.length}, projects ${projects.length} (photos ${projects.reduce((n, p) => n + p.photos.length, 0)}), paints ${paints.length}`);
+const photoCount = projects.reduce((n, p) => n + p.photos.length, 0);
+const referenceCount = projects.reduce((n, p) => n + (p.references?.length ?? 0), 0);
+console.log(`mixes ${mixes.length}, collections ${collections.length}, recipes ${recipes.length}, projects ${projects.length} (photos ${photoCount}, references ${referenceCount}), paints ${paints.length}, ${Math.round(fs.statSync(path.join(root, "sample-archive.json")).size / 1024)} KB`);
