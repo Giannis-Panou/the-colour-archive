@@ -1,6 +1,6 @@
 # The Colour Archive
 
-A personal archive for miniature paint mixes. Record the paints and drop ratios behind each colour, attach a photo of the result, pick the exact swatch from that photo, group mixes into collections, and share them with a link. Build whole paint schemes as step-by-step recipes, follow models and armies as projects with progress photos, and keep a list of the paints you own so the app can tell you what to buy.
+A personal archive for miniature paint mixes. Record the paints and drop ratios behind each colour, attach a photo of the result, pick the exact swatch from that photo, group mixes into collections, and share them with a link. Build whole paint schemes as step-by-step recipes, follow models and armies as projects with progress photos and reference images, and keep a list of the paints you own so the app can tell you what to buy.
 
 The home page puts it all on one desk: the project you were working on, your latest colours, recipes, collections and what's running low. It comes in three looks (Workbench, Lamplight and Atelier), each in light and dark.
 
@@ -14,6 +14,7 @@ It works straight away in the browser with no account, and can be installed as a
 - **Reference images:** each project now has a **Reference images** section for the look you're aiming for: box art, a model you admire, a colour scheme. It works like the progress photos, with up to 12 of each.
 - **Pick the project's cover:** the pin on any photo or reference image makes it the picture that stands for the project on the projects list and the home page. With nothing pinned, one of the progress photos is picked at random (and labelled **Random cover**), so the project still has a face.
 - **A sample with real photos:** the sample archive is now a painted *Nemesis: Lockdown* set (the Carnomorph aliens, their Queen and the crew), with photos of the finished models and mixes and recipes taken from their colours.
+- **New screenshots:** every screenshot below is retaken from that sample, including a project with a reference image and the window for adding several photos at once. *Match a colour* is shown picking a colour from a photo of the Queen.
 
 Signed-in users need two new columns on the projects table. To add them, run [`supabase/schema.sql`](supabase/schema.sql) again (see [Connecting Supabase](#connecting-supabase-for-accounts-sync-and-short-links)). Until then, everything else keeps working, and adding a reference image or pinning a cover says the database needs updating.
 
@@ -71,12 +72,14 @@ Signed-in users need the paints' new `range` column. To add it, run [`supabase/s
 | **Mix details** — the full recipe, notes, and every collection, recipe and project that uses it | **Match a colour** — sample a reference photo and see your closest mixes, ranked by how alike they look |
 | ![Collections: each card shows the colours of the mixes inside](docs/screenshots/collections.jpg) | ![Recipes: step-by-step paint schemes from primer to varnish](docs/screenshots/recipes.jpg) |
 | **Collections** — mixes grouped for an army, a scheme or a commission | **Recipes** — whole schemes, step by step, using mixes or single paints |
-| ![A project with its progress photos and the recipe it uses](docs/screenshots/project.jpg) | ![A brand's paints as colour circles, grouped by range, each with a status dot](docs/screenshots/paints.jpg) |
-| **Projects** — the recipes for a model or army, with progress photos | **My paints** — each paint as its colour, grouped by range, with a dot for its status |
-| ![The shopping list: paints running low, on the wishlist, or missing from the shelf](docs/screenshots/shopping-list.jpg) | ![The home page in Workbench's dark mode](docs/screenshots/theme-workbench-dark.jpg) |
-| **Shopping list** — worked out from My paints and the paints your mixes need | **Workbench at night** — dark mode follows the device, or set it yourself |
-| ![The home page in the Lamplight theme, dark](docs/screenshots/theme-lamplight.jpg) | ![The home page in the Atelier theme, light](docs/screenshots/theme-atelier.jpg) |
-| **Lamplight** — gold leaf and blood red under a desk lamp (shown dark) | **Atelier** — parchment, oxblood and brass (shown light) |
+| ![A project with a progress photo, labelled as the random cover, and a reference image below](docs/screenshots/project.jpg) | ![Adding three photos at once, each with its own caption](docs/screenshots/add-photos.jpg) |
+| **Projects** — progress photos and reference images, with any of them pinned as the cover | **Several photos at once** — each with its own caption, and any can be left out |
+| ![A brand's paints as colour circles, grouped by range, each with a status dot](docs/screenshots/paints.jpg) | ![The shopping list: paints running low, on the wishlist, or missing from the shelf](docs/screenshots/shopping-list.jpg) |
+| **My paints** — each paint as its colour, grouped by range, with a dot for its status | **Shopping list** — worked out from My paints and the paints your mixes need |
+| ![The home page in Workbench's dark mode](docs/screenshots/theme-workbench-dark.jpg) | ![The home page in the Lamplight theme, dark](docs/screenshots/theme-lamplight.jpg) |
+| **Workbench at night** — dark mode follows the device, or set it yourself | **Lamplight** — gold leaf and blood red under a desk lamp (shown dark) |
+| ![The home page in the Atelier theme, light](docs/screenshots/theme-atelier.jpg) | |
+| **Atelier** — parchment, oxblood and brass (shown light) | |
 
 On a phone, the sections become bottom tabs:
 

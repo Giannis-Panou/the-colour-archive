@@ -94,10 +94,28 @@ async function go(page, url, ready) {
   await go(page, "/recipes", ".recipe-card");
   await shot(page, "recipes");
 
+  // A project with a progress photo and a reference image side by side.
   await go(page, "/projects", ".project-card");
-  await page.locator(".project-card", { hasText: "Carnomorph adults" }).click();
-  await page.locator(".progress-photo img").first().waitFor();
+  await page.locator(".project-card", { hasText: "Carnomorph brutes" }).click();
+  await page.locator(".reference-section .progress-photo img").first().waitFor();
+  await page.evaluate(() => window.scrollTo(0, 170));
   await shot(page, "project");
+
+  // Several photos chosen at once, each with its own caption.
+  if (!only || only === "add-photos") {
+    await go(page, "/projects", ".project-card");
+    await page.locator(".project-card", { hasText: "The swarm" }).click();
+    await page.locator('.progress-section input[type="file"]').setInputFiles([
+      "scripts/sample-photos/02-adults-standing.jpg", "scripts/sample-photos/03-adults-pillars.jpg", "scripts/sample-photos/04-adults-drums.jpg",
+    ]);
+    const dialog = page.getByRole("dialog", { name: "Add 3 photos" });
+    await dialog.getByLabel("Caption for photo 1").fill("Highlights done");
+    await dialog.getByLabel("Caption for photo 2").fill("Bases rusted");
+    await settle(page);
+    await page.screenshot({ path: `${OUT}/add-photos.jpg`, type: "jpeg", quality: 86 });
+    console.log("saved add-photos");
+    await page.keyboard.press("Escape");
+  }
 
   await go(page, "/paints?brand=Citadel", ".paint-card");
   await shot(page, "paints");
