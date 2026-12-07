@@ -8,11 +8,13 @@ import type { ArchiveStore } from "./types";
 
 // Mixes, collections, recipes, projects, paints and photos in Supabase. Cloud mixes carry imagePath,
 // the photo's location in the private mix-photos bucket; their `image` is a temporary signed link to
-// that photo. Project photos work the same way.
+// that photo. Project photos and reference images work the same way.
 
 const BUCKET = "mix-photos";
 const PHOTO_LINK_SECONDS = 60 * 60 * 24; // refreshed every time the archive loads
 const SCHEMA_WARNING = "Recipes, projects and My paints need a database update. Run the latest supabase/schema.sql in your Supabase project.";
+/** Reference images and a chosen cover came in a later update to the projects table. */
+const PROJECT_EXTRAS_WARNING = "Reference images and choosing a project's cover need a database update. Run the latest supabase/schema.sql in your Supabase project.";
 
 interface MixRow {
   id: string;
@@ -35,6 +37,9 @@ interface ProjectRow {
   recipe_ids: string[] | null;
   mix_ids: string[] | null;
   photos: PhotoEntry[] | null;
+  /** Added in a later update: missing on a database that hasn't had it. */
+  reference_photos?: PhotoEntry[] | null;
+  cover_photo_id?: string | null;
   created_at: string;
 }
 
@@ -99,19 +104,25 @@ const toRecipe = (row: RecipeRow): Recipe => ({
 });
 const stepRows = (steps: RecipeStep[]) => steps.map(({ role, mixId, paint, note }) => ({ role, mixId, paint, note }));
 
+const toPhotos = (entries: PhotoEntry[] | null | undefined, links: Record<string, string | undefined>): ProjectPhoto[] =>
+  (Array.isArray(entries) ? entries : []).map((photo) => ({
+    id: photo.id,
+    image: links[photo.path] || "",
+    path: photo.path,
+    caption: photo.caption,
+    addedAt: photo.added_at,
+  }));
+const entryPaths = (entries: PhotoEntry[] | null | undefined) => (Array.isArray(entries) ? entries.map((photo) => photo.path) : []);
+
 const toProject = (row: ProjectRow, links: Record<string, string | undefined>): Project => ({
   id: row.id,
   name: row.name,
   notes: row.notes,
   recipeIds: Array.isArray(row.recipe_ids) ? row.recipe_ids : [],
   mixIds: Array.isArray(row.mix_ids) ? row.mix_ids : [],
-  photos: (Array.isArray(row.photos) ? row.photos : []).map((photo) => ({
-    id: photo.id,
-    image: links[photo.path] || "",
-    path: photo.path,
-    caption: photo.caption,
-    addedAt: photo.added_at,
-  })),
+  photos: toPhotos(row.photos, links),
+  references: toPhotos(row.reference_photos, links),
+  coverPhotoId: row.cover_photo_id ?? null,
   createdAt: row.created_at,
 });
 const photoEntries = (photos: ProjectPhoto[]): PhotoEntry[] => photos.flatMap((photo) => (photo.path
@@ -185,7 +196,7 @@ export function createCloudStore(userId: string, client: SupabaseClient = requir
       optionalRows<RecipeRow>("recipes", "Your recipes could not be loaded."),
       optionalRows<ProjectRow>("projects", "Your projects could not be loaded."),
     ]);
-    const projectPhotoPaths = projectRows.rows.flatMap((row) => (Array.isArray(row.photos) ? row.photos.map((photo) => photo.path) : []));
+    const projectPhotoPaths = projectRows.rows.flatMap((row) => [...entryPaths(row.photos), ...entryPaths(row.reference_photos)]);
     const links = await photoLinks([...mixRows.flatMap((row) => (row.image_path ? [row.image_path] : [])), ...projectPhotoPaths]);
     const mixIdsByCollection = new Map<string, string[]>();
     for (const link of linkRows) mixIdsByCollection.set(link.collection_id, [...(mixIdsByCollection.get(link.collection_id) || []), link.mix_id]);
@@ -214,11 +225,32 @@ export function createCloudStore(userId: string, client: SupabaseClient = requir
     await removePhotos(files.map((file) => `${userId}/${file.name}`));
   }
 
-  async function writeProjectPhotos(project: Project, nextPhotos: ProjectPhoto[], message: string): Promise<Project> {
+  /**
+   * Saves a project's photos, reference images or cover, whichever are given. The images' links are
+   * already on screen, so the lists come back as given rather than signed again.
+   */
+  async function writeProject(project: Project, next: { photos?: ProjectPhoto[]; references?: ProjectPhoto[]; coverPhotoId?: string | null }, message: string): Promise<Project> {
     requireIds([project.id], message);
-    const result = await client.from("projects").update({ photos: photoEntries(nextPhotos) }).eq("id", project.id).select().single();
-    if (result.error) fail(message, result.error);
-    return { ...toProject(result.data as ProjectRow, {}), photos: nextPhotos };
+    const update: Record<string, unknown> = {};
+    if (next.photos) update.photos = photoEntries(next.photos);
+    if (next.references) update.reference_photos = photoEntries(next.references);
+    if (next.coverPhotoId !== undefined) update.cover_photo_id = next.coverPhotoId;
+    const result = await client.from("projects").update(update).eq("id", project.id).select().single();
+    if (result.error) {
+      const usesNewColumns = "reference_photos" in update || "cover_photo_id" in update;
+      if (usesNewColumns && isMissingSchema(result.error)) throw new StoreError(PROJECT_EXTRAS_WARNING);
+      fail(message, result.error);
+    }
+    const saved = toProject(result.data as ProjectRow, {});
+    return { ...saved, photos: next.photos ?? project.photos, references: next.references ?? project.references ?? [] };
+  }
+
+  /** Whether the projects table has the later columns for reference images and the cover. */
+  let projectExtras: Promise<boolean> | null = null;
+  function hasProjectExtras(): Promise<boolean> {
+    projectExtras ??= Promise.resolve(client.from("projects").select("reference_photos, cover_photo_id").limit(1))
+      .then((result) => !(result.error && isMissingSchema(result.error)));
+    return projectExtras;
   }
 
   return {
@@ -338,34 +370,56 @@ export function createCloudStore(userId: string, client: SupabaseClient = requir
         : await client.from("projects").insert({ ...row, photos: [] }).select().single();
       if (result.error) fail(message, result.error);
       // The photos' links are already on screen; keep them rather than signing them again.
-      return { ...toProject(result.data as ProjectRow, {}), photos: existing?.photos || [] };
+      return { ...toProject(result.data as ProjectRow, {}), photos: existing?.photos || [], references: existing?.references || [] };
     },
 
     async deleteProject(project) {
       requireIds([project.id], "The project could not be deleted.");
       const result = await client.from("projects").delete().eq("id", project.id);
       if (result.error) fail("The project could not be deleted.", result.error);
-      await removePhotos(project.photos.map((photo) => photo.path));
+      await removePhotos([...project.photos, ...(project.references ?? [])].map((photo) => photo.path));
     },
 
-    async addProjectPhoto(project, image, caption) {
-      const path = await uploadPhoto(`project-${project.id}`, image);
-      const photo: ProjectPhoto = { id: crypto.randomUUID(), image: "", path, caption, addedAt: new Date().toISOString() };
+    async addProjectPhotos(project, photos, kind) {
+      const message = photos.length === 1 ? "The photo could not be saved." : "The photos could not be saved.";
+      // Reference images need the later columns; say so before uploading anything.
+      if (kind === "reference" && !(await hasProjectExtras())) throw new StoreError(PROJECT_EXTRAS_WARNING);
+      const uploaded: string[] = [];
       try {
-        const saved = await writeProjectPhotos(project, [...project.photos, photo], "The photo could not be saved.");
-        const links = await photoLinks([path]);
-        return { ...saved, photos: saved.photos.map((item) => (item.id === photo.id ? { ...item, image: links[path] || image } : item)) };
+        const added: ProjectPhoto[] = [];
+        for (const { image, caption } of photos) {
+          const path = await uploadPhoto(`project-${project.id}`, image);
+          uploaded.push(path);
+          added.push({ id: crypto.randomUUID(), image, path, caption, addedAt: new Date().toISOString() });
+        }
+        const saved = kind === "progress"
+          ? await writeProject(project, { photos: [...project.photos, ...added] }, message)
+          : await writeProject(project, { references: [...(project.references ?? []), ...added] }, message);
+        // Show the stored copies, signed, falling back to the prepared image if signing fails.
+        const links = await photoLinks(uploaded);
+        const withLinks = (list: ProjectPhoto[]) => list.map((item) => (item.path && uploaded.includes(item.path) ? { ...item, image: links[item.path] || item.image } : item));
+        return { ...saved, photos: withLinks(saved.photos), references: withLinks(saved.references ?? []) };
       } catch (error) {
-        await removePhotos([path]);
+        await removePhotos(uploaded);
         throw error;
       }
     },
 
     async removeProjectPhoto(project, photoId) {
-      const removed = project.photos.find((photo) => photo.id === photoId);
-      const saved = await writeProjectPhotos(project, project.photos.filter((photo) => photo.id !== photoId), "The photo could not be removed.");
+      const references = project.references ?? [];
+      const removed = [...project.photos, ...references].find((photo) => photo.id === photoId);
+      const inReferences = references.some((photo) => photo.id === photoId);
+      const saved = await writeProject(project, {
+        ...(inReferences ? { references: references.filter((photo) => photo.id !== photoId) } : { photos: project.photos.filter((photo) => photo.id !== photoId) }),
+        // Removing the cover sends the project back to a random one.
+        ...(project.coverPhotoId === photoId ? { coverPhotoId: null } : {}),
+      }, "The photo could not be removed.");
       await removePhotos([removed?.path]);
       return saved;
+    },
+
+    async setProjectCover(project, photoId) {
+      return writeProject(project, { coverPhotoId: photoId }, "The cover could not be saved.");
     },
 
     async savePaint(values, existing) {
@@ -514,17 +568,24 @@ export function createCloudStore(userId: string, client: SupabaseClient = requir
       const projectUploads: string[] = [];
       try {
         const projectRows: Record<string, unknown>[] = [];
-        for (const project of archive.projects) {
-          const id = await cloudId("project", project.id, existing.projects);
-          if (existing.projects.has(id)) continue;
-          existing.projects.add(id);
+        // A database without the later columns still takes the projects, without references or cover.
+        const extras = archive.projects.some((project) => project.references?.length || project.coverPhotoId) && await hasProjectExtras();
+        const upload = async (id: string, photos: ProjectPhoto[]) => {
           const entries: PhotoEntry[] = [];
-          for (const photo of project.photos) {
+          for (const photo of photos) {
             if (!photo.image.startsWith("data:")) continue;
             const path = await uploadPhoto(`project-${id}`, photo.image);
             projectUploads.push(path);
             entries.push({ id: photo.id, path, caption: photo.caption, added_at: photo.addedAt });
           }
+          return entries;
+        };
+        for (const project of archive.projects) {
+          const id = await cloudId("project", project.id, existing.projects);
+          if (existing.projects.has(id)) continue;
+          existing.projects.add(id);
+          const entries = await upload(id, project.photos);
+          const references = extras ? await upload(id, project.references ?? []) : [];
           projectRows.push({
             id,
             name: project.name,
@@ -532,6 +593,7 @@ export function createCloudStore(userId: string, client: SupabaseClient = requir
             recipe_ids: project.recipeIds.flatMap((recipeId) => recipeIdMap.get(recipeId) ?? []),
             mix_ids: project.mixIds.flatMap((mixId) => idMap.get(mixId) ?? []),
             photos: entries,
+            ...(extras ? { reference_photos: references, cover_photo_id: project.coverPhotoId ?? null } : {}),
             created_at: project.createdAt,
           });
         }
@@ -558,6 +620,7 @@ export function createCloudStore(userId: string, client: SupabaseClient = requir
         projects: await Promise.all(archive.projects.map(async (project) => ({
           ...project,
           photos: await Promise.all(project.photos.map(async (photo) => ({ ...photo, image: await embed(photo.image) }))),
+          references: await Promise.all((project.references ?? []).map(async (photo) => ({ ...photo, image: await embed(photo.image) }))),
         }))),
       };
     },

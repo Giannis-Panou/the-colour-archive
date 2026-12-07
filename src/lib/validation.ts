@@ -79,7 +79,13 @@ export function isValidRecipe(recipe: unknown): recipe is Recipe {
       && typeof step.note === "string");
 }
 
-/** Project photos in browser storage and backups are embedded data URLs. */
+/** Project photos and reference images in browser storage and backups are embedded data URLs. */
+const isPhotoList = (value: unknown) => Array.isArray(value) && value.every((photo) => isRecord(photo)
+  && isId(photo.id)
+  && typeof photo.image === "string" && isDataImage(photo.image)
+  && typeof photo.caption === "string"
+  && isDate(photo.addedAt));
+
 export function isValidProject(project: unknown): project is Project {
   return isRecord(project)
     && isId(project.id)
@@ -88,12 +94,10 @@ export function isValidProject(project: unknown): project is Project {
     && isDate(project.createdAt)
     && isStringList(project.recipeIds)
     && isStringList(project.mixIds)
-    && Array.isArray(project.photos)
-    && project.photos.every((photo) => isRecord(photo)
-      && isId(photo.id)
-      && typeof photo.image === "string" && isDataImage(photo.image)
-      && typeof photo.caption === "string"
-      && isDate(photo.addedAt));
+    && isPhotoList(project.photos)
+    // Reference images and the chosen cover came later, so older backups don't have them.
+    && (project.references === undefined || isPhotoList(project.references))
+    && (project.coverPhotoId === undefined || project.coverPhotoId === null || isId(project.coverPhotoId));
 }
 
 /** The key two paint entries share when they're the same paint: brand and name, ignoring case and spacing. */

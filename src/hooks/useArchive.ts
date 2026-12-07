@@ -2,13 +2,13 @@ import type { User } from "@supabase/supabase-js";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type {
   Archive, Collection, CollectionInput, ImportMode, ImportResult, Mix, MixInput,
-  OwnedPaint, PaintInput, Project, ProjectInput, Recipe, RecipeInput,
+  OwnedPaint, PaintInput, Project, ProjectImageKind, ProjectInput, Recipe, RecipeInput,
 } from "../types";
 import { emptyArchive } from "../lib/archive";
 import { describeStoreError } from "../lib/errors";
 import { createCloudStore } from "../lib/stores/cloudStore";
 import { localStore, readLocalArchive } from "../lib/stores/localStore";
-import type { ArchiveStore } from "../lib/stores/types";
+import type { ArchiveStore, NewProjectPhoto } from "../lib/stores/types";
 
 const EMPTY: Archive = emptyArchive();
 
@@ -38,7 +38,7 @@ export interface HiddenItems {
   recipes?: string[];
   projects?: string[];
   paints?: string[];
-  /** Project photos. */
+  /** Project photos and reference images. */
   photos?: string[];
 }
 
@@ -68,7 +68,11 @@ function withoutHidden(archive: Archive, pending: PendingDelete[]): Archive {
     recipes: archive.recipes.filter((recipe) => !recipes.has(recipe.id)),
     projects: archive.projects
       .filter((project) => !projects.has(project.id))
-      .map((project) => (photos.size ? { ...project, photos: project.photos.filter((photo) => !photos.has(photo.id)) } : project)),
+      .map((project) => (photos.size ? {
+        ...project,
+        photos: project.photos.filter((photo) => !photos.has(photo.id)),
+        ...(project.references ? { references: project.references.filter((photo) => !photos.has(photo.id)) } : {}),
+      } : project)),
     paints: archive.paints.filter((paint) => !paints.has(paint.id)),
   };
 }
@@ -238,10 +242,13 @@ export function useArchive({ user, authReady, startsSignedIn }: Options) {
     () => store.saveProject(values, existing), "This project couldn't be saved. Try again in a moment."), [saveInto, store]);
   const deleteProject = useCallback((project: Project) => removeFrom("projects", project.id,
     () => store.deleteProject(project), "This project couldn't be deleted. Try again in a moment."), [removeFrom, store]);
-  const addProjectPhoto = useCallback((project: Project, image: string, caption: string) => saveInto("projects",
-    () => store.addProjectPhoto(project, image, caption), "This photo couldn't be saved. Try again in a moment."), [saveInto, store]);
+  const addProjectPhotos = useCallback((project: Project, photos: NewProjectPhoto[], kind: ProjectImageKind) => saveInto("projects",
+    () => store.addProjectPhotos(project, photos, kind),
+    photos.length === 1 ? "This photo couldn't be saved. Try again in a moment." : "These photos couldn't be saved. Try again in a moment."), [saveInto, store]);
   const removeProjectPhoto = useCallback((project: Project, photoId: string) => saveInto("projects",
     () => store.removeProjectPhoto(project, photoId), "This photo couldn't be removed. Try again in a moment."), [saveInto, store]);
+  const setProjectCover = useCallback((project: Project, photoId: string | null) => saveInto("projects",
+    () => store.setProjectCover(project, photoId), "The cover couldn't be saved. Try again in a moment."), [saveInto, store]);
 
   // For deletes carried out after the Undo wait: they use the project as saved, with every photo.
   const deleteProjectById = useCallback(async (id: string) => {
@@ -339,7 +346,8 @@ export function useArchive({ user, authReady, startsSignedIn }: Options) {
     deleteRecipe,
     saveProject,
     deleteProject,
-    addProjectPhoto,
+    addProjectPhotos,
+    setProjectCover,
     removeProjectPhoto,
     deleteProjectById,
     removeProjectPhotoById,

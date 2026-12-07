@@ -6,6 +6,7 @@ import type { ArchiveApi } from "../hooks/useArchive";
 import { isArchiveEmpty } from "../lib/archive";
 import { paintsInUse, shoppingList, type PaintShelf } from "../lib/paints";
 import { mixLastUsed, projectLastUsed, recipeLastUsed, useRecentUse, type RecentUse } from "../lib/recent";
+import { projectCover } from "../lib/projects";
 import { PageBanners, PageHeading } from "../components/PageHeading";
 
 const dateFormat = new Intl.DateTimeFormat("en", { day: "numeric", month: "short" });
@@ -180,7 +181,7 @@ function Dashboard({ archive, shelf, recent, errors, notice, onViewMix, onNewMix
           {recentProjects.length ? (
             <ul className="home-projects">
               {recentProjects.map((project) => {
-                const cover = project.photos[project.photos.length - 1];
+                const cover = projectCover(project);
                 return (
                   <li key={project.id}>
                     <Link to={`/projects/${project.id}`} className="home-project">
@@ -322,7 +323,8 @@ function ContinueTile({ entry, alsoRecent, stepColors, usedIn, onViewMix }: {
     const project = entry.item;
     const latest = project.photos[project.photos.length - 1];
     kind = "PROJECT";
-    cover = latest?.image ? <img src={latest.image} alt={latest.caption || `Latest photo of ${project.name}`} /> : <Hammer size={34} />;
+    const shown = projectCover(project);
+    cover = shown?.image ? <img src={shown.image} alt={shown.caption || `Cover photo of ${project.name}`} /> : <Hammer size={34} />;
     meta = [
       plural(project.photos.length, "photo", "photos"),
       plural(project.recipeIds.length, "recipe", "recipes"),

@@ -1,22 +1,23 @@
-import { ArrowLeft, Camera, ImagePlus, LoaderCircle, Pencil, Trash2, X } from "lucide-react";
-import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent, type DragEvent } from "react";
+import { ArrowLeft, LoaderCircle, Pencil, Trash2, X } from "lucide-react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, Navigate, useNavigate, useParams } from "react-router";
-import type { Mix, ProjectInput, ProjectPhoto } from "../types";
+import type { Mix, Project, ProjectImageKind, ProjectInput, ProjectPhoto } from "../types";
 import type { ArchiveApi } from "../hooks/useArchive";
+import type { NewProjectPhoto } from "../lib/stores/types";
 import type { PaintRef, PaintShelf } from "../lib/paints";
 import { preparePhoto } from "../lib/images";
 import { markProjectUsed } from "../lib/recent";
-import { draggingFiles, hasTouchCamera, imageFromTransfer, pastedImage } from "../lib/photoInput";
+import { chosenCover, imagesOf, MAX_PROJECT_PHOTOS, projectCover } from "../lib/projects";
+import { hasTouchCamera, pastedImages } from "../lib/photoInput";
 import { Modal } from "../components/Modal";
 import { PageBanners, PageHeading } from "../components/PageHeading";
 import { PhotoDialog } from "../components/projects/PhotoDialog";
 import { ProjectForm } from "../components/projects/ProjectForm";
+import { ProjectImages } from "../components/projects/ProjectImages";
 import { RecipeCard } from "../components/recipes/RecipeCard";
 
-/** Enough for a project's story without filling browser storage. */
-export const MAX_PROJECT_PHOTOS = 12;
-
 const dateFormat = new Intl.DateTimeFormat("en", { day: "numeric", month: "short", year: "numeric" });
+const WORD: Record<ProjectImageKind, [string, string]> = { progress: ["photo", "photos"], reference: ["reference image", "reference images"] };
 
 interface ProjectPageProps {
   archive: ArchiveApi;
@@ -28,34 +29,53 @@ interface ProjectPageProps {
   onViewPaint: (paint: PaintRef) => void;
 }
 
-type Dialog = null | { type: "edit" } | { type: "addPhoto"; image: string } | { type: "viewPhoto"; photo: ProjectPhoto };
+type Dialog =
+  | null
+  | { type: "edit" }
+  | { type: "addPhotos"; kind: ProjectImageKind; images: string[]; note: string }
+  | { type: "viewPhoto"; photo: ProjectPhoto; kind: ProjectImageKind };
 
-/** One project: its recipes, its mixes and its progress photos. */
+/** One project: its progress photos, reference images, recipes and mixes. */
 export function ProjectPage({ archive, shelf, errors, notice, showNotice, onViewMix, onViewPaint }: ProjectPageProps) {
   const { projectId } = useParams();
   const navigate = useNavigate();
   const [dialog, setDialog] = useState<Dialog>(null);
   const [photoError, setPhotoError] = useState("");
-  const [dropping, setDropping] = useState(false);
-  const fileInput = useRef<HTMLInputElement>(null);
-  const cameraInput = useRef<HTMLInputElement>(null);
   const [touchCamera] = useState(hasTouchCamera);
   const project = archive.projects.find((item) => item.id === projectId);
   const mixesById = useMemo(() => new Map(archive.mixes.map((mix) => [mix.id, mix])), [archive.mixes]);
   const close = () => { if (!archive.busy) setDialog(null); };
   const { setError } = archive;
-  const canAddPhoto = Boolean(project) && (project?.photos.length ?? 0) < MAX_PROJECT_PHOTOS && !dialog;
+  const canPastePhoto = Boolean(project) && (project?.photos.length ?? 0) < MAX_PROJECT_PHOTOS && !dialog;
 
-  /** Readies a chosen, pasted or dropped photo and asks for its caption. */
-  const openPhoto = useCallback(async (file: File) => {
-    try {
-      const image = await preparePhoto(file);
-      setPhotoError("");
-      setError("");
-      setDialog({ type: "addPhoto", image });
-    } catch (error) {
-      setPhotoError(error instanceof Error ? error.message : "The photo could not be read. Please try another image.");
+  /**
+   * Readies chosen, pasted or dropped images and asks for their captions. Only as many as there's
+   * room for are kept, and any that can't be read are left out, with a note saying so.
+   */
+  const openPhotos = useCallback(async (files: File[], kind: ProjectImageKind, current: Project) => {
+    const [one, many] = WORD[kind];
+    const room = MAX_PROJECT_PHOTOS - imagesOf(current, kind).length;
+    const wanted = files.slice(0, Math.max(0, room));
+    const leftOut = (count: number) => (count === 1 ? `1 ${one} was` : `${count} ${many} were`);
+    const notes: string[] = [];
+    if (files.length > wanted.length) notes.push(`A project holds up to ${MAX_PROJECT_PHOTOS} ${many}, so ${leftOut(files.length - wanted.length)} left out.`);
+    const images: string[] = [];
+    let unreadable = "";
+    for (const file of wanted) {
+      try {
+        images.push(await preparePhoto(file));
+      } catch (error) {
+        unreadable = error instanceof Error ? error.message : "The photo could not be read. Please try another image.";
+      }
     }
+    if (unreadable && images.length) notes.push(`${leftOut(wanted.length - images.length)} left out because ${wanted.length - images.length === 1 ? "it" : "they"} couldn't be read.`);
+    if (!images.length) {
+      setPhotoError(unreadable || `There's no room for more ${many}. Remove one to add another.`);
+      return;
+    }
+    setPhotoError("");
+    setError("");
+    setDialog({ type: "addPhotos", kind, images, note: notes.join(" ") });
   }, [setError]);
 
   // Opening a project counts as working on it, for "Pick up where you left off" on the home page.
@@ -64,18 +84,18 @@ export function ProjectPage({ archive, shelf, errors, notice, showNotice, onView
     if (projectId && projectExists) markProjectUsed(projectId);
   }, [projectId, projectExists]);
 
-  // Pasting an image anywhere on the project's page adds it as a progress photo.
+  // Pasting images anywhere on the project's page adds them as progress photos.
   useEffect(() => {
-    if (!canAddPhoto) return undefined;
+    if (!canPastePhoto || !project) return undefined;
     function handlePaste(event: ClipboardEvent) {
-      const file = pastedImage(event);
-      if (!file || document.querySelector('[role="dialog"][aria-modal="true"]')) return;
+      const files = pastedImages(event);
+      if (!files.length || !project || document.querySelector('[role="dialog"][aria-modal="true"]')) return;
       event.preventDefault();
-      void openPhoto(file);
+      void openPhotos(files, "progress", project);
     }
     document.addEventListener("paste", handlePaste);
     return () => document.removeEventListener("paste", handlePaste);
-  }, [canAddPhoto, openPhoto]);
+  }, [canPastePhoto, openPhotos, project]);
 
   if (archive.loading) {
     return <div className="archive-loading" role="status"><LoaderCircle size={22} className="spin" /><span>Loading your project…</span></div>;
@@ -85,39 +105,37 @@ export function ProjectPage({ archive, shelf, errors, notice, showNotice, onView
   const recipes = project.recipeIds.flatMap((id) => archive.recipes.find((recipe) => recipe.id === id) ?? []);
   const mixes = project.mixIds.flatMap((id) => mixesById.get(id) ?? []);
   const dialogError = archive.kind === "cloud" ? archive.error : "";
-  const full = project.photos.length >= MAX_PROJECT_PHOTOS;
+  const cover = projectCover(project);
+  const coverChosen = Boolean(chosenCover(project));
 
-  async function choosePhoto(event: ChangeEvent<HTMLInputElement>) {
-    const input = event.target;
-    const file = input.files?.[0];
-    input.value = "";
-    if (file) await openPhoto(file);
-  }
-
-  function dropPhoto(event: DragEvent<HTMLElement>) {
-    setDropping(false);
-    const file = imageFromTransfer(event.dataTransfer);
-    if (!file || full) return;
-    event.preventDefault();
-    void openPhoto(file);
-  }
-
-  async function savePhoto(caption: string) {
-    if (dialog?.type !== "addPhoto" || !project) return;
-    if (await archive.addProjectPhoto(project, dialog.image, caption)) {
+  async function savePhotos(photos: NewProjectPhoto[]) {
+    if (dialog?.type !== "addPhotos" || !project) return;
+    const { kind } = dialog;
+    if (await archive.addProjectPhotos(project, photos, kind)) {
       setDialog(null);
-      showNotice("Photo added.");
+      const [one, many] = WORD[kind];
+      showNotice(photos.length === 1 ? `${one[0].toUpperCase()}${one.slice(1)} added.` : `${photos.length} ${many} added.`);
     }
   }
 
-  function deletePhoto(photo: ProjectPhoto) {
+  function deletePhoto(photo: ProjectPhoto, kind: ProjectImageKind) {
     if (!project) return;
     const projectId = project.id;
+    const label = kind === "progress" ? "Photo" : "Reference image";
     archive.deleteWithUndo({
-      message: photo.caption ? `Photo “${photo.caption}” removed.` : "Photo removed.",
+      message: photo.caption ? `${label} “${photo.caption}” removed.` : `${label} removed.`,
       hidden: { photos: [photo.id] },
       commit: () => archive.removeProjectPhotoById(projectId, photo.id),
     });
+  }
+
+  /** Pins an image as the cover, or unpins the pinned one so a random one shows again. */
+  async function toggleCover(photo: ProjectPhoto) {
+    if (!project) return;
+    const unpin = project.coverPhotoId === photo.id;
+    if (await archive.setProjectCover(project, unpin ? null : photo.id)) {
+      showNotice(unpin ? "Cover unpinned. A random photo stands in for the project." : "Cover chosen.");
+    }
   }
 
   async function save(values: ProjectInput) {
@@ -134,6 +152,16 @@ export function ProjectPage({ archive, shelf, errors, notice, showNotice, onView
     archive.deleteWithUndo({ message: `“${name}” deleted.`, hidden: { projects: [id] }, commit: () => archive.deleteProjectById(id) });
     navigate("/projects");
   }
+
+  const imageProps = {
+    coverId: cover?.id,
+    coverChosen,
+    busy: archive.busy,
+    onFiles: (files: File[], kind: ProjectImageKind) => { void openPhotos(files, kind, project); },
+    onView: (photo: ProjectPhoto, kind: ProjectImageKind) => setDialog({ type: "viewPhoto", photo, kind }),
+    onDelete: deletePhoto,
+    onToggleCover: (photo: ProjectPhoto) => { void toggleCover(photo); },
+  };
 
   return (
     <>
@@ -152,46 +180,15 @@ export function ProjectPage({ archive, shelf, errors, notice, showNotice, onView
 
       <PageBanners errors={[...errors, photoError]} notice={notice} />
 
-      <section
-        className={`collection-section project-section photo-section ${dropping ? "photo-dropping" : ""}`}
-        onDragOver={(event) => { if (full || !draggingFiles(event.dataTransfer)) return; event.preventDefault(); event.dataTransfer.dropEffect = "copy"; setDropping(true); }}
-        onDragLeave={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDropping(false); }}
-        onDrop={dropPhoto}
-      >
-        <div className="section-title-row">
-          <div>
-            <h2>Progress photos <span className="mix-total">{project.photos.length}</span></h2>
-            <p>{full ? `A project holds up to ${MAX_PROJECT_PHOTOS} photos. Remove one to add another.` : dropping ? "Drop the photo to add it." : touchCamera ? "From bare plastic to finished model." : "From bare plastic to finished model. You can also paste or drop a photo here."}</p>
-          </div>
-          <div className="collection-controls">
-            {touchCamera && <button className="sort-button" onClick={() => cameraInput.current?.click()} disabled={full || archive.busy}><Camera size={15} /> Take a photo</button>}
-            <button className="sort-button" onClick={() => fileInput.current?.click()} disabled={full || archive.busy}><ImagePlus size={15} /> Add photo</button>
-            <input ref={fileInput} className="sr-only" type="file" accept="image/*" onChange={choosePhoto} tabIndex={-1} aria-hidden="true" />
-            {touchCamera && <input ref={cameraInput} className="sr-only" type="file" accept="image/*" capture="environment" onChange={choosePhoto} tabIndex={-1} aria-hidden="true" />}
-          </div>
-        </div>
-        {project.photos.length ? (
-          <div className="photo-grid">
-            {project.photos.map((photo) => (
-              <figure className="progress-photo" key={photo.id}>
-                <button className="photo-open" onClick={() => setDialog({ type: "viewPhoto", photo })} aria-label={`View photo${photo.caption ? `: ${photo.caption}` : ""}`}>
-                  {photo.image ? <img src={photo.image} alt="" /> : <Camera size={20} />}
-                </button>
-                <figcaption>
-                  <span>{photo.caption || "Untitled photo"}</span>
-                  <time dateTime={photo.addedAt}>{dateFormat.format(new Date(photo.addedAt))}</time>
-                </figcaption>
-                <button className="photo-delete delete-button" onClick={() => deletePhoto(photo)} aria-label={`Remove photo${photo.caption ? ` ${photo.caption}` : ""}`} title="Remove photo"><Trash2 size={14} /></button>
-              </figure>
-            ))}
-          </div>
-        ) : (
-          <button className="photo-empty upload-zone" onClick={() => fileInput.current?.click()}>
-            <span className="upload-icon"><Camera size={18} /></span>
-            <span className="upload-copy"><strong>Add your first progress photo</strong><small>JPG, PNG or WebP · up to 8 MB, resized</small></span>
-          </button>
-        )}
-      </section>
+      <ProjectImages
+        {...imageProps}
+        kind="progress"
+        photos={project.photos}
+        camera={touchCamera}
+        hint={touchCamera ? undefined : "From bare plastic to finished model. Choose several at once, or paste or drop them here."}
+      />
+
+      <ProjectImages {...imageProps} kind="reference" photos={project.references ?? []} />
 
       <section className="collection-section project-section">
         <div className="section-title-row">
@@ -228,16 +225,16 @@ export function ProjectPage({ archive, shelf, errors, notice, showNotice, onView
       {dialog?.type === "edit" && (
         <ProjectForm project={project} recipes={archive.recipes} mixes={archive.mixes} busy={archive.busy} saveError={dialogError} onSave={save} onClose={close} />
       )}
-      {dialog?.type === "addPhoto" && (
-        <PhotoDialog image={dialog.image} busy={archive.busy} saveError={archive.error} onSave={savePhoto} onClose={close} />
+      {dialog?.type === "addPhotos" && (
+        <PhotoDialog images={dialog.images} kind={dialog.kind} note={dialog.note} busy={archive.busy} saveError={archive.error} onSave={savePhotos} onClose={close} />
       )}
       {dialog?.type === "viewPhoto" && (
         <Modal onClose={close} labelledBy="photo-viewer-title" className="photo-viewer">
           <div className="photo-viewer-header">
-            <h2 id="photo-viewer-title">{dialog.photo.caption || "Progress photo"}</h2>
+            <h2 id="photo-viewer-title">{dialog.photo.caption || (dialog.kind === "progress" ? "Progress photo" : "Reference image")}</h2>
             <button className="modal-close" onClick={close} aria-label="Close photo"><X size={19} /></button>
           </div>
-          <img src={dialog.photo.image} alt={dialog.photo.caption || `Progress photo of ${project.name}`} />
+          <img src={dialog.photo.image} alt={dialog.photo.caption || `${dialog.kind === "progress" ? "Progress photo" : "Reference image"} for ${project.name}`} />
         </Modal>
       )}
     </>

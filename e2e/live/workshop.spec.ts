@@ -81,7 +81,7 @@ test("paints, recipes and projects save to the account and load again", async ()
   await project.getByRole("checkbox", { name: /Live armour/ }).check();
   await project.getByRole("button", { name: /Create project/ }).click();
   await expect(page.locator("h1")).toContainText("Live project");
-  await page.locator('.project-section input[type="file"]').setInputFiles(TWO_TONE);
+  await page.locator('.progress-section input[type="file"]').setInputFiles(TWO_TONE);
   await page.getByRole("dialog").getByLabel("Caption").fill("Primed");
   await page.getByRole("dialog").getByRole("button", { name: /Save photo/ }).click();
   await expect(page.locator(".progress-photo img")).toBeVisible();
@@ -108,6 +108,41 @@ test("removing a project photo deletes the file too", async () => {
   const projectFiles = async () => ((await (await fetch(`${SUPABASE_URL}/storage/v1/object/list/mix-photos`, { method: "POST", headers: authHeaders(a), body: JSON.stringify({ prefix: a.id, limit: 100 }) })).json()) as { name: string }[])
     .filter((file) => file.name.startsWith("project-"));
   await expect.poll(projectFiles, { timeout: 15_000 }).toEqual([]);
+});
+
+test("several photos and a reference image save to the account, the cover is kept, and references stay in your own folder", async () => {
+  // Reference images and the cover need the projects columns from the latest supabase/schema.sql.
+  const columns = await call("/rest/v1/projects?select=reference_photos,cover_photo_id&limit=1", { as: a });
+  test.skip(columns.status >= 400, "Run the latest supabase/schema.sql in Supabase first (reference_photos and cover_photo_id).");
+
+  await page.locator('.progress-section input[type="file"]').setInputFiles([TWO_TONE, TWO_TONE]);
+  await page.getByRole("dialog").getByRole("button", { name: "Save 2 photos" }).click();
+  await expect(page.locator(".progress-section .progress-photo img")).toHaveCount(2);
+  await page.locator('.reference-section input[type="file"]').setInputFiles(TWO_TONE);
+  await page.getByRole("dialog").getByLabel("Caption").fill("Box art");
+  await page.getByRole("dialog").getByRole("button", { name: "Save reference" }).click();
+  await expect(page.locator(".reference-section .progress-photo img")).toBeVisible();
+  await page.getByRole("button", { name: "Use Box art as the project's cover" }).click();
+  await expect(page.getByText("Cover chosen.")).toBeVisible();
+
+  const [row] = rows((await call("/rest/v1/projects?select=id,photos,reference_photos,cover_photo_id", { as: a })).body);
+  const references = row.reference_photos as { id: string; path: string; caption: string }[];
+  expect(row.photos).toHaveLength(2);
+  expect(references[0]).toMatchObject({ caption: "Box art", path: expect.stringMatching(new RegExp(`^${a.id}/project-`)) });
+  expect(row.cover_photo_id).toBe(references[0].id);
+
+  // After a reload the reference shows from storage, and the cover is still the box art.
+  await page.reload();
+  await expect(page.locator(".reference-section .progress-photo img")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Stop using Box art as the cover" })).toHaveAttribute("aria-pressed", "true");
+
+  // The database refuses a reference image that points into someone else's folder.
+  const stolen = await call(`/rest/v1/projects?id=eq.${row.id}`, {
+    as: a, method: "PATCH",
+    body: JSON.stringify({ reference_photos: [{ id: "x", path: `${b.id}/project-x.jpg`, caption: "", added_at: new Date().toISOString() }] }),
+    headers: { "Content-Type": "application/json" },
+  });
+  expect(stolen.status).toBeGreaterThanOrEqual(400);
 });
 
 test("a visitor with only the public key can't read or add paints, recipes or projects", async () => {

@@ -8,6 +8,14 @@ It works straight away in the browser with no account, and can be installed as a
 
 ## Latest updates
 
+### December 2026: Photos in batches, reference images, and a cover for each project
+
+- **Several photos at once:** on a project's page, choose, drop or paste a handful of progress photos together. They open in one window where each gets its own optional caption, and any you change your mind about can be left out before saving.
+- **Reference images:** each project now has a **Reference images** section for the look you're aiming for: box art, a model you admire, a colour scheme. It works like the progress photos, with up to 12 of each.
+- **Pick the project's cover:** the pin on any photo or reference image makes it the picture that stands for the project on the projects list and the home page. With nothing pinned, one of the progress photos is picked at random (and labelled **Random cover**), so the project still has a face.
+
+Signed-in users need two new columns on the projects table. To add them, run [`supabase/schema.sql`](supabase/schema.sql) again (see [Connecting Supabase](#connecting-supabase-for-accounts-sync-and-short-links)). Until then, everything else keeps working, and adding a reference image or pinning a cover says the database needs updating.
+
 ### December 2026: A home page, three themes, and paints you can see
 
 - **A home page of tiles:** `/` is now a dashboard. A large tile picks up the project or recipe you worked on last, with its newest photo and a button to carry on. Around it are tiles for your latest mix colours, projects, recipes, collections, and My paints with the shopping list. The mixes have moved to `/mixes`.
@@ -104,7 +112,7 @@ The screenshots use [`sample-archive.json`](sample-archive.json): open the app w
 ### Recipes, projects and My paints
 
 - **Recipes:** a whole paint scheme in order: primer, base, wash, shade, layer, highlight, glaze and so on. Each step uses a saved mix or a single paint, with an optional note. Steps can be reordered, and a recipe can be duplicated to start a variation.
-- **Projects:** a model or an army. Link the recipes and mixes it uses, and keep up to 12 progress photos with captions. Add a photo by choosing it, pasting it anywhere on the project's page, dropping it there, or with the camera on a phone.
+- **Projects:** a model or an army. Link the recipes and mixes it uses, and keep up to 12 progress photos and 12 reference images (the look you're aiming for), each with an optional caption. Add several at once by choosing them, pasting them anywhere on the project's page, or dropping them on a section; on a phone, the camera works too. Pin any photo or reference image as the project's cover; with none pinned, a progress photo is picked at random.
 - **My paints:** the paints you own, with one card per brand showing the brand's logo. Open a card to see that brand's paints, with the brand as the page title, grouped by range (Warpaints Fanatic, Base, Layer and so on): the range chosen in the paint form, or the built-in paint list's best guess; searching and status filters look across every brand. Each paint is a circle of its colour with its name inside, in black or white, whichever reads better, and a dot on its edge for its status: green on the shelf, yellow running low, blue on the wishlist. Pressing it opens the paint's profile, where its status (on the shelf, running low or wishlist) is set and it can be edited or removed (with Undo). Within a brand, paints can be sorted by name or by the ones you used last. In the paint form, the brand and range are chosen from menus; choosing a range switches to that version's colour when a paint comes in several. A brand or range the list doesn't have yet (such as a new release) can be typed in, and a range you add is offered again for that brand's other paints. A range you added can be deleted from its group on the brand's page or from the paint form; its paints stay, without the range. One click adds the paints your mixes already use. Paint names autocomplete in the mix form and fill in the brand.
 - **Paint profiles:** click a paint on My paints, the shopping list, a mix or a recipe to see its colour, brand and range, and every mix (with drops), recipe, collection and project that uses it. From there, change its status, edit or remove it, or add a paint you don't own yet.
 - **Paint colours filled in for you:** start typing a paint name and the app suggests matches from a built-in list of 3,768 paints from The Army Painter, Citadel, Vallejo, AK Interactive, Scale75 and Pro Acryl, each with its swatch. Picking one, or typing an exact name for the chosen brand, fills in the colour. The colours come from the community-made [miniature-paints](https://github.com/Arcturus5404/miniature-paints) list (MIT); no brand publishes official colour values, so they are approximate and you can always change them. Paints the list doesn't have yet, such as new releases, work as before: you pick the colour yourself.
@@ -142,7 +150,7 @@ Whoever opens a link can save the recipe to their own archive. Shared photos are
 
 - **Export** downloads the whole archive (mixes, collections, recipes, projects, paints and every photo) as a JSON file. For signed-in users, photos are embedded in the file. Backups made before recipes existed still import.
 - **Import** either adds a backup to your archive, skipping mixes you already have, or replaces your archive with it. Importing the same backup twice doesn't create duplicates.
-- **Sample archive:** [`sample-archive.json`](sample-archive.json) is a whole hobby desk to import: an undead legion, a squad of elven rangers, a desert tank and a painted bust. It has 18 mixes (3 of them favourites), 4 collections, 4 recipes, 3 projects with 7 progress photos, and 30 paints across five brands with their ranges, some running low or on the wishlist. Two paints used in mixes aren't on the shelf, so every part of the shopping list fills in. Every paint and colour comes from the built-in paint list. The browser tests use their own fixed data in `e2e/fixtures/`, so the sample can change without breaking them.
+- **Sample archive:** [`sample-archive.json`](sample-archive.json) is a whole hobby desk to import: an undead legion, a squad of elven rangers, a desert tank and a painted bust. It has 18 mixes (3 of them favourites), 4 collections, 4 recipes, 3 projects with 7 progress photos and 2 reference images, and 30 paints across five brands with their ranges, some running low or on the wishlist. Two paints used in mixes aren't on the shelf, so every part of the shopping list fills in. Every paint and colour comes from the built-in paint list. The browser tests use their own fixed data in `e2e/fixtures/`, so the sample can change without breaking them.
 
 ### Design
 
@@ -187,7 +195,7 @@ Without any configuration the app runs in browser-only mode: everything works ex
 1. Create a free project at [supabase.com](https://supabase.com/).
 2. In the project's **SQL Editor**, run [`supabase/schema.sql`](supabase/schema.sql). It creates the tables, row-level security policies, the `get_share` function and both storage buckets, and is safe to run again.
 
-   **Updating an existing project:** run the whole file again. It only adds what's missing: the favourite column, the `paints`, `recipes` and `projects` tables, and the paints' `range` column. Until then, signed-in users see a note saying the database needs updating, and mixes and collections keep working.
+   **Updating an existing project:** run the whole file again. It only adds what's missing: the favourite column, the `paints`, `recipes` and `projects` tables, the paints' `range` column, and the projects' `reference_photos` and `cover_photo_id` columns. Until then, signed-in users see a note saying the database needs updating, and mixes and collections keep working.
 3. Under **Authentication → URL Configuration**, set the **Site URL** to your deployed address. Then add `http://localhost:5173/**` and `https://<your-site>/**` to **Redirect URLs**, so sign-in and password-reset links can return to the app.
 4. Create `.env.local` in the project root with your project's URL and publishable key (from **Project Settings → API Keys**):
 
@@ -216,15 +224,15 @@ npm run sample:update  # rebuild sample-archive.json (see scripts/build-sample.m
 
 | Suite | Tests | What it covers |
 |---|---|---|
-| Unit (`src/**/*.test.ts`) | 107 | Validation, where "Remember me" keeps the session, the "Recently used" order, backups (old and new versions), compressed links (including a "zip bomb" link), both stores, rollback when browser storage is full, CIEDE2000 against published reference values, colour families, paint matching and the shopping list, the sample archive (real paints from the built-in list, every reference valid) and the test fixtures, the built-in paint list (lookup, brand spellings, search order), where a paint is used |
+| Unit (`src/**/*.test.ts`) | 114 | Validation, where "Remember me" keeps the session, the "Recently used" order, backups (old and new versions), compressed links (including a "zip bomb" link), both stores, rollback when browser storage is full, CIEDE2000 against published reference values, colour families, paint matching and the shopping list, the sample archive (real paints from the built-in list, every reference valid) and the test fixtures, the built-in paint list (lookup, brand spellings, search order), where a paint is used |
 | `e2e/archive.spec.ts` | 32 | The whole app signed out: the welcome page, the navigation rail, mixes, photo sampling by mouse and keyboard, collections, search, sort, deleting with Undo (also Ctrl+Z), sharing, backups, addresses, phone layout |
-| `e2e/workshop.spec.ts` | 39 | Favourites, colour and paint filters, colour matching, mix details, paint cards and profiles, select mode, paint suggestions and colours from the built-in list, My paints, the shopping list, recipes, projects with photos, the theme menu and light/dark button (by mouse and keyboard, every theme in light and dark), phone tabs |
+| `e2e/workshop.spec.ts` | 40 | Favourites, colour and paint filters, colour matching, mix details, paint cards and profiles, select mode, paint suggestions and colours from the built-in list, My paints, the shopping list, recipes, projects with several photos at once, reference images and a pinned or random cover, the theme menu and light/dark button (by mouse and keyboard, every theme in light and dark), phone tabs |
 | `e2e/everyday.spec.ts` | 13 | The home page (tiles, pick up where you left off, the one-click sample archive), unsaved-changes check on forms, search everything (Ctrl+K, /, arrow keys), duplicating mixes and recipes, pasting and dropping photos, the camera button on touch screens, pages that keep their filters and scroll position, "Recently used" for mixes and paints |
 | `e2e/account.spec.ts` | 15 | Sign-in dialog and "Remember me", profile page and sign-out against a mocked account; keyboard focus in dialogs; a database without the latest update |
 | `e2e/security.spec.ts` | 16 | The production build under the `netlify.toml` headers: script injection (including in recipes, projects and paints), prototype pollution, frame blocking, no policy violations, the manifest, opening offline |
 | `e2e/live/cloud.spec.ts` | 10 | Against Supabase: sync, stored photos, short links with photos, imports, export, profile |
 | `e2e/live/database-security.spec.ts` | 6 | Against Supabase: row-level security between two users, private photos, SQL injection |
-| `e2e/live/workshop.spec.ts` | 7 | Against Supabase: favourites, paints, recipes and projects with photos saved to an account; row-level security and database checks on the new tables |
+| `e2e/live/workshop.spec.ts` | 8 | Against Supabase: favourites, paints, recipes and projects with photos, reference images and a cover saved to an account; row-level security and database checks on the new tables |
 
 - **Browser tests** (`e2e/`) start the dev server themselves. The security suite also builds the app and serves the production build.
 - **Live tests** (`e2e/live/`) use throwaway anonymous accounts on your Supabase project and delete everything they create.
@@ -265,7 +273,7 @@ npm run sample:update  # rebuild sample-archive.json (see scripts/build-sample.m
     │   ├── layout/           # Sidebar (the navigation rail, bottom tabs on phones), Topbar, LookMenu (the theme menu)
     │   ├── mixes/            # MixCard, MixDetail, MixSwatch, PaintList, MixForm, ColorSampler, MatchDialog
     │   ├── recipes/          # RecipeCard, RecipeForm
-    │   ├── projects/         # ProjectForm, PhotoDialog
+    │   ├── projects/         # ProjectForm, ProjectImages (photos or references, with the cover pin), PhotoDialog
     │   ├── paints/           # PaintDetail (the profile), PaintForm, PaintNameField, BrandLogo
     │   ├── collections/      # CollectionForm
     │   ├── sharing/          # ShareDialog, SharedPage
@@ -286,6 +294,7 @@ npm run sample:update  # rebuild sample-archive.json (see scripts/build-sample.m
     │   ├── color.ts          # CIEDE2000 colour difference, colour families, hue sorting, readable text on a colour
     │   ├── paintCatalog.ts   # The built-in paint list: search and exact-name lookup
     │   ├── paints.ts         # Which paints you own, which are used, the shopping list
+    │   ├── projects.ts       # A project's cover (pinned, or random) and its two image lists
     │   ├── archive.ts        # Empty and partial archives
     │   ├── sharing.ts        # Short, compressed and old share links
     │   ├── validation.ts     # Checks for anything from storage, links or backups
@@ -314,7 +323,7 @@ npm run sample:update  # rebuild sample-archive.json (see scripts/build-sample.m
 
 **Signed in.** Data is stored in Supabase.
 - Every table uses row-level security, so each person can only read or change their own rows. A collection can only link to mixes owned by the same person.
-- Mix and project photos are in a private bucket, with one folder per user and a 2 MB, images-only limit. The app shows them through short-lived signed links. The database refuses a project that points at a photo in another person's folder.
+- Mix photos, project photos and reference images are in a private bucket, with one folder per user and a 2 MB, images-only limit. The app shows them through short-lived signed links. The database refuses a project that points at a photo in another person's folder.
 
 **Either way**, a few conveniences stay in the browser and are never synced: when each mix, paint, project and recipe was last used (`the-colour-archive-recent`, for the "Recently used" sort and the home page's "Pick up where you left off"), your theme and sort choices, and, for as long as the tab is open, each page's search, filters and scroll position (in `sessionStorage`).
 
@@ -330,7 +339,7 @@ npm run sample:update  # rebuild sample-archive.json (see scripts/build-sample.m
   - `X-Frame-Options: DENY`, so the app can't be embedded in another site;
   - `nosniff`, a strict referrer policy and a restrictive permissions policy.
 - **Incoming data is checked:** share links and backup files are validated before use. Photos must be JPEG, PNG or WebP data, or a link into the share bucket. Compressed links are size-capped while they're unpacked.
-- **The database checks its own data:** colours, name lengths, paint statuses and share codes are checked again by the database. Share snapshots are limited to 100 KB, recipes to 30 steps, projects to 12 photos, and each paint can be listed only once.
+- **The database checks its own data:** colours, name lengths, paint statuses and share codes are checked again by the database. Share snapshots are limited to 100 KB, recipes to 30 steps, projects to 12 photos and 12 reference images, and each paint can be listed only once.
 - **No SQL is built from text.** Every query goes through Supabase's query builder, which sends values as parameters. The one database function, `get_share`, compares the code as a plain value. Ids are checked to be UUIDs before they're used in list filters.
 - **How it's tested:** these protections are checked by the security and live test suites above.
   - Visitors and signed-in users try to read, change, take over or link to someone else's rows and photos.

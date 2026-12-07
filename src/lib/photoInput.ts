@@ -1,15 +1,19 @@
 /** Helpers for adding a photo without the file picker: pasting, dropping, or the phone's camera. */
 
+/** Every image file in a paste or a drop, in order. */
+export function imagesFromTransfer(data: DataTransfer | null): File[] {
+  if (!data) return [];
+  const fromItems = Array.from(data.items ?? []).flatMap((item) => {
+    if (item.kind !== "file" || !item.type.startsWith("image/")) return [];
+    const file = item.getAsFile();
+    return file ? [file] : [];
+  });
+  return fromItems.length ? fromItems : Array.from(data.files ?? []).filter((file) => file.type.startsWith("image/"));
+}
+
 /** The first image file in a paste or a drop, if there is one. */
 export function imageFromTransfer(data: DataTransfer | null): File | null {
-  if (!data) return null;
-  for (const item of Array.from(data.items ?? [])) {
-    if (item.kind === "file" && item.type.startsWith("image/")) {
-      const file = item.getAsFile();
-      if (file) return file;
-    }
-  }
-  return Array.from(data.files ?? []).find((file) => file.type.startsWith("image/")) ?? null;
+  return imagesFromTransfer(data)[0] ?? null;
 }
 
 /** True while something being dragged over the page includes files. */
@@ -22,12 +26,17 @@ export function draggingFiles(data: DataTransfer | null): boolean {
  * (copying from a web page can carry both, and then the text is what's meant).
  */
 export function pastedImage(event: { clipboardData: DataTransfer | null; target: EventTarget | null }): File | null {
-  const file = imageFromTransfer(event.clipboardData);
-  if (!file) return null;
+  return pastedImages(event)[0] ?? null;
+}
+
+/** Every image in a paste, under the same rule as pastedImage. */
+export function pastedImages(event: { clipboardData: DataTransfer | null; target: EventTarget | null }): File[] {
+  const files = imagesFromTransfer(event.clipboardData);
+  if (!files.length) return [];
   const target = event.target as HTMLElement | null;
   const intoText = Boolean(target?.closest("input:not([type='file']):not([type='color']), textarea"));
-  if (intoText && event.clipboardData?.types.includes("text/plain")) return null;
-  return file;
+  if (intoText && event.clipboardData?.types.includes("text/plain")) return [];
+  return files;
 }
 
 /** Phones and tablets, where a "Take photo" button that opens the camera directly is useful. */

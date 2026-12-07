@@ -6,6 +6,7 @@ import type { ArchiveApi } from "../hooks/useArchive";
 import { PageBanners, PageHeading } from "../components/PageHeading";
 import { ProjectForm } from "../components/projects/ProjectForm";
 import { plural } from "../lib/validation";
+import { projectCover } from "../lib/projects";
 
 /** The colours a project uses, for its card when it has no photo yet. */
 function projectColors(project: Project, recipesById: Map<string, Recipe>, mixesById: Map<string, Mix>): string[] {
@@ -67,7 +68,7 @@ export function ProjectsPage({ archive, errors, notice, showNotice }: ProjectsPa
         ) : archive.projects.length > 0 ? (
           <div className="project-grid">
             {archive.projects.map((project) => {
-              const cover = project.photos.at(-1);
+              const cover = projectCover(project);
               const colors = projectColors(project, recipesById, mixesById);
               const recipes = project.recipeIds.filter((id) => recipesById.has(id)).length;
               const mixes = project.mixIds.filter((id) => mixesById.has(id)).length;

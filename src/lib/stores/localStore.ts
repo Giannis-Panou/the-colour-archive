@@ -192,19 +192,36 @@ export const localStore: ArchiveStore = {
     writeLists({ projects: projects.filter((item) => item.id !== project.id) }, `This project could not be deleted. ${FULL}`);
   },
 
-  async addProjectPhoto(project, image, caption) {
+  async addProjectPhotos(project, photos, kind) {
     const { items: projects } = readProjects();
     const current = projects.find((item) => item.id === project.id) || project;
-    const saved: Project = { ...current, photos: [...current.photos, { id: crypto.randomUUID(), image, caption, addedAt: now() }] };
-    writeLists({ projects: upsert(projects, saved) }, `This photo could not be saved. ${FULL}`);
+    const added = photos.map(({ image, caption }) => ({ id: crypto.randomUUID(), image, caption, addedAt: now() }));
+    const saved: Project = kind === "progress"
+      ? { ...current, photos: [...current.photos, ...added] }
+      : { ...current, references: [...(current.references ?? []), ...added] };
+    const what = photos.length === 1 ? (kind === "progress" ? "This photo" : "This reference image") : (kind === "progress" ? "These photos" : "These reference images");
+    writeLists({ projects: upsert(projects, saved) }, `${what} could not be saved. ${FULL}`);
     return saved;
   },
 
   async removeProjectPhoto(project, photoId) {
     const { items: projects } = readProjects();
     const current = projects.find((item) => item.id === project.id) || project;
-    const saved: Project = { ...current, photos: current.photos.filter((photo) => photo.id !== photoId) };
+    const saved: Project = {
+      ...current,
+      photos: current.photos.filter((photo) => photo.id !== photoId),
+      ...(current.references ? { references: current.references.filter((photo) => photo.id !== photoId) } : {}),
+      ...(current.coverPhotoId === photoId ? { coverPhotoId: null } : {}),
+    };
     writeLists({ projects: upsert(projects, saved) }, `This photo could not be removed. ${FULL}`);
+    return saved;
+  },
+
+  async setProjectCover(project, photoId) {
+    const { items: projects } = readProjects();
+    const current = projects.find((item) => item.id === project.id) || project;
+    const saved: Project = { ...current, coverPhotoId: photoId };
+    writeLists({ projects: upsert(projects, saved) }, `The cover could not be saved. ${FULL}`);
     return saved;
   },
 

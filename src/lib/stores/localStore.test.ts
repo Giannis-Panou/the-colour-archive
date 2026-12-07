@@ -71,13 +71,30 @@ describe("localStore", () => {
 
   it("keeps a project's photos when its details change", async () => {
     const project = await localStore.saveProject({ name: "Skeletons", notes: "", recipeIds: [], mixIds: [] }, null);
-    const withPhoto = await localStore.addProjectPhoto(project, PHOTO, "Primed");
+    const withPhoto = await localStore.addProjectPhotos(project, [{ image: PHOTO, caption: "Primed" }], "progress");
     // The details form passes the project as it was opened, before the photo was added.
     await localStore.saveProject({ name: "Skeleton horde", notes: "", recipeIds: [], mixIds: [] }, project);
     const [saved] = read(PROJECTS_KEY);
     expect(saved).toMatchObject({ name: "Skeleton horde", photos: [{ caption: "Primed", image: PHOTO }] });
     const without = await localStore.removeProjectPhoto(withPhoto, withPhoto.photos[0].id);
     expect(without.photos).toEqual([]);
+  });
+
+  it("adds several photos at once, keeps reference images apart, and remembers the cover", async () => {
+    const project = await localStore.saveProject({ name: "Rangers", notes: "", recipeIds: [], mixIds: [] }, null);
+    const withPhotos = await localStore.addProjectPhotos(project, [{ image: PHOTO, caption: "One" }, { image: PHOTO, caption: "Two" }], "progress");
+    expect(withPhotos.photos.map((photo) => photo.caption)).toEqual(["One", "Two"]);
+    const withReferences = await localStore.addProjectPhotos(withPhotos, [{ image: PHOTO, caption: "Box art" }], "reference");
+    expect(withReferences.references?.map((photo) => photo.caption)).toEqual(["Box art"]);
+    expect(withReferences.photos).toHaveLength(2);
+
+    const boxArt = withReferences.references![0].id;
+    const withCover = await localStore.setProjectCover(withReferences, boxArt);
+    expect(read(PROJECTS_KEY)[0]).toMatchObject({ coverPhotoId: boxArt });
+    // Removing the cover image sends the project back to a random cover.
+    const removed = await localStore.removeProjectPhoto(withCover, boxArt);
+    expect(removed).toMatchObject({ references: [], coverPhotoId: null });
+    expect(read(PROJECTS_KEY)[0]).toMatchObject({ references: [], coverPhotoId: null });
   });
 
   it("merges a backup, skipping known mixes and renaming clashing collections", async () => {

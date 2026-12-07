@@ -39,6 +39,15 @@ describe("parseBackup", () => {
     expect(() => parseBackup(text)).toThrow(message);
   });
 
+  it("reads a project's reference images and chosen cover, and older projects without them", () => {
+    const reference = { id: "ref1", image: "data:image/png;base64,iVBORw0KGgo=", caption: "Box art", addedAt: date };
+    const withExtras = parseBackup(backup({ projects: [{ ...project, references: [reference], coverPhotoId: "ref1" }] }));
+    expect(withExtras.projects[0]).toMatchObject({ references: [{ caption: "Box art" }], coverPhotoId: "ref1" });
+    expect(parseBackup(backup()).projects[0].references).toBeUndefined();
+    // A reference image must be embedded image data, like a progress photo.
+    expect(() => parseBackup(backup({ projects: [{ ...project, references: [{ ...reference, image: "https://example.com/x.png" }] }] }))).toThrow();
+  });
+
   it("ignores __proto__ keys instead of polluting objects", () => {
     parseBackup(backup().replace('"mixes":[{', '"__proto__":{"polluted":true},"mixes":[{"__proto__":{"polluted":true},'));
     expect(({} as Record<string, unknown>).polluted).toBeUndefined();

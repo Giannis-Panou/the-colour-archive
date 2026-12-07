@@ -222,6 +222,10 @@ const projects = [
       // The newest work in the sample, so a fresh import opens on this project's photo.
       { id: photoId("legion-4"), caption: "The Barrow-king himself", addedAt: day("2026-11-28", 20), image: figure({ bg: mat, base: "#6b5536", robe: "#14241a", body: "#8b6a44", head: "#e8e2c4", weapon: "#c4953f", eyes: "#6fd08a" }) },
     ],
+    // The look being aimed for. No cover is pinned, so the app picks one of the photos at random.
+    references: [
+      { id: photoId("legion-ref-1"), caption: "Box art: the Barrow-king", addedAt: day("2026-10-12", 9), image: figure({ bg: "#1c2420", base: "#3b2f22", robe: "#0f1a13", body: "#7a5a34", head: "#efe8cf", weapon: "#d8b04a", eyes: "#8ef0a8" }) },
+    ],
   },
   {
     id: id("project:rangers"), name: "Thornwood rangers", createdAt: day("2026-10-27"),
@@ -238,6 +242,9 @@ const projects = [
     recipeIds: [recipeId("tank")], mixIds: [],
     photos: [
       { id: photoId("tank-1"), caption: "Hull airbrushed, chipping started", addedAt: day("2026-11-09", 17), image: tank({ bg: mat, hull: "#c69a5a", track: "#3c2620", barrel: "#2b2d2e" }) },
+    ],
+    references: [
+      { id: photoId("tank-ref-1"), caption: "A weathered desert hull to match", addedAt: day("2026-11-05", 11), image: tank({ bg: "#d9c9a3", hull: "#b48a4e", track: "#4a3324", barrel: "#3a3a36" }) },
     ],
   },
 ];

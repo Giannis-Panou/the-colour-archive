@@ -227,6 +227,19 @@ create table if not exists public.projects (
 );
 create index if not exists projects_user_id_idx on public.projects (user_id);
 
+-- Added later: reference images (the look being aimed for) and the photo chosen as the project's cover.
+-- reference_photos has the same shape and limits as photos. cover_photo_id is the id of one of either
+-- list's entries; null means the app picks one at random. Safe to run again.
+alter table public.projects add column if not exists reference_photos jsonb not null default '[]'::jsonb;
+alter table public.projects add column if not exists cover_photo_id text;
+alter table public.projects drop constraint if exists projects_reference_photos_check;
+alter table public.projects add constraint projects_reference_photos_check check (
+  jsonb_typeof(reference_photos) = 'array' and jsonb_array_length(reference_photos) <= 12
+  and public.photos_in_own_folder(reference_photos, user_id)
+);
+alter table public.projects drop constraint if exists projects_cover_photo_id_check;
+alter table public.projects add constraint projects_cover_photo_id_check check (cover_photo_id is null or char_length(cover_photo_id) between 1 and 64);
+
 drop trigger if exists recipes_set_updated_at on public.recipes;
 create trigger recipes_set_updated_at before update on public.recipes
   for each row execute function public.set_updated_at();

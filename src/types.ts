@@ -91,8 +91,16 @@ export interface ProjectInput {
 export interface Project extends ProjectInput {
   id: string;
   createdAt: string;
+  /** Progress photos, oldest first. */
   photos: ProjectPhoto[];
+  /** Reference images: the look being aimed for (box art, a painted example, a scheme). Missing in older data. */
+  references?: ProjectPhoto[];
+  /** The photo or reference chosen to stand for the project. Null or missing: one is picked at random. */
+  coverPhotoId?: string | null;
 }
+
+/** Which of a project's image lists: progress photos or reference images. */
+export type ProjectImageKind = "progress" | "reference";
 
 export interface Archive {
   mixes: Mix[];

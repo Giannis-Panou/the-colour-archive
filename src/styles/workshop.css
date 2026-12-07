@@ -763,3 +763,39 @@ textarea.text-input { height: auto; min-height: 76px; }
 .paint-card.selected .paint-circle { box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px var(--green); }
 .paint-card-check { position: absolute; top: 6px; left: 6px; z-index: 1; width: 24px; height: 24px; display: grid; place-items: center; border: 2px solid var(--bg); border-radius: 50%; background: var(--green); color: var(--on-green); }
 .cancel-button.danger:hover:not(:disabled) { border-color: var(--danger); background: var(--danger-light); color: var(--danger-text); }
+
+/* ---------- Project images: the cover, and adding several at once ----------
+   Each photo and reference image has a pin at its top left. The pinned one is the project's cover
+   ("Cover"); with none pinned, the one picked at random says so ("Random cover"). */
+.photo-cover-button {
+  position: absolute; top: 7px; left: 7px; z-index: 1; min-width: 29px; height: 29px; padding: 0 8px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  border: 0; border-radius: var(--radius); background: var(--overlay); color: var(--muted);
+  font-size: 11px; font-weight: 700; letter-spacing: .2px;
+  transition: color var(--t-fast) var(--ease), background-color var(--t-fast) var(--ease), opacity var(--t-fast) var(--ease), transform var(--t-fast) var(--ease);
+}
+.photo-cover-button:not(.pinned):not(.random) { padding: 0; }
+.photo-cover-button:hover:not(:disabled) { color: var(--green); transform: translateY(-1px); }
+.photo-cover-button.pinned { background: var(--green); color: var(--on-green); }
+.photo-cover-button.random { color: var(--ink-2); }
+/* With a mouse, the pin on photos that aren't the cover shows on hover and focus. */
+@media (hover: hover) and (pointer: fine) {
+  .progress-photo:not(.is-cover) .photo-cover-button { opacity: 0; }
+  .progress-photo:hover .photo-cover-button, .photo-cover-button:focus-visible { opacity: 1; }
+}
+@media (max-width: 599px) { .photo-cover-button { min-width: 36px; height: 36px; } }
+.progress-photo.is-cover { border-color: var(--green); box-shadow: inset 0 0 0 1px var(--green); }
+
+/* The add dialog with several images: a grid of previews, each with its caption. */
+@media (min-width: 600px) { .photo-modal.photo-modal-many { width: min(720px, 100%); } }
+.photo-batch-note { margin: 0; padding: 9px 12px; border-radius: var(--radius); background: var(--accent-light); color: var(--accent-text); font-size: 12px; line-height: 1.45; }
+.photo-batch { margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; list-style: none; }
+.photo-batch li { min-width: 0; display: flex; flex-direction: column; gap: 7px; }
+.photo-batch-preview { position: relative; aspect-ratio: 1; overflow: hidden; border-radius: var(--radius); background: var(--chip); }
+.photo-batch-preview img { width: 100%; height: 100%; object-fit: cover; }
+.photo-batch-remove {
+  position: absolute; top: 6px; right: 6px; width: 29px; height: 29px; display: grid; place-items: center;
+  border: 0; border-radius: var(--radius); background: var(--overlay); color: var(--muted);
+}
+.photo-batch-remove:hover { color: var(--danger-text); }
+.photo-batch .field-label { margin: 0; }

@@ -565,7 +565,7 @@ test("a project links recipes and mixes and keeps progress photos", async () => 
   await expect(page.getByRole("dialog", { name: /Gunmetal/ }).getByRole("link", { name: /Blue company/ })).toBeVisible();
   await page.keyboard.press("Escape");
 
-  await page.locator('.project-section input[type="file"]').setInputFiles(TWO_TONE);
+  await page.locator('.progress-section input[type="file"]').setInputFiles(TWO_TONE);
   const photo = page.getByRole("dialog");
   await photo.getByLabel("Caption").fill("Base coats done");
   await photo.getByRole("button", { name: /Save photo/ }).click();
@@ -590,25 +590,83 @@ test("the project card shows its photo, and editing keeps the photos", async () 
   await expect(projectCard).toContainText("1 recipe · 1 mix");
 });
 
-test("a backup includes recipes, projects with photos, and paints", async () => {
+test("several photos go in at once, reference images have their own place, and a cover can be pinned", async () => {
+  await page.locator(".project-card", { hasText: "2nd squad" }).click();
+  const progress = page.locator(".progress-section .progress-photo");
+  const references = page.locator(".reference-section .progress-photo");
+
+  // Three photos chosen together open one dialog; one is left out, the other two are saved.
+  await page.locator('.progress-section input[type="file"]').setInputFiles([TWO_TONE, TWO_TONE, TWO_TONE]);
+  const batch = page.getByRole("dialog", { name: "Add 3 photos" });
+  await batch.getByLabel("Caption for photo 1").fill("Shading");
+  await batch.getByRole("button", { name: "Leave out photo 3" }).click();
+  await expect(page.getByRole("dialog", { name: "Add 2 photos" })).toBeVisible();
+  await page.getByRole("button", { name: "Save 2 photos" }).click();
+  await expect(page.getByText("2 photos added.")).toBeVisible();
+  await expect(progress).toHaveCount(3);
+  await expect(progress.nth(1).locator("figcaption")).toContainText("Shading");
+
+  // Reference images are kept apart from the progress photos.
+  await expect(page.getByRole("heading", { name: /Reference images/ })).toBeVisible();
+  await page.locator('.reference-section input[type="file"]').setInputFiles(TWO_TONE);
+  const reference = page.getByRole("dialog", { name: "Add a reference image" });
+  await reference.getByLabel("Caption").fill("Box art");
+  await reference.getByRole("button", { name: "Save reference" }).click();
+  await expect(page.getByText("Reference image added.")).toBeVisible();
+  await expect(references).toHaveCount(1);
+  await expect(progress).toHaveCount(3);
+
+  // With no cover chosen, one progress photo stands in at random, and says so.
+  await expect(page.locator(".photo-section .is-cover")).toHaveCount(1);
+  await expect(page.locator(".progress-section .is-cover .photo-cover-button")).toHaveText("Random cover");
+
+  // Pinning the box art makes it the cover, here and on the projects list.
+  await page.getByRole("button", { name: "Use Box art as the project's cover" }).click();
+  await expect(page.getByText("Cover chosen.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Stop using Box art as the cover" })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator(".reference-section .is-cover .photo-cover-button")).toHaveText("Cover");
+  const boxArt = await references.first().locator("img").getAttribute("src");
+  await page.getByRole("link", { name: "All projects" }).click();
+  await expect(page.locator(".project-card", { hasText: "2nd squad" }).locator("img")).toHaveAttribute("src", boxArt!);
+  expect(await page.evaluate(() => {
+    const project = JSON.parse(localStorage.getItem("the-colour-archive-projects") || "[]")[0];
+    return project.coverPhotoId === project.references[0].id;
+  })).toBe(true);
+
+  // Unpinning goes back to a random progress photo.
+  await page.locator(".project-card", { hasText: "2nd squad" }).click();
+  await page.getByRole("button", { name: "Stop using Box art as the cover" }).click();
+  await expect(page.getByText("Cover unpinned.")).toBeVisible();
+  await expect(page.locator(".progress-section .is-cover .photo-cover-button")).toHaveText("Random cover");
+  await page.getByRole("link", { name: "All projects" }).click();
+});
+
+test("a backup includes recipes, projects with photos and references, and paints", async () => {
   const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Export backup" }).click()]);
   const data = JSON.parse(fs.readFileSync(await download.path(), "utf8"));
   expect(data.version).toBe(2);
   expect(data.recipes).toHaveLength(1);
   expect(data.projects[0].photos[0]).toMatchObject({ caption: "Base coats done", image: expect.stringMatching(/^data:image\/jpeg;base64,/) });
+  expect(data.projects[0].photos).toHaveLength(3);
+  expect(data.projects[0].references[0]).toMatchObject({ caption: "Box art", image: expect.stringMatching(/^data:image\/jpeg;base64,/) });
   expect(data.paints.map((paint: { name: string }) => paint.name).sort()).toEqual(["Kraken Ink", "Nuln Oil"]);
   expect(data.mixes.find((mix: { name: string }) => mix.name === "Gunmetal").favorite).toBe(true);
 });
 
 test("deleting a photo and then the project can each be undone", async () => {
   await page.locator(".project-card", { hasText: "2nd squad" }).click();
+  const progress = page.locator(".progress-section .progress-photo");
   await page.getByRole("button", { name: "Remove photo Base coats done" }).click();
-  await expect(page.locator(".progress-photo")).toHaveCount(0);
+  await expect(progress).toHaveCount(2);
   await page.locator(".undo-toast").getByRole("button", { name: "Undo" }).click();
-  await expect(page.locator(".progress-photo")).toHaveCount(1);
+  await expect(progress).toHaveCount(3);
   await page.getByRole("button", { name: "Remove photo Base coats done" }).click();
   await finishDelete(page, "Photo “Base coats done” removed.");
-  await expect(page.locator(".progress-photo")).toHaveCount(0);
+  await expect(progress).toHaveCount(2);
+  // Reference images are removed the same way.
+  await page.getByRole("button", { name: "Remove reference image Box art" }).click();
+  await finishDelete(page, "Reference image “Box art” removed.");
+  await expect(page.locator(".reference-section .progress-photo")).toHaveCount(0);
 
   await page.getByRole("button", { name: /Delete/ }).first().click();
   await expect(page).toHaveURL(/\/projects$/);

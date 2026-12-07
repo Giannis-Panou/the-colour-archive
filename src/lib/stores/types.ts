@@ -1,7 +1,13 @@
 import type {
   Archive, Collection, CollectionInput, ImportMode, ImportResult, Mix, MixInput,
-  OwnedPaint, PaintInput, Project, ProjectInput, Recipe, RecipeInput,
+  OwnedPaint, PaintInput, Project, ProjectImageKind, ProjectInput, Recipe, RecipeInput,
 } from "../../types";
+
+/** A photo to add to a project: the prepared image as a data URL, and its caption. */
+export interface NewProjectPhoto {
+  image: string;
+  caption: string;
+}
 
 /**
  * Where an archive lives. The browser store and the Supabase store implement the same operations,
@@ -28,9 +34,12 @@ export interface ArchiveStore {
   /** Creates or updates a project's details. Its photos are kept as they are. */
   saveProject(values: ProjectInput, existing: Project | null): Promise<Project>;
   deleteProject(project: Project): Promise<void>;
-  /** Adds a progress photo (a data URL) and returns the updated project. */
-  addProjectPhoto(project: Project, image: string, caption: string): Promise<Project>;
+  /** Adds progress photos or reference images (data URLs) as one change; returns the updated project. */
+  addProjectPhotos(project: Project, photos: NewProjectPhoto[], kind: ProjectImageKind): Promise<Project>;
+  /** Removes a progress photo or reference image. If it was the cover, the cover goes back to random. */
   removeProjectPhoto(project: Project, photoId: string): Promise<Project>;
+  /** Chooses the image that stands for the project; null goes back to a random one. */
+  setProjectCover(project: Project, photoId: string | null): Promise<Project>;
   savePaint(values: PaintInput, existing: OwnedPaint | null): Promise<OwnedPaint>;
   deletePaint(id: string): Promise<void>;
   /** Takes several paints off My paints as one change. */
