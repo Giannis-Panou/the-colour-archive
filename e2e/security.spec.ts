@@ -134,7 +134,7 @@ test("a backup full of script and __proto__ keys imports as plain data", async (
   await page.getByRole("button", { name: "Add to archive" }).click();
   await expect(page.getByText("Imported 4 mixes")).toBeVisible();
   expect(await inspect(page)).toMatchObject({ xss: undefined, injectedNodes: 0, polluted: undefined });
-  await page.getByRole("navigation", { name: "Workshop" }).getByRole("link", { name: "Collections" }).click();
+  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Collections" }).click();
   expect(await inspect(page)).toMatchObject({ xss: undefined, injectedNodes: 0, polluted: undefined });
   await page.locator(".collection-card").first().click();
   expect(await inspect(page)).toMatchObject({ xss: undefined, injectedNodes: 0, polluted: undefined });

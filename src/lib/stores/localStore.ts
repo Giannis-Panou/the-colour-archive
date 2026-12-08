@@ -1,6 +1,6 @@
 import type { Archive, Mix, OwnedPaint, Project, Recipe } from "../../types";
 import { StoreError } from "../errors";
-import { isStoredMix, isValidCollection, isValidOwnedPaint, isValidProject, isValidRecipe, paintKey, plural, uniqueName } from "../validation";
+import { isStoredMix, isValidCollection, isValidOwnedPaint, isValidProject, isValidRecipe, paintKey, uniqueName } from "../validation";
 import type { ArchiveStore } from "./types";
 
 export const MIXES_KEY = "the-colour-archive-mixes";
@@ -313,5 +313,3 @@ export const localStore: ArchiveStore = {
     return archive;
   },
 };
-
-export const describeCounts = (mixes: number, collections: number) => `${plural(mixes, "mix", "mixes")} and ${plural(collections, "collection")}`;

@@ -6,7 +6,7 @@ interface SidebarProps {
   shoppingCount: number;
 }
 
-const WORKSHOP = [
+const SECTIONS = [
   { to: "/", label: "Home", icon: House, end: true },
   { to: "/mixes", label: "Mixes", icon: Palette, end: false },
   { to: "/collections", label: "Collections", icon: Folder, end: false },
@@ -24,8 +24,8 @@ export function Sidebar({ shoppingCount }: SidebarProps) {
         <span className="brand-name">the colour<br />archive</span>
       </Link>
 
-      <nav className="workshop-nav" aria-label="Workshop">
-        {WORKSHOP.map(({ to, label, icon: Icon, end }) => (
+      <nav className="workshop-nav" aria-label="Main">
+        {SECTIONS.map(({ to, label, icon: Icon, end }) => (
           <NavLink
             key={to}
             to={to}

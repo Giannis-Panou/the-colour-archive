@@ -33,11 +33,11 @@ test.afterAll(async () => {
 const card = (name: string) => page.locator(".mix-card", { hasText: name });
 /** Opens the Collections tab, then the collection with exactly this name. */
 async function openCollection(name: string) {
-  await page.getByRole("navigation", { name: "Workshop" }).getByRole("link", { name: "Collections" }).click();
+  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Collections" }).click();
   await page.locator(".collection-card", { has: page.getByText(name, { exact: true }) }).click();
 }
 async function newCollection() {
-  await page.getByRole("navigation", { name: "Workshop" }).getByRole("link", { name: "Collections" }).click();
+  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Collections" }).click();
   await page.getByRole("button", { name: /New collection/ }).first().click();
 }
 
@@ -46,7 +46,7 @@ test("an empty archive opens on the welcome page, Mixes shows its own empty stat
   await expect(page.getByRole("button", { name: "Load the sample" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Choose a backup file" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Export backup" })).toBeDisabled();
-  await page.getByRole("navigation", { name: "Workshop" }).getByRole("link", { name: "Mixes" }).click();
+  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Mixes" }).click();
   await expect(page).toHaveURL(/\/mixes$/);
   await expect(page.getByText("Your next favourite")).toBeVisible();
 });
@@ -219,7 +219,7 @@ test("Manage mixes changes which mixes are in a collection", async () => {
   await expect(page.locator(".mix-card")).toHaveCount(3);
   await page.getByRole("link", { name: "All collections" }).click();
   await expect(page.locator(".collection-card", { hasText: "Cloaks" })).toContainText("3 mixes");
-  await page.getByRole("navigation", { name: "Workshop" }).getByRole("link", { name: "Mixes" }).click();
+  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Mixes" }).click();
 });
 
 test("deleting a mix can be undone, and a deleted mix leaves its collections too", async () => {
@@ -364,7 +364,7 @@ test("damaged saved mixes are skipped, reported and kept in a recovery copy", as
 
 test("on a desktop the slim rail labels every section and marks the page you're on", async () => {
   await page.goto("/");
-  const nav = page.getByRole("navigation", { name: "Workshop" });
+  const nav = page.getByRole("navigation", { name: "Main" });
   for (const label of ["Home", "Mixes", "Collections", "Recipes", "Projects", "My paints"]) {
     await expect(nav.getByRole("link", { name: label })).toBeVisible();
     await expect(nav.getByText(label, { exact: true })).toBeVisible();
@@ -405,7 +405,7 @@ test("on a phone the Collections tab opens the list, a card opens the collection
   await mobile.goto("/");
   await mobile.evaluate(() => localStorage.setItem("the-colour-archive-collections", JSON.stringify([{ id: "c1", name: "Mobile set", mixIds: [] }])));
   await mobile.reload();
-  await mobile.getByRole("navigation", { name: "Workshop" }).getByRole("link", { name: "Collections" }).click();
+  await mobile.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Collections" }).click();
   await expect(mobile).toHaveURL(/\/collections$/);
   expect(await mobile.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)).toBe(false);
   await mobile.locator(".collection-card", { hasText: "Mobile set" }).click();

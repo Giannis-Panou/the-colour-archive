@@ -1,0 +1,38 @@
+import { useLocation, useMatch } from "react-router";
+import type { Archive, Collection } from "../types";
+
+/**
+ * What the top bar names after "My archive /" for the page that's open (null on the home page), and
+ * the collection open at /collections/:id, if any.
+ */
+export function useSectionTitle(archive: Archive, signedIn: boolean): { sectionTitle: string | null; onProfile: boolean; collectionId: string | undefined; selectedCollection: Collection | null } {
+  const location = useLocation();
+  const collectionMatch = useMatch("/collections/:collectionId");
+  const projectMatch = useMatch("/projects/:projectId");
+  const onProfile = Boolean(useMatch("/profile"));
+  const onMixes = Boolean(useMatch("/mixes"));
+  const onCollections = Boolean(useMatch("/collections"));
+  const onRecipes = Boolean(useMatch("/recipes"));
+  const onProjects = Boolean(useMatch("/projects"));
+  const onPaints = Boolean(useMatch("/paints"));
+  const onShopping = Boolean(useMatch("/paints/shopping"));
+
+  const collectionId = collectionMatch?.params.collectionId;
+  const selectedCollection = archive.collections.find((collection) => collection.id === collectionId) || null;
+  // The brand open on My paints (/paints?brand=Citadel).
+  const paintsBrand = onPaints ? new URLSearchParams(location.search).get("brand") : null;
+  const openProject = archive.projects.find((project) => project.id === projectMatch?.params.projectId);
+
+  const sectionTitle = onProfile && signedIn ? "Profile"
+    : selectedCollection?.name
+    ?? (onMixes ? "Mixes"
+      : onCollections ? "Collections"
+        : onRecipes ? "Recipes"
+          : onProjects ? "Projects"
+            : projectMatch ? openProject?.name ?? "Project"
+              : onPaints ? (paintsBrand ? `My paints · ${paintsBrand}` : "My paints")
+                : onShopping ? "Shopping list"
+                  : null);
+
+  return { sectionTitle, onProfile, collectionId, selectedCollection };
+}

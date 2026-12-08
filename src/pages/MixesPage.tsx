@@ -31,7 +31,7 @@ const COMPARE: Record<SortOrder, (a: Mix, b: Mix, recent: RecentUse) => number> 
   hue: (a, b) => hueSortKey(a.color) - hueSortKey(b.color),
 };
 
-interface ArchivePageProps {
+interface MixesPageProps {
   mixes: Mix[];
   /** The open collection, or null for the whole archive. */
   collection: Collection | null;
@@ -58,10 +58,10 @@ interface ArchivePageProps {
 }
 
 /** All mixes (/mixes) and a single collection: heading, summary, filters, sort and the mix grid. */
-export function ArchivePage({
+export function MixesPage({
   mixes, collection, shelf, loading, loadFailed, errors, notice,
   busy, onRetry, onNewMix, onEditMix, onViewMix, onDeleteMix, onDeleteMixes, onShareMix, onToggleFavorite, onMatchColor, onShareCollection, onManageCollection, onDeleteCollection,
-}: ArchivePageProps) {
+}: MixesPageProps) {
   // The search and filters are remembered for this visit, per collection; the sort is a lasting preference.
   const view = `mixes:${collection?.id ?? "all"}`;
   const [query, setQuery] = usePageState(`${view}:query`, "", isString);

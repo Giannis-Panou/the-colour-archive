@@ -264,10 +264,10 @@ npm run screenshots    # retake the README screenshots (with npm run dev running
 ├── e2e/                      # Playwright tests and shared helpers; fixtures/ holds their fixed test data
 └── src/
     ├── main.tsx              # React root and router
-    ├── App.tsx               # Routes, layout and the one open dialog
+    ├── App.tsx               # Layout, routes, the one open dialog and the actions behind it
     ├── types.ts              # Mix, Collection, Recipe, Project, OwnedPaint, Archive, share types
     ├── data/                 # paint-catalog.json: the built-in paint list (generated, see scripts/)
-    ├── pages/                # HomePage, ArchivePage (Mixes), CollectionsPage, RecipesPage, ProjectsPage, ProjectPage, PaintsPage, ProfilePage
+    ├── pages/                # HomePage, MixesPage (also a single collection), CollectionsPage, RecipesPage, ProjectsPage, ProjectPage, PaintsPage, ProfilePage
     ├── components/
     │   ├── Modal.tsx         # Accessible dialog: focus trap, Escape, scroll lock, focus return
     │   ├── ConfirmDialog.tsx # Small confirm dialogs built on Modal
@@ -282,10 +282,16 @@ npm run screenshots    # retake the README screenshots (with npm run dev running
     │   ├── paints/           # PaintDetail (the profile), PaintForm, PaintNameField, BrandLogo
     │   ├── collections/      # CollectionForm
     │   ├── sharing/          # ShareDialog, SharedPage
+    │   ├── backup/           # ImportBackupDialog, MoveArchiveDialog (browser archive into an account)
     │   └── auth/             # SignInDialog, SetPasswordDialog, PasswordField
     ├── hooks/
     │   ├── useAuth.ts        # Supabase session, magic links, password recovery
     │   ├── useArchive.ts     # The archive on screen, every change to it, and deletes that can be undone
+    │   ├── useBackups.ts     # Export, import and the one-click sample archive
+    │   ├── useSharing.ts     # Making share links, and saving a shared mix or collection
+    │   ├── useMoveOffer.ts   # After signing in, the offer to move this browser's archive into the account
+    │   ├── useSectionTitle.ts # The page name in the top bar
+    │   ├── useSearchShortcut.ts # Ctrl+K and / for search
     │   ├── useDiscardGuard.tsx # "Discard your changes?" when closing a changed form
     │   ├── usePageState.ts   # Searches, filters and sorts that are kept when you leave a page
     │   ├── usePaintCatalog.ts # Loads the built-in paint list when it's first needed
@@ -300,7 +306,7 @@ npm run screenshots    # retake the README screenshots (with npm run dev running
     │   ├── paintCatalog.ts   # The built-in paint list: search and exact-name lookup
     │   ├── paints.ts         # Which paints you own, which are used, the shopping list
     │   ├── projects.ts       # A project's cover (pinned, or random) and its two image lists
-    │   ├── archive.ts        # Empty and partial archives
+    │   ├── archive.ts        # Empty and partial archives, and their counts in words
     │   ├── sharing.ts        # Short, compressed and old share links
     │   ├── validation.ts     # Checks for anything from storage, links or backups
     │   ├── backup.ts         # Backup files: read, write, download

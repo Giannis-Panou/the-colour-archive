@@ -120,7 +120,7 @@ test("a short link is a snapshot that ignores later edits", async ({ browser }) 
 });
 
 test("collections: create, change, delete, and deleting a mix removes its links", async () => {
-  await page.getByRole("navigation", { name: "Workshop" }).getByRole("link", { name: "Collections" }).click();
+  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Collections" }).click();
   await page.getByRole("button", { name: /New collection/ }).first().click();
   let dialog = page.getByRole("dialog");
   await dialog.getByPlaceholder("e.g. Woodland bases").fill("Cloud test set");
@@ -137,7 +137,7 @@ test("collections: create, change, delete, and deleting a mix removes its links"
   await finishDelete(page, "“Cloud test set” deleted.");
   await expect.poll(() => count("collections")).toBe(3);
 
-  await page.getByRole("navigation", { name: "Workshop" }).getByRole("link", { name: "Mixes" }).click();
+  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Mixes" }).click();
   await page.getByRole("button", { name: "Delete Gunmetal" }).click();
   await finishDelete(page, "“Gunmetal” deleted.");
   await expect.poll(async () => [await count("mixes"), await count("collection_mixes")]).toEqual([14, 12]);

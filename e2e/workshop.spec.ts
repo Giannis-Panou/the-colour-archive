@@ -31,7 +31,7 @@ const titles = () => page.locator(".mix-card h3");
 const card = (name: string) => page.locator(".mix-card", { has: page.getByRole("heading", { name, exact: true }) });
 /** Opens My paints, then one brand's paints from its card. */
 async function openBrand(brand: string) {
-  await page.getByRole("navigation", { name: "Workshop" }).getByRole("link", { name: "My paints" }).click();
+  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "My paints" }).click();
   await page.locator(".brand-card", { hasText: brand }).click();
   await expect(page).toHaveURL((url) => url.pathname === "/paints" && url.searchParams.get("brand") === brand);
 }
@@ -731,7 +731,7 @@ test("Select all only picks what the filters show, and Escape leaves select mode
 });
 
 test("several paints can be removed from My paints together", async () => {
-  await page.getByRole("navigation", { name: "Workshop" }).getByRole("link", { name: "My paints" }).click();
+  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "My paints" }).click();
   for (const name of ["Greenskin", "Army Green"]) await page.getByRole("button", { name: `I own ${name}` }).click();
   await openBrand("The Army Painter");
   await expect(page.locator(".paint-groups .paint-card")).toHaveCount(3);
@@ -905,7 +905,7 @@ test("each paint is a colour circle with its name inside, no card behind it, and
 
 test("on a phone, the bottom tabs reach every page without sideways scrolling", async () => {
   await page.setViewportSize({ width: 360, height: 760 });
-  const tabs = page.getByRole("navigation", { name: "Workshop" });
+  const tabs = page.getByRole("navigation", { name: "Main" });
   for (const [name, url] of [["Collections", /\/collections$/], ["Recipes", /\/recipes$/], ["Projects", /\/projects$/], ["My paints", /\/paints$/], ["Mixes", /\/mixes$/], ["Home", /\/$/]] as const) {
     await tabs.getByRole("link", { name }).click();
     await expect(page).toHaveURL(url);

@@ -23,7 +23,7 @@ test.beforeAll(async ({ browser, baseURL }) => {
   await page.reload();
   await page.getByRole("group", { name: "Backup" }).locator('input[type="file"]').setInputFiles(WORKSHOP);
   await page.getByRole("dialog").getByRole("button", { name: "Add to archive" }).click();
-  await page.getByRole("navigation", { name: "Workshop" }).getByRole("link", { name: "Mixes" }).click();
+  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Mixes" }).click();
   await expect(page.locator(".mix-card")).toHaveCount(14);
 });
 
@@ -33,7 +33,7 @@ test.afterAll(async () => {
 });
 
 const card = (name: string) => page.locator(".mix-card", { has: page.getByRole("heading", { name, exact: true }) });
-const nav = (name: string) => page.getByRole("navigation", { name: "Workshop" }).getByRole("link", { name });
+const nav = (name: string) => page.getByRole("navigation", { name: "Main" }).getByRole("link", { name });
 const searchDialog = () => page.getByRole("dialog", { name: "Search your archive" });
 const storedNames = (key: string) => page.evaluate((name) => JSON.parse(localStorage.getItem(name) || "[]").map((item: { name: string }) => item.name) as string[], key);
 
