@@ -4,12 +4,11 @@ import { useLocation } from "react-router";
 /**
  * How changing page looks. Being tried one at a time; the one picked stays and the rest go.
  * - "content-fade": only the page content fades in over 120ms; the rail and top bar stay still.
- * - "stagger": the page's title fades in first, and the rest follows 40ms later (160ms in all).
  * - "bar": the page shows at once and a 2px bar sweeps across the top in 150ms.
  */
-export type PageTransition = "content-fade" | "stagger" | "bar";
+export type PageTransition = "content-fade" | "bar";
 
-export const PAGE_TRANSITION: PageTransition = "stagger";
+export const PAGE_TRANSITION: PageTransition = "bar";
 
 const FADE = [{ opacity: 0 }, { opacity: 1 }];
 
@@ -45,21 +44,8 @@ export function usePageTransition({ content, bar }: PageTransitionTargets, kind:
         ],
         { duration: 190, easing: "ease-out" },
       )]
-      : kind === "stagger"
-        ? stagger(target)
-        : [target.animate(FADE, { duration: 120, easing: "ease-out" })];
+      : [target.animate(FADE, { duration: 120, easing: "ease-out" })];
     return () => animations.forEach((animation) => animation.cancel());
   }, [pathname, kind, content, bar]);
 }
 
-/** The title first, then everything beside it 40ms later. A page without a title fades as one. */
-function stagger(content: HTMLElement) {
-  const heading = content.querySelector<HTMLElement>(".page-heading");
-  if (!heading?.parentElement) return [content.animate(FADE, { duration: 120, easing: "ease-out" })];
-  const rest = [...heading.parentElement.children].filter((element): element is HTMLElement => element !== heading && element instanceof HTMLElement);
-  return [
-    heading.animate(FADE, { duration: 120, easing: "ease-out" }),
-    // "backwards" keeps the rest hidden while it waits its turn.
-    ...rest.map((element) => element.animate(FADE, { duration: 120, delay: 40, easing: "ease-out", fill: "backwards" })),
-  ];
-}
