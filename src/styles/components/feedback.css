@@ -1,0 +1,93 @@
+/* Telling people what happened: error and success banners, empty states and their artwork. */
+
+.archive-icon { color: var(--green); background: var(--green-light); }
+
+.empty-state { position: relative; min-height: 326px; padding: 23px 34px 22px 10%; border: 1px solid var(--line); background: var(--card); border-radius: 9px; display: flex; align-items: center; gap: 8%; overflow: hidden; }
+
+.empty-art { width: 210px; height: 214px; position: relative; flex: none; display: grid; place-items: center; }
+
+.art-paper { height: 160px; width: 135px; background: #f4f1e9; border-radius: 60% 48% 58% 47%; transform: rotate(-9deg); position: relative; box-shadow: 0 12px 25px rgba(50,53,43,.07); }
+
+.art-paper::before { content: ""; position: absolute; width: 106px; height: 119px; border: 1px solid rgba(152,143,120,.2); border-radius: 55% 48% 57% 47%; inset: 19px 13px; }
+
+.art-drop { position: absolute; border-radius: 50%; filter: saturate(.75); }
+
+.drop-one { width: 57px; height: 57px; background: #6c849b; top: 34px; left: 29px; opacity: .88; }
+
+.drop-two { width: 48px; height: 48px; background: #b07e61; top: 68px; left: 57px; opacity: .85; }
+
+.drop-three { width: 28px; height: 28px; background: #d3b792; top: 94px; left: 34px; opacity: .9; }
+
+.art-brush { position: absolute; width: 9px; height: 100px; background: linear-gradient(90deg, #927e66, #c0aa8d, #8b765f); border-radius: 5px; transform: rotate(42deg); top: 14px; left: 116px; box-shadow: 1px 1px 3px rgba(0,0,0,.12); }
+
+.art-brush::after { content: ""; position: absolute; bottom: -16px; left: -3px; border-left: 7px solid transparent; border-right: 7px solid transparent; border-top: 19px solid #566b65; }
+
+.art-spark { position: absolute; color: #a89173; font-size: 22px; }
+
+.spark-one { top: 19px; right: 13px; }
+
+.spark-two { bottom: 24px; left: 14px; font-size: 15px; color: #83917e; }
+
+.empty-copy { max-width: 335px; padding-bottom: 2px; }
+
+.empty-kicker { color: var(--accent-text); font-size: 11px; letter-spacing: 1.5px; }
+
+.empty-copy h3 { margin: 10px 0 8px; color: var(--ink); font: 500 28px/1.18 var(--display); letter-spacing: -.4px; }
+
+.empty-copy p { margin: 0 0 17px; max-width: 330px; color: var(--muted); font-size: 12px; line-height: 1.75; }
+
+.empty-copy .primary-button { height: 37px; font-size: 12px; }
+
+.empty-side-note { position: absolute; bottom: 19px; right: 19px; color: var(--muted); font: 10px var(--mono); letter-spacing: .8px; display: flex; align-items: center; gap: 7px; }
+
+.empty-side-note span { color: var(--accent); }
+
+.empty-side-note i { width: 20px; height: 1px; background: #c9c5b9; }
+
+.empty-search { min-height: 260px; border: 1px dashed var(--line); border-radius: 9px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--muted); }
+
+.empty-search h3 { margin: 10px 0 4px; color: var(--ink-2); font: 500 19px var(--display); }
+
+.empty-search p { margin: 0 0 12px; font-size: 12px; }
+
+.success-banner, .error-banner { margin: 0 0 14px; padding: 10px 12px; border-radius: 6px; display: flex; align-items: center; gap: 8px; font-size: 12px; }
+
+.success-banner { color: var(--green); background: var(--green-light); }
+
+.error-banner { color: var(--danger-text); background: var(--danger-light); }
+
+.empty-state { min-height: 0; padding: 15px 16px 34px; flex-direction: column; gap: 0; text-align: center; }
+
+.empty-art { width: 190px; height: 170px; margin: -4px 0 -4px; transform: scale(.8); }
+
+.empty-copy { max-width: 360px; }
+
+.empty-copy h3 { font-size: 25px; }
+
+.empty-copy p { font-size: 12px; line-height: 1.65; }
+
+.empty-copy .primary-button { min-height: 44px; }
+
+.empty-side-note { right: 12px; bottom: 10px; font-size: 10px; }
+
+.empty-search { min-height: 240px; padding: 20px; text-align: center; }
+
+@media (min-width: 900px) {
+  .empty-state { min-height: 326px; padding: 23px 34px 22px 10%; flex-direction: row; gap: 8%; text-align: left; }
+  .empty-art { width: 210px; height: 214px; margin: 0; transform: none; }
+  .empty-copy h3 { font-size: 27px; }
+  .empty-copy p { font-size: 12px; }
+  .empty-side-note { right: 19px; bottom: 19px; font-size: 10px; }
+}
+
+h1, .section-title-row h2, .empty-copy h3, .empty-search h3, .modal-header h2, .collection-delete-dialog h2, .confirm-box h4 {
+  font-weight: 600; letter-spacing: .2px; text-transform: uppercase;
+}
+
+.success-banner, .error-banner, .form-error { animation: slide-down var(--t-med) var(--ease); }
+
+.success-banner svg { animation: pop-in .4s var(--ease) .08s both; }
+
+.page-empty { min-height: 300px; padding: 28px 20px; text-align: center; }
+
+.page-heading > .primary-button, .empty-copy .primary-button, .page-empty .primary-button { height: var(--control-h); min-height: var(--control-h); }

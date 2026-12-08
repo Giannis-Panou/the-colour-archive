@@ -910,7 +910,7 @@ test("on a phone, the bottom tabs reach every page without sideways scrolling", 
     await tabs.getByRole("link", { name }).click();
     await expect(page).toHaveURL(url);
     // Six tabs share the width: every label is shown whole.
-    expect(await tabs.getByRole("link", { name }).locator(".workshop-label").evaluate((label) => label.scrollWidth <= label.clientWidth), name).toBe(true);
+    expect(await tabs.getByRole("link", { name }).locator(".nav-label").evaluate((label) => label.scrollWidth <= label.clientWidth), name).toBe(true);
     // Polled, because the page slides over for 0.28 s when the window narrows and the sidebar hides.
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), { message: name }).toBeLessThanOrEqual(0);
   }

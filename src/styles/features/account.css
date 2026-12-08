@@ -1,0 +1,109 @@
+/* Accounts: the sign-in dialog, password fields and the profile page. */
+
+.sign-in-dialog { position: relative; text-align: left; }
+
+.sign-in-dialog .confirm-icon { margin: 0; }
+
+.sign-in-dialog h2 { margin-top: 14px; }
+
+.sign-in-close { position: absolute; top: 14px; right: 14px; width: 32px; height: 32px; }
+
+.sign-in-form { display: grid; gap: 0; }
+
+.sign-in-field { margin-top: 18px; }
+
+.sign-in-dialog .form-error { margin-top: 12px; }
+
+.sign-in-hint { margin-top: 10px !important; font-size: 12px !important; }
+
+.sign-in-dialog .confirm-actions { margin-top: 20px; }
+
+.password-input { position: relative; display: block; }
+
+.password-input .text-input { padding-right: 44px; }
+
+.password-toggle { position: absolute; top: 50%; right: 4px; width: 36px; height: 36px; transform: translateY(-50%); border: 0; border-radius: 6px; background: transparent; color: var(--muted); display: grid; place-items: center; }
+
+.password-toggle:hover { color: var(--green); background: var(--chip); }
+
+.password-toggle:active:not(:disabled) { transform: translateY(-50%) scale(.94); }
+
+.forgot-link { justify-self: end; margin-top: 8px; padding: 2px 0; font-size: 12px; }
+
+.sign-in-options { margin-top: 10px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+
+.sign-in-options .forgot-link { margin-top: 0; }
+
+.remember-me { display: inline-flex; align-items: center; gap: 8px; color: var(--ink); font-size: 13px; cursor: pointer; }
+
+.remember-me input { width: 16px; height: 16px; margin: 0; accent-color: var(--green); cursor: pointer; }
+
+.sign-in-switch { margin: 16px 0 0 !important; text-align: center; font-size: 13px !important; }
+
+.sign-in-switch .text-button { padding: 0 2px; font-size: 13px; }
+
+/* ---------- Profile page ---------- */
+.profile-page { display: grid; gap: 0; }
+
+.profile-page .page-heading .sort-button { align-self: flex-end; }
+
+.profile-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+.profile-stats .summary-card { height: auto; min-height: 74px; }
+
+.profile-stats .summary-copy strong { font: 600 26px var(--display); }
+
+.profile-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+
+.profile-card { min-width: 0; padding: 20px; border: 1px solid var(--line); border-radius: 4px; background: var(--card); display: grid; gap: 14px; align-content: start; }
+
+.profile-card h2 { margin: 0; font: 600 20px var(--display); text-transform: uppercase; letter-spacing: .2px; color: var(--ink); }
+
+.profile-help { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.55; }
+
+.profile-form { display: grid; gap: 12px; }
+
+.profile-form .sign-in-field { margin-top: 0; }
+
+.profile-form .form-error, .profile-form .form-success { margin-top: 0; }
+
+.profile-form .primary-button { justify-self: start; }
+
+.profile-facts { margin: 4px 0 0; padding-top: 14px; border-top: 1px solid var(--line); display: grid; gap: 10px; }
+
+.profile-facts div { display: flex; justify-content: space-between; gap: 16px; min-width: 0; }
+
+.profile-facts dt { color: var(--muted); font: 400 12px var(--mono); text-transform: uppercase; letter-spacing: .8px; flex: none; }
+
+.profile-facts dd { margin: 0; color: var(--ink-2); font-size: 14px; text-align: right; overflow-wrap: anywhere; min-width: 0; }
+
+.profile-palette { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+
+.profile-palette li { min-width: 0; display: grid; gap: 6px; }
+
+.profile-palette span { display: block; aspect-ratio: 1; border-radius: 4px; border: 1px solid rgba(0,0,0,.08); transition: transform var(--t-med) var(--ease); }
+
+.profile-palette li:hover span { transform: translateY(-2px) rotate(-3deg); }
+
+.profile-palette small { overflow: hidden; color: var(--muted); font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+
+.profile-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+@media (min-width: 600px) {
+  .profile-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .profile-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 599px) {
+  .profile-page .page-heading .sort-button { align-self: stretch; justify-content: center; }
+}
+
+/* Other ways into a mix: the profile's latest colours, recipe steps and project mixes */
+.profile-swatch { width: 100%; min-width: 0; padding: 0; display: grid; gap: 6px; border: 0; background: none; color: inherit; text-align: left; cursor: pointer; }
+
+.profile-swatch:focus-visible { outline-offset: 2px; }
+
+/* Square icon buttons beside other controls */
+.theme-button, .desktop-sidebar-toggle, .modal-close, .step-buttons button {
+  width: var(--control-h); height: var(--control-h); border-radius: var(--radius);
+}

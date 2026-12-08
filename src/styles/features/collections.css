@@ -1,0 +1,115 @@
+/* Collections: their cards and pages, and the pickers for choosing mixes and recipes. */
+
+.collection-form-content { min-height: 0; padding: 20px 24px; display: flex; flex-direction: column; gap: 18px; }
+
+.collection-picker-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+
+.collection-picker-heading > div { display: flex; flex-direction: column; gap: 4px; }
+
+.collection-picker-heading strong { color: var(--ink-2); font-size: 12px; }
+
+.collection-picker-heading > div span { color: var(--muted); font-size: 11px; }
+
+.collection-picker-heading > span { flex: none; color: var(--muted); font: 11px var(--mono); }
+
+.collection-mix-list { display: grid; gap: 7px; overflow: auto; max-height: min(360px, 45vh); padding-right: 2px; }
+
+.collection-mix-option { min-width: 0; min-height: 56px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 7px; display: flex; align-items: center; gap: 10px; cursor: pointer; }
+
+.collection-mix-option.selected { border-color: var(--line-strong); background: var(--chip); }
+
+.collection-mix-option input { width: 16px; height: 16px; margin: 0; accent-color: var(--green); flex: none; }
+
+.collection-mix-swatch { width: 25px; height: 25px; border: 1px solid rgba(0,0,0,.1); border-radius: 6px; flex: none; }
+
+.collection-mix-copy { min-width: 0; display: flex; flex: 1; flex-direction: column; gap: 4px; }
+
+.collection-mix-copy strong { overflow: hidden; color: var(--ink-2); text-overflow: ellipsis; white-space: nowrap; font-size: 12px; }
+
+.collection-mix-copy small { overflow: hidden; color: var(--muted); text-overflow: ellipsis; white-space: nowrap; font-size: 11px; }
+
+.collection-mix-hex { flex: none; color: var(--muted); font: 11px var(--mono); }
+
+.collection-no-mixes { min-height: 110px; padding: 18px; border: 1px dashed var(--line); border-radius: 7px; color: var(--muted); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 9px; text-align: center; font-size: 12px; }
+
+.collection-empty .primary-button { min-height: 42px; margin-top: 6px; }
+
+.collection-section { min-height: 290px; }
+
+.collection-section { min-height: 220px; }
+
+.collection-form-content { flex: 1; overflow: auto; padding: 18px 17px 22px; }
+
+.collection-mix-list { max-height: none; flex: 1; }
+
+.collection-mix-option { min-height: 62px; gap: 9px; }
+
+.collection-mix-option input { width: 20px; height: 20px; }
+
+.collection-no-mixes { min-height: 130px; }
+
+.collection-mix-option:hover:not(.selected) { border-color: var(--line-strong); background: var(--chip); }
+
+.collection-mix-option .collection-mix-swatch { transition: transform var(--t-med) var(--ease); }
+
+.collection-mix-option:hover .collection-mix-swatch { transform: scale(1.1) rotate(-4deg); }
+
+.collection-mix-list.short { max-height: min(220px, 32vh); }
+
+.mix-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+
+.mix-chips li { min-height: 40px; padding: 6px 12px 6px 7px; display: flex; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--card); color: var(--ink-2); font-size: 12px; }
+
+.mix-chips small { color: var(--muted); font: 10px var(--mono); }
+
+.mix-chips li { padding: 0; border: 0; background: none; }
+
+.mix-chip { min-height: 40px; padding: 6px 12px 6px 7px; display: flex; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--card); color: var(--ink-2); font-size: 12px; cursor: pointer; transition: border-color var(--t-fast) var(--ease); }
+
+.mix-chip:hover { border-color: var(--green); }
+
+/* ---------- Compact pickers: Add/Manage collection, New/Edit project ----------
+   Phones keep the full-screen sheet; from tablets up these are normal-sized windows. Rows are
+   one tight line each, so a long archive fits without endless scrolling. */
+.collection-form-content { gap: 14px; }
+
+.collection-mix-list { gap: 4px; }
+
+.collection-mix-option { min-height: 44px; padding: 5px 9px; gap: 9px; border-radius: 6px; }
+
+.collection-mix-option input { width: 18px; height: 18px; }
+
+.collection-mix-option .collection-mix-swatch { width: 20px; height: 20px; border-radius: 5px; }
+
+.collection-mix-copy { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+
+.collection-mix-copy strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; }
+
+.collection-mix-copy small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 10.5px; }
+
+.collection-mix-hex { margin-left: auto; flex: none; font-size: 10px; }
+
+.collection-picker-heading > div { gap: 2px; }
+
+@media (min-width: 600px) {
+  .collection-form-content { flex: 1; min-height: 0; overflow: auto; padding: 16px 22px 18px; }
+  .collection-mix-list { max-height: min(300px, 42vh); }
+  .collection-mix-list.short { max-height: min(180px, 26vh); }
+  .collection-mix-option { min-height: 40px; }
+  .collection-mix-option input { width: 16px; height: 16px; }
+}
+
+/* The window scrolls as a whole, so its lists keep their height instead of being squashed. */
+@media (min-width: 600px) {
+  .collection-form-content > * { flex-shrink: 0; }
+}
+
+.collection-mix-option { line-height: 1.25; }
+
+.family-chip, .status-picker label, .mix-detail-uses a, .mix-chip {
+  height: var(--control-h); min-height: var(--control-h); border-radius: var(--radius);
+}
+
+.mix-card.selected { border-color: var(--green); box-shadow: 0 0 0 2px var(--green); }
+
+.collection-card .project-cover > svg { color: var(--muted); }

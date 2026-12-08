@@ -1,7 +1,7 @@
 /*
  * Base reset, taken from the compiled output of Tailwind CSS v4.3.5 "preflight"
  * (https://tailwindcss.com, MIT License, Copyright (c) Tailwind Labs, Inc.).
- * It stays in @layer base so every unlayered rule in styles.css overrides it,
+ * It stays in @layer base so every unlayered rule in the other stylesheets overrides it,
  * exactly as it did when Tailwind was installed.
  */
 @layer theme, base;

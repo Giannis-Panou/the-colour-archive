@@ -1,0 +1,126 @@
+/* Atelier, in light and dark. Shares the approach described at the top of themes/lamplight.css. */
+
+/* ---------- Atelier ----------
+   Display painting as fine art: oxblood like a classic paint, brass for details and a serif for
+   headings, with the sidebar as the oxblood binding of the book. Light is a parchment page; dark is
+   the gallery after hours, warm umber walls with the oxblood lifted to a rose so it stays legible. */
+:root[data-look="atelier"] {
+  color-scheme: light;
+  --display: "Cormorant Garamond", Georgia, serif;
+  --body: "Karla", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, monospace;
+  --bg: #f5f0e6;
+  --mat: #4f1d1a;
+  --mat-grid: transparent;
+  --page-grid: transparent;
+  --card: #fffdf9;
+  --surface: #fbf8f2;
+  --chip: #f1e9dc;
+  --line: #e6dccb;
+  --line-strong: #cdbfa8;
+  --ink: #2b211b;
+  --ink-2: #4a3d33;
+  --muted: #6d5f53;
+  --green: #7d2a25;          /* oxblood */
+  --green-hover: #63201c;
+  --green-light: #f3e2da;
+  --accent: #a2752a;         /* brass */
+  --accent-bright: #c4953f;
+  --accent-text: #7a5518;
+  --accent-light: #f4ead6;
+  --danger: #b23b2e;
+  --danger-hover: #932f24;
+  --danger-light: #f9e9e5;
+  --danger-text: #95372b;
+  --on-green: #fff8f0;
+  --on-danger: #fff8f0;
+  --on-mat: #f5e9dc;
+  --on-mat-muted: #d9bfb0;
+  --overlay: rgba(255,253,249,.92);
+  --card-translucent: rgba(255,253,249,.72);
+  --topbar-bg: rgba(251,248,242,.55);
+  --status-have: #4f7a5a;
+  --status-low: #a2752a;
+  --status-want: #6c849b;
+  --lift-shadow: 0 6px 16px -6px rgba(60,40,25,.22);
+  --green-shadow: 0 8px 20px -8px rgba(125,42,37,.45);
+  --binding-edge: #3d1613;
+}
+
+:root[data-look="atelier"][data-scheme="dark"] {
+  color-scheme: dark;
+  --bg: #1a1513;
+  --mat: #3a1512;
+  --card: #221c19;
+  --surface: #261f1c;
+  --chip: #2e2521;
+  --line: #3b302b;
+  --line-strong: #54463e;
+  --ink: #f1e8dc;
+  --ink-2: #dccfbf;
+  --muted: #a89888;
+  --green: #d4847a;          /* oxblood, lifted to a rose for the dark */
+  --green-hover: #e0998f;
+  --green-light: #3a2220;
+  --accent: #c79a4a;
+  --accent-bright: #c4953f;
+  --accent-text: #dcb46a;
+  --accent-light: #362a18;
+  --danger: #e8806a;
+  --danger-hover: #f09580;
+  --danger-light: #3a2421;
+  --danger-text: #f0a497;
+  --on-green: #2a0f0c;
+  --on-danger: #1d0f0c;
+  --on-mat: #f5e9dc;
+  --on-mat-muted: #d1b3a3;
+  --overlay: rgba(33,27,24,.88);
+  --card-translucent: rgba(34,28,25,.75);
+  --topbar-bg: rgba(26,21,19,.6);
+  --status-have: #8fbf94;
+  --status-low: #dcb46a;
+  --status-want: #9ab0c6;
+  --lift-shadow: 0 6px 16px -6px rgba(0,0,0,.55);
+  --green-shadow: 0 8px 20px -8px rgba(212,132,122,.4);
+  --binding-edge: #2a0e0c;
+}
+
+:root[data-look="atelier"] .sidebar { border-color: var(--binding-edge); }
+
+:root[data-look="atelier"] .brand-mark { color: #2b211b; }
+
+:root[data-look="atelier"][data-scheme="dark"] .mix-image::before { background: linear-gradient(135deg, rgba(255,255,255,.08), transparent 50%, rgba(0,0,0,.25)); }
+
+/* A serif reads as a title in its own right: no label-style capitals, and Cormorant's small
+   letters are scaled up to sit level with the body text. */
+:root[data-look="atelier"] :is(
+  h1, .section-title-row h2, .empty-copy h3, .empty-search h3, .modal-header h2, .collection-delete-dialog h2,
+  .confirm-box h4, .profile-card h2, .share-preview-copy strong, .recipe-card-title h3, .project-card-body strong,
+  .photo-viewer-header h2, .paint-group h3, .mix-detail-heading h2, .brand-card-copy strong, .mix-card-title-row h3,
+  .selection-count strong, .profile-stats .summary-copy strong, .home-tile-header h2, .tile-continue h2, .welcome-tile h2
+) {
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 600;
+  font-size-adjust: .5;
+}
+
+:root[data-look="atelier"] h1 { margin-bottom: 12px; line-height: 1.15; letter-spacing: -.5px; }
+
+:root[data-look="atelier"] .brand-name { text-transform: capitalize; letter-spacing: 0; font-size-adjust: .5; }
+
+:root[data-look="atelier"] .primary-button { text-transform: none; letter-spacing: .2px; }
+
+:root[data-look="atelier"] .home-page h1 { margin-bottom: 10px; line-height: 1.05; }
+
+:root[data-look="atelier"] .home-page .tile-continue h2 { font-size: 27px; line-height: 1.1; }
+
+:root[data-look="lamplight"] .home-page .welcome-tile h2 { font-size: 18px; letter-spacing: .3px; }
+
+:root[data-look="atelier"] .home-page .welcome-tile { padding: 20px; gap: 8px; }
+
+:root[data-look="atelier"] .home-page .welcome-tile h2 { font-size: 21px; line-height: 1.1; }
+
+:root[data-look="atelier"] .home-page .welcome-tile p { font-size: 12.5px; line-height: 1.45; }
+
+:root[data-look="atelier"] .home-page :is(.continue-meta, .tile-note) { font-size: 11px; letter-spacing: -.1px; }

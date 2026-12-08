@@ -1,0 +1,213 @@
+/* The top bar: the page name, search, backup, sync status, sign in and the theme buttons. */
+
+.topbar { height: 67px; padding: 0 54px; border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 16px; background: var(--topbar-bg); }
+
+.desktop-sidebar-toggle { width: 34px; height: 34px; flex: none; border: 1px solid transparent; border-radius: 7px; background: transparent; color: var(--muted); display: grid; place-items: center; transition: background .16s, color .16s, border-color .16s; }
+
+.desktop-sidebar-toggle:hover { border-color: var(--line); background: var(--card); color: var(--green); }
+
+.breadcrumb { flex: 1; }
+
+.breadcrumb { display: flex; align-items: center; gap: 11px; color: var(--muted); font-size: 12px; }
+
+.breadcrumb strong { color: var(--ink-2); font-weight: 500; }
+
+.crumb-slash { color: #c3c4bd; }
+
+.topbar-right { display: flex; align-items: center; gap: 17px; }
+
+.saved-status { display: flex; gap: 7px; align-items: center; color: var(--muted); font-size: 12px; }
+
+.status-dot { height: 6px; width: 6px; border-radius: 50%; background: var(--green); }
+
+.topbar-divider { height: 16px; width: 1px; background: var(--line); }
+
+.date-label { font-size: 11px; color: var(--muted); letter-spacing: 1.4px; }
+
+.brand, .desktop-sidebar-toggle { display: none; }
+
+.topbar { position: sticky; top: 0; z-index: 3; height: 54px; padding: 0 17px; backdrop-filter: blur(12px); }
+
+.breadcrumb { gap: 7px; font-size: 12px; }
+
+.crumb-slash { display: inline; }
+
+.topbar-right { gap: 9px; }
+
+.saved-status { gap: 0; font-size: 0; }
+
+.status-dot { width: 7px; height: 7px; }
+
+.topbar-divider, .date-label { display: none; }
+
+@media (min-width: 600px) {
+  .brand { display: flex; margin: 0 0 53px; }
+  .desktop-sidebar-toggle { display: grid; }
+  .topbar { padding: 0 24px; }
+  .crumb-slash { display: inline; }
+  .saved-status { gap: 7px; font-size: 12px; }
+}
+
+@media (min-width: 900px) {
+  .brand { margin: 0 0 55px 3px; }
+  .topbar { height: 67px; padding: 0 40px; }
+  .topbar-right { gap: 17px; }
+  .topbar-divider, .date-label { display: initial; }
+}
+
+@media (min-width: 1200px) {
+  .topbar { padding: 0 54px; }
+}
+
+/* Backup export / import */
+.backup-actions { display: flex; align-items: center; gap: 4px; }
+
+.backup-button { height: 36px; min-width: 36px; padding: 0 9px; border: 1px solid transparent; border-radius: 7px; background: transparent; color: var(--muted); display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 12px; transition: background .16s, color .16s, border-color .16s; }
+
+.backup-button span { display: none; }
+
+.backup-button:hover:not(:disabled) { border-color: var(--line); background: var(--card); color: var(--green); }
+
+.backup-button:disabled { opacity: .45; cursor: not-allowed; }
+
+@media (min-width: 600px) {
+  .backup-button span { display: inline; }
+}
+
+/* Top bar */
+.backup-button:hover:not(:disabled) svg { transform: translateY(-2px); }
+
+.backup-button[aria-label="Export backup"]:hover:not(:disabled) svg { transform: translateY(2px); }
+
+.desktop-sidebar-toggle:hover svg { transform: scale(1.1); }
+
+.breadcrumb-home { padding: 0; border: 0; background: none; color: inherit; text-decoration: underline transparent; text-underline-offset: 3px; }
+
+.breadcrumb-home:hover { color: var(--green); text-decoration-color: currentColor; }
+
+/* ---------- Account: sign in, sync status, loading ---------- */
+.account-button {
+  height: 34px; padding: 0 10px 0 4px; border: 1px solid var(--line); border-radius: 18px; background: var(--card);
+  color: var(--ink-2); display: inline-flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 600;
+}
+
+.account-button.sign-in { padding: 0 12px; border-color: var(--green); color: var(--green); }
+
+.account-button:hover { border-color: var(--line-strong); color: var(--ink); transform: translateY(-1px); box-shadow: var(--lift-shadow); }
+
+.account-button.sign-in:hover { background: var(--green); border-color: var(--green); color: var(--on-green); }
+
+.account-button.sign-in:hover svg { transform: translateX(2px); }
+
+.account-button:not(.sign-in) svg { display: none; }
+
+.account-button:not(.sign-in):hover .account-initial { background: var(--danger); }
+
+.account-button:not(.sign-in):hover svg { display: block; }
+
+.account-initial {
+  width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; flex: none;
+  background: var(--green); color: var(--on-green); font: 600 12px var(--body); transition: background-color var(--t-fast) var(--ease);
+}
+
+.account-label { display: none; }
+
+.saved-status.synced .status-dot { background: var(--green); box-shadow: 0 0 0 3px var(--green-light); }
+
+.saved-status.syncing .status-dot { background: var(--accent-bright); animation: pulse 1s ease-in-out infinite; }
+
+@media (min-width: 600px) {
+  .account-label { display: inline; }
+}
+
+@media (max-width: 599px) {
+  .account-button.sign-in { width: 34px; padding: 0; justify-content: center; }
+  .account-button:not(.sign-in) { padding: 0 3px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spin, .saved-status.syncing .status-dot { animation: none; }
+}
+
+/* ---------- Sign-in options and password fields ---------- */
+.account-button:not(.sign-in):hover .account-initial { background: var(--green-hover); }
+
+.account-button.active { border-color: var(--green); background: var(--green-light); color: var(--green); }
+
+.account-label { max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.theme-button {
+  width: 34px; height: 34px; flex: none; border: 1px solid transparent; border-radius: 7px;
+  background: transparent; color: var(--muted); display: grid; place-items: center;
+  transition: background-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease);
+}
+
+.theme-button:hover { border-color: var(--line); background: var(--card); color: var(--green); }
+
+.theme-button:hover svg { transform: rotate(-14deg) scale(1.08); }
+
+/* Phones: Collections is the last tab, and its list opens upwards from the right. */
+@media (min-width: 600px) {
+  .brand { margin-bottom: 26px; }
+}
+
+@media (min-width: 900px) {
+  .brand { margin: 0 0 34px 3px; }
+}
+
+/* Long collection or project names shorten in the top bar instead of wrapping. */
+.breadcrumb { min-width: 0; }
+
+.breadcrumb-home { flex: none; white-space: nowrap; }
+
+.breadcrumb strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.page-tab.active { border-bottom-color: var(--green); color: var(--green); }
+
+.backup-button { min-width: var(--control-h); }
+
+/* ---------- Search everything ---------- */
+.search-button {
+  height: 34px; padding: 0 9px; border: 1px solid var(--line); border-radius: 6px; background: var(--card);
+  color: var(--muted); display: flex; align-items: center; gap: 7px; font-size: 12px;
+  transition: border-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
+}
+
+.search-button:hover { border-color: var(--line-strong); color: var(--green); }
+
+.search-button kbd, .search-hint kbd {
+  padding: 1px 5px; border: 1px solid var(--line); border-radius: 4px; background: var(--chip);
+  font: 500 10px var(--mono); color: var(--muted);
+}
+
+.search-button-label, .search-button kbd { display: none; }
+
+@media (min-width: 900px) {
+  .search-button { min-width: 170px; }
+  .search-button-label { display: inline; margin-right: auto; }
+  .search-button kbd { display: inline; }
+}
+
+/* The search button takes the room the decorative "Your paint desk" label had, until the screen is wide. */
+@media (min-width: 900px) and (max-width: 1439px) {
+  .date-label, .date-label + .topbar-divider, .topbar-divider:has(+ .date-label) { display: none; }
+}
+
+@media (min-width: 900px) {
+  .brand { margin: 0 0 30px; }
+}
+
+/* Small phones: the top bar holds search, backup, sign-in and two theme buttons, so its gaps tighten
+   to leave the page name readable. The buttons keep their full tap size. */
+@media (max-width: 419px) {
+  .topbar { gap: 8px; padding: 0 8px 0 12px; }
+  .topbar-right { gap: 1px; }
+  .topbar-right .saved-status { margin: 0 5px; }
+}
+
+/* Phones have a Home tab, so the top bar names only the page you're on. */
+@media (max-width: 599px) {
+  .breadcrumb { min-width: 0; }
+  .breadcrumb-home, .crumb-slash { display: none; }
+  .breadcrumb strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}

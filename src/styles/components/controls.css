@@ -1,0 +1,151 @@
+/* Buttons and small controls used everywhere: primary, outlined and text buttons, icon buttons,
+   filter chips and counts. Every control shares one height (--control-h) and corner (--radius). */
+
+.primary-button { border: 0; border-radius: 8px; color: var(--on-green); background: var(--green); height: 42px; padding: 0 16px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-size: 12px; font-weight: 600; transition: background .16s, transform .16s; white-space: nowrap; }
+
+.primary-button:hover { background: var(--green-hover); transform: translateY(-1px); }
+
+.mix-total { margin-left: 5px; vertical-align: 2px; padding: 3px 7px; border-radius: 10px; background: var(--chip); color: var(--muted); font: 11px var(--mono); }
+
+.sort-button { height: 36px; padding: 0 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--card); color: var(--muted); display: flex; align-items: center; gap: 7px; font-size: 11px; }
+
+.share-button, .edit-button, .delete-button { width: 29px; height: 29px; display: grid; place-items: center; border-radius: 6px; border: 0; background: var(--overlay); color: var(--muted); opacity: 1; transition: color .16s, background .16s; }
+
+.share-button:hover, .edit-button:hover { color: var(--green); background: var(--card); }
+
+.delete-button:hover { color: var(--danger-text); background: var(--card); }
+
+.text-button { padding: 5px; border: 0; background: transparent; color: var(--green); font-size: 12px; font-weight: 600; }
+
+.modal-close { width: 31px; height: 31px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 6px; color: var(--muted); background: var(--card); }
+
+.cancel-button { height: 37px; padding: 0 13px; border: 1px solid var(--line); border-radius: 6px; color: var(--muted); background: var(--card); font-size: 12px; }
+
+.save-button { height: 37px; font-size: 12px; }
+
+.sort-button { height: 42px; padding: 0 9px; font-size: 11px; white-space: nowrap; }
+
+.share-button, .edit-button, .delete-button { width: 36px; height: 36px; }
+
+.modal-close { width: 40px; height: 40px; }
+
+.cancel-button, .save-button { height: 44px; }
+
+.cancel-button { padding: 0 12px; font-size: 12px; }
+
+.save-button { padding: 0 13px; font-size: 12px; }
+
+@media (min-width: 600px) {
+  .modal-close { width: 34px; height: 34px; }
+}
+
+.primary-button { border-radius: 4px; text-transform: uppercase; letter-spacing: .6px; }
+
+/* Primary buttons: lift with a green glow, the plus turns */
+.primary-button:hover:not(:disabled) { transform: translateY(-2px); box-shadow: var(--green-shadow); }
+
+.primary-button:hover:not(:disabled) .lucide-plus { transform: rotate(90deg); }
+
+.primary-button:hover:not(:disabled) .lucide-check { transform: scale(1.15); }
+
+/* Outlined buttons: border firms up and the button lifts slightly */
+.sort-button:hover, .cancel-button:hover, .modal-close:hover, .confirm-actions button:hover:not(.confirm-delete):not(.confirm-primary) {
+  border-color: var(--line-strong); color: var(--ink); background: var(--card); transform: translateY(-1px); box-shadow: var(--lift-shadow);
+}
+
+.sort-button:hover .lucide-arrow-down-up { transform: rotate(180deg); }
+
+.sort-button:hover .lucide-share-2 { transform: scale(1.12); }
+
+.sort-button:hover .lucide-plus { transform: rotate(90deg); }
+
+.modal-close:hover .lucide-x { transform: rotate(90deg); }
+
+/* Card action buttons */
+.share-button:hover, .edit-button:hover, .delete-button:hover, .image-color-toggle:hover { transform: translateY(-1px); box-shadow: 0 4px 10px -4px rgba(0,0,0,.35); }
+
+.share-button:hover svg { transform: scale(1.12); }
+
+.edit-button:hover svg { transform: rotate(-12deg) scale(1.12); }
+
+.delete-button:hover svg { transform: rotate(-8deg) scale(1.12); }
+
+.segmented { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-top: 16px; padding: 4px; border: 1px solid var(--line); border-radius: 8px; background: var(--chip); }
+
+.segmented button { height: 34px; border: 0; border-radius: 5px; background: transparent; color: var(--muted); display: flex; align-items: center; justify-content: center; gap: 7px; font-size: 13px; font-weight: 600; }
+
+.segmented button:hover:not(.selected) { color: var(--ink); background: rgba(255,255,255,.6); }
+
+.segmented button.selected { background: var(--card); color: var(--green); box-shadow: 0 1px 3px rgba(29,36,33,.12); }
+
+.sign-out-button:hover { border-color: var(--danger) !important; color: var(--danger-text) !important; }
+
+/* ---------- Shared bits ---------- */
+.filter-count { padding: 1px 5px; border-radius: 8px; background: var(--chip); color: var(--muted); font: 10px var(--mono); }
+
+.sort-button.danger:hover { border-color: var(--danger); color: var(--danger-text); background: var(--danger-light); }
+
+.sort-button:disabled { opacity: .5; cursor: not-allowed; }
+
+.favorites-toggle.on { border-color: var(--accent); background: var(--accent-light); color: var(--accent-text); }
+
+.favorites-toggle.on .filter-count { background: var(--card); color: var(--accent-text); }
+
+.family-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.family-chip {
+  height: 32px; padding: 0 11px; border: 1px solid var(--line); border-radius: 16px; background: var(--card);
+  display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 11px; font-weight: 500;
+  transition: border-color var(--t-fast) var(--ease), background-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease), transform var(--t-fast) var(--ease);
+}
+
+.family-chip i { width: 10px; height: 10px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0,0,0,.15); }
+
+.family-chip:hover { border-color: var(--line-strong); color: var(--ink-2); transform: translateY(-1px); }
+
+.family-chip.on { border-color: var(--green); background: var(--green-light); color: var(--green); }
+
+.family-chip.on .filter-count { background: var(--card); color: var(--green); }
+
+@media (min-width: 600px) {
+  .family-chip { height: 28px; }
+}
+
+/* Favourite star on mix cards */
+.favorite-button { width: 29px; height: 29px; display: grid; place-items: center; border-radius: 6px; border: 0; background: var(--overlay); color: var(--muted); transition: color .16s, background .16s, transform var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease); }
+
+.favorite-button:hover { color: var(--accent); transform: translateY(-1px); box-shadow: 0 4px 10px -4px rgba(0,0,0,.35); }
+
+.favorite-button:hover svg { transform: scale(1.15) rotate(-8deg); }
+
+.favorite-button.on { color: var(--accent); opacity: 1; }
+
+@media (max-width: 599px) {
+  .favorite-button { width: 36px; height: 36px; }
+}
+
+/* Small icon buttons over a photo or inside a list row, all the same size */
+.favorite-button, .share-button, .edit-button, .delete-button {
+  width: var(--icon-h); height: var(--icon-h); border-radius: var(--radius);
+}
+
+.family-chip { padding: 0 12px; }
+
+/* Phones: the filter chips are one row that scrolls sideways, instead of three rows of 44px buttons. */
+@media (max-width: 599px) {
+  /* The row scrolls sideways, which clips anything outside it, so it gets room above and below for a
+     chip's lift and focus outline; the negative margins keep the spacing on the page the same. */
+  .family-chips { flex-wrap: nowrap; overflow-x: auto; margin: -8px -17px; padding: 8px 17px; scrollbar-width: none; scroll-padding: 0 17px; }
+  .family-chips::-webkit-scrollbar { display: none; }
+  .family-chip { flex: none; }
+}
+
+.delete-range { align-self: flex-start; margin-top: -6px; padding: 2px 0; display: inline-flex; align-items: center; gap: 5px; color: var(--danger-text); font-size: 11px; }
+
+.undo-button {
+  height: 36px; flex: none; padding: 0 12px; border: 0; border-radius: 6px;
+  background: var(--accent-bright); color: #1d2421; display: flex; align-items: center; gap: 6px;
+  font-weight: 600; font-size: 13px;
+}
+
+.undo-button:hover { background: #f0b42a; }

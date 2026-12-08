@@ -1,0 +1,213 @@
+/* Form pieces: text fields, dropdowns, colour fields, the paint list in the mix form, photo upload,
+   search boxes and filter rows. */
+
+.search-box { height: 36px; width: 205px; padding: 0 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--card); display: flex; align-items: center; gap: 7px; color: var(--muted); }
+
+.search-box input { width: 100%; border: 0; outline: 0; color: var(--ink); background: transparent; font-size: 12px; }
+
+.search-box input::placeholder { color: var(--muted); }
+
+.clear-search { border: 0; padding: 0; color: var(--muted); display: grid; place-items: center; background: transparent; }
+
+.saved-color-preview { display: block; }
+
+.color-code { position: absolute; bottom: 10px; left: 11px; padding: 4px 6px; background: var(--overlay); border-radius: 4px; font: 11px var(--mono); color: var(--muted); }
+
+.field-label { display: flex; flex-direction: column; gap: 7px; color: var(--ink-2); font-size: 12px; font-weight: 600; }
+
+.field-label-text { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 6px; }
+
+.required-mark { display: inline; color: var(--accent); margin-left: -3px; }
+
+.text-input { width: 100%; min-height: 39px; padding: 0 11px; border: 1px solid var(--line); border-radius: 6px; outline: none; background: var(--card); color: var(--ink); font-size: 12px; font-weight: 400; }
+
+.text-input:focus, .ingredient-input:focus-within, .search-box:focus-within { border-color: var(--green); box-shadow: 0 0 0 3px rgba(40,87,72,.16); }
+
+.text-input::placeholder, .ingredient-input input::placeholder { color: var(--muted); }
+
+.color-field-label { margin-top: 17px; gap: 7px; }
+
+.color-input-wrap { height: 38px; border: 1px solid var(--line); border-radius: 6px; padding: 4px 10px 4px 5px; display: flex; align-items: center; gap: 9px; }
+
+.color-input-wrap input { width: 31px; height: 27px; border: 0; padding: 0; background: transparent; }
+
+.color-input-wrap input::-webkit-color-swatch-wrapper { padding: 2px; }
+
+.color-input-wrap input::-webkit-color-swatch { border: 0; border-radius: 4px; }
+
+.color-input-wrap > span:nth-child(2) { color: var(--muted); font: 11px var(--mono); }
+
+.color-field-hint { margin-left: auto; color: var(--muted); font-size: 11px; font-weight: 400; }
+
+.form-section-heading { display: flex; justify-content: space-between; align-items: center; margin: 23px 0 9px; color: var(--muted); font-size: 11px; }
+
+.select-chevron { position: absolute; right: 9px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+
+.drops-field input { padding-right: 32px; }
+
+.drops-field small { position: absolute; right: 8px; color: var(--muted); font-size: 11px; }
+
+.add-paint-button { margin: 9px 0 0 31px; padding: 4px 0; display: flex; align-items: center; gap: 6px; color: var(--green); border: 0; background: transparent; font-size: 11px; font-weight: 600; }
+
+.form-lower-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 19px; }
+
+.optional-label { color: var(--muted); font-size: 10px; letter-spacing: .8px; }
+
+.notes-input { height: 80px; resize: vertical; padding: 9px 10px; line-height: 1.5; }
+
+.upload-zone { width: 100%; min-height: 80px; border: 1px dashed var(--line); border-radius: 6px; background: var(--chip); padding: 11px; display: flex; align-items: center; gap: 9px; text-align: left; }
+
+.upload-zone:hover { border-color: var(--line-strong); background: var(--chip); }
+
+.upload-icon { width: 31px; height: 31px; display: grid; place-items: center; border-radius: 6px; background: var(--green-light); color: var(--green); flex: none; }
+
+.upload-copy { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+
+.upload-copy strong { overflow: hidden; color: var(--ink-2); text-overflow: ellipsis; white-space: nowrap; font-size: 11px; font-weight: 600; }
+
+.upload-copy small { color: var(--muted); font-size: 11px; }
+
+.upload-plus { margin-left: auto; color: var(--muted); }
+
+.remove-photo { margin-top: 5px; border: 0; padding: 0; color: var(--danger-text); background: transparent; font-size: 11px; }
+
+.form-error { margin-top: 13px; padding: 9px 11px; border-radius: 5px; background: var(--danger-light); color: var(--danger-text); font-size: 11px; }
+
+.local-lock { color: var(--muted); margin-right: 5px; }
+
+.search-box { flex: 1; width: auto; min-width: 0; height: 42px; }
+
+.field-label { gap: 8px; font-size: 12px; }
+
+.text-input { min-height: 46px; padding: 0 12px; font-size: 14px; }
+
+.color-field-label { margin-top: 19px; }
+
+.color-input-wrap { height: 46px; gap: 11px; }
+
+.color-input-wrap input { width: 38px; height: 34px; }
+
+.color-input-wrap > span:nth-child(2) { font-size: 12px; }
+
+.color-field-hint { font-size: 11px; }
+
+.form-section-heading { margin-top: 23px; font-size: 11px; }
+
+.brand-field { grid-area: brand; }
+
+.drops-field { grid-area: drops; }
+
+.drops-field input { padding-right: 32px; }
+
+.drops-field small { right: 7px; font-size: 11px; }
+
+.add-paint-button { min-height: 40px; margin: 7px 0 0 29px; font-size: 12px; }
+
+.form-lower-grid { grid-template-columns: minmax(0, 1fr); gap: 17px; margin-top: 17px; }
+
+.notes-input { min-height: 90px; height: 90px; padding: 11px 12px; font-size: 13px; }
+
+.upload-zone { min-height: 68px; padding: 10px; gap: 10px; }
+
+.upload-icon { width: 38px; height: 38px; }
+
+.upload-copy strong { font-size: 12px; }
+
+.upload-copy small { font-size: 11px; }
+
+.remove-photo { min-height: 34px; margin-top: 0; font-size: 12px; }
+
+.form-error { padding: 10px 12px; font-size: 12px; }
+
+@media (min-width: 600px) {
+  .form-lower-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+}
+
+@media (min-width: 1200px) {
+  .search-box { width: 205px; }
+}
+
+/* Search */
+.search-box:hover:not(:focus-within) { border-color: var(--line-strong); }
+
+.search-box .lucide-search { transition: transform var(--t-med) var(--ease), color var(--t-fast) var(--ease); }
+
+.search-box:focus-within .lucide-search { color: var(--green); transform: scale(1.1); }
+
+.clear-search:hover { color: var(--ink); }
+
+.clear-search:hover svg { transform: rotate(90deg); }
+
+/* Mix and collection forms */
+.add-paint-button:hover, .remove-photo:hover, .text-button:hover { color: var(--green-hover); }
+
+.add-paint-button:hover svg { transform: rotate(90deg); }
+
+.remove-photo, .text-button, .shared-archive-link { text-decoration: underline transparent; text-underline-offset: 3px; }
+
+.remove-photo:hover, .text-button:hover, .shared-archive-link:hover { text-decoration-color: currentColor; }
+
+.text-input:hover:not(:focus), .ingredient-input:hover:not(:focus-within), .color-input-wrap:hover { border-color: var(--line-strong); }
+
+.upload-zone:hover { border-color: var(--green); background: var(--green-light); transform: translateY(-1px); }
+
+.upload-zone .upload-icon, .upload-zone .upload-plus { transition: transform var(--t-med) var(--ease), background-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease); }
+
+.upload-zone:hover .upload-icon { transform: scale(1.08); background: var(--card); }
+
+.upload-zone:hover .upload-plus { transform: rotate(90deg); color: var(--green); }
+
+.field-hint { color: var(--muted); font-size: 12px; font-weight: 400; }
+
+.form-success { margin-top: 12px; padding: 10px 12px; border-radius: 5px; background: var(--green-light); color: var(--green); font-size: 12px; animation: slide-down var(--t-med) var(--ease); }
+
+.select-control { position: relative; height: 42px; min-width: 0; display: inline-flex; align-items: center; border: 1px solid var(--line); border-radius: 6px; background: var(--card); color: var(--muted); transition: border-color var(--t-fast) var(--ease); }
+
+.select-control select { height: 100%; max-width: 230px; padding: 0 30px 0 10px; border: 0; outline: 0; appearance: none; background: transparent; color: var(--ink-2); font-size: 12px; text-overflow: ellipsis; cursor: pointer; }
+
+.select-control svg { position: absolute; right: 10px; pointer-events: none; }
+
+.select-control:hover { border-color: var(--line-strong); }
+
+.select-control:focus-within { border-color: var(--green); box-shadow: 0 0 0 3px rgba(40,87,72,.16); }
+
+.select-control select option { background: var(--card); color: var(--ink); }
+
+.picker-empty { margin: 0; color: var(--muted); font-size: 12px; }
+
+@media (min-width: 600px) {
+  .select-control { height: 36px; }
+  .select-control select { font-size: 11px; }
+}
+
+.filter-row { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+
+.filter-row .search-box { flex: 1 1 100%; }
+
+@media (min-width: 600px) {
+  .filter-row .search-box { flex: 0 1 240px; }
+}
+
+.status-picker { margin: 0; padding: 0; border: 0; display: flex; flex-wrap: wrap; gap: 7px; }
+
+.status-picker legend { margin-bottom: 8px; padding: 0; color: var(--ink-2); font-size: 12px; font-weight: 600; }
+
+.status-picker label { min-height: 36px; padding: 0 13px; display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--line); border-radius: 18px; color: var(--muted); font-size: 12px; cursor: pointer; transition: border-color var(--t-fast) var(--ease), background-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease); }
+
+.status-picker label:hover { border-color: var(--line-strong); }
+
+.status-picker label.selected { border-color: var(--green); background: var(--green-light); color: var(--green); }
+
+.status-picker input { margin: 0; accent-color: var(--green); }
+
+.status-picker label:focus-within { outline: 2px solid var(--green); outline-offset: 2px; }
+
+textarea.text-input { height: auto; min-height: 76px; }
+
+.brand-select { width: 100%; }
+
+.brand-select select { width: 100%; max-width: none; font-size: 13px; }
+
+.delete-range:hover { color: var(--danger); }
+
+.take-photo { width: 100%; margin-top: 8px; justify-content: center; }

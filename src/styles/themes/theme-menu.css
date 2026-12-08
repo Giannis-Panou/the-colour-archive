@@ -1,0 +1,46 @@
+/* The theme menu in the top bar: Workbench, Lamplight and Atelier, each with a colour preview. */
+
+/* ---------- Theme menu ---------- */
+.theme-menu-wrap { position: relative; display: flex; }
+
+.theme-button.open { border-color: var(--line); background: var(--card); color: var(--green); }
+
+.theme-menu {
+  position: absolute; top: calc(100% + 8px); right: 0; z-index: 20;
+  width: min(320px, calc(100vw - 24px)); padding: 6px;
+  border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface);
+  box-shadow: 0 14px 34px -14px rgba(0,0,0,.35);
+  animation: slide-down var(--t-med) var(--ease);
+}
+
+.theme-option {
+  width: 100%; min-height: var(--control-h); padding: 8px 10px; border: 0; border-radius: var(--radius);
+  display: flex; align-items: center; gap: 11px; background: transparent; color: var(--ink); text-align: left;
+}
+
+.theme-option:hover, .theme-option:focus-visible { background: var(--chip); outline-offset: -2px; }
+
+.theme-option.selected { background: var(--green-light); }
+
+.theme-option-icon { flex: none; color: var(--muted); }
+
+.theme-option.selected .theme-option-icon { color: var(--green); }
+
+.theme-option-copy { min-width: 0; flex: 1; display: grid; gap: 1px; }
+
+.theme-option-copy strong { font-size: 13px; font-weight: 600; }
+
+.theme-option-copy small { color: var(--muted); font-size: 11.5px; line-height: 1.3; }
+
+/* Small preview chips, not controls, so they take the 4px label corners. */
+.theme-swatches { flex: none; display: flex; }
+
+.theme-swatches span { width: 14px; height: 22px; border: 1px solid rgba(0,0,0,.18); margin-left: -1px; }
+
+.theme-swatches span:first-child { border-radius: 4px 0 0 4px; margin-left: 0; }
+
+.theme-swatches span:last-child { border-radius: 0 4px 4px 0; }
+
+.theme-option-check { flex: none; color: var(--green); visibility: hidden; }
+
+.theme-option.selected .theme-option-check { visibility: visible; }

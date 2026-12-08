@@ -1,0 +1,25 @@
+/* Animations shared across the app, and the easing every clickable control uses between states. */
+
+@keyframes modal-enter { from { opacity: .6; transform: translateY(8px) scale(.99); } to { opacity: 1; transform: translateY(0) scale(1); } }
+
+/* Every clickable control eases between states */
+button, a.sort-button, a.account-button, a.nav-item, .brand, .breadcrumb-home, .search-box, .upload-zone, .collection-mix-option, .shared-archive-link, .text-input, .ingredient-input, .color-input-wrap {
+  transition: color var(--t-fast) var(--ease), background-color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease),
+    box-shadow var(--t-med) var(--ease), transform var(--t-med) var(--ease), opacity var(--t-fast) var(--ease),
+    text-decoration-color var(--t-fast) var(--ease);
+}
+
+/* Things that appear: banners, dropdown, dialogs, cards */
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+
+@keyframes slide-down { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+
+@keyframes pop-in { from { opacity: 0; transform: scale(.94); } to { opacity: 1; transform: none; } }
+
+@keyframes pulse { 50% { opacity: .35; } }
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+@keyframes undo-in { from { opacity: 0; transform: translate(-50%, 10px); } }
+
+@keyframes search-in { from { opacity: 0; transform: translateY(-8px); } }

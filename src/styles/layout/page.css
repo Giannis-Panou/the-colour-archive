@@ -1,0 +1,123 @@
+/* The page frame: the app shell, the content column, page headings, section titles and the footer. */
+
+.app-shell { min-height: 100vh; }
+
+.main-content { margin-left: 246px; min-height: 100vh; transition: margin-left .28s cubic-bezier(.2,.8,.2,1); }
+
+.page-content { max-width: 1120px; padding: 53px 54px 27px; margin: 0 auto; }
+
+.page-heading { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 30px; }
+
+.eyebrow-line { display: inline-block; height: 1px; width: 19px; background: var(--accent); }
+
+.heading-period { color: var(--accent); }
+
+.heading-subtitle { margin: 0; color: var(--muted); font-size: 13px; }
+
+.section-title-row { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 18px; }
+
+.section-title-row h2 { font: 500 21px var(--display); margin: 0; color: var(--ink); letter-spacing: -.25px; }
+
+.section-title-row p { margin: 5px 0 0; font-size: 12px; color: var(--muted); }
+
+.collection-controls { display: flex; align-items: center; gap: 9px; }
+
+.page-footer { border-top: 1px solid var(--line); margin-top: 45px; padding-top: 17px; display: flex; justify-content: space-between; color: var(--muted); font-size: 11px; }
+
+.page-footer > span:last-child { font: 11px var(--mono); letter-spacing: 1px; }
+
+.page-footer i { color: var(--accent); font-style: normal; }
+
+/* Small screens are the baseline; wider layouts progressively add columns and chrome. */
+.app-shell { padding-bottom: calc(62px + env(safe-area-inset-bottom)); }
+
+.main-content { margin-left: 0; min-width: 0; }
+
+.page-content { width: 100%; padding: 28px 17px 22px; }
+
+.page-heading { align-items: flex-start; flex-direction: column; gap: 16px; margin-bottom: 23px; }
+
+.heading-subtitle { font-size: 12px; line-height: 1.5; }
+
+.page-heading > .primary-button { width: 100%; min-height: 46px; }
+
+.section-title-row { align-items: flex-start; flex-direction: column; gap: 13px; margin-bottom: 15px; }
+
+.section-title-row h2 { font-size: 19px; }
+
+.collection-controls { width: 100%; gap: 7px; }
+
+.collection-controls { flex-wrap: wrap; }
+
+.page-footer { gap: 12px; margin-top: 30px; padding-top: 14px; font-size: 11px; }
+
+.page-footer > span:last-child { font-size: 10px; letter-spacing: .6px; }
+
+@media (min-width: 600px) {
+  .app-shell { padding-bottom: 0; }
+  .main-content { margin-left: 70px; }
+  .page-content { padding: 39px 24px 24px; }
+  .page-heading { flex-direction: row; align-items: flex-end; }
+  .page-heading > .primary-button { width: auto; }
+  .section-title-row { flex-direction: row; align-items: flex-end; }
+  .collection-controls { width: auto; }
+}
+
+@media (min-width: 900px) {
+  .main-content { margin-left: 246px; }
+  .page-content { max-width: 1120px; padding: 48px 40px 27px; }
+}
+
+@media (min-width: 1200px) {
+  .page-content { padding: 53px 54px 27px; }
+}
+
+@media (max-width: 599px) {
+  .page-footer { flex-direction: column; gap: 6px; }
+}
+
+.section-title-row:hover .mix-total { background: var(--green-light); color: var(--green); }
+
+.spin { animation: spin .9s linear infinite; }
+
+.archive-loading {
+  min-height: 220px; border: 1px dashed var(--line); border-radius: 4px; display: flex; align-items: center; justify-content: center;
+  gap: 10px; color: var(--muted); background: color-mix(in srgb, var(--card) 60%, transparent);
+}
+
+.archive-loading svg { color: var(--green); }
+
+.page-empty p { max-width: 430px; line-height: 1.6; }
+
+.page-empty .primary-button { margin-top: 4px; }
+
+.section-empty { margin: 0; color: var(--muted); font-size: 12px; }
+
+.back-link { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 16px; color: var(--muted); font-size: 12px; font-weight: 600; transition: color var(--t-fast) var(--ease); }
+
+.back-link:hover { color: var(--green); }
+
+.back-link:hover svg { transform: translateX(-2px); }
+
+.heading-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+@media (min-width: 600px) {
+  .heading-actions { flex: none; flex-wrap: nowrap; }
+}
+
+/* ---------- My paints and the shopping list ---------- */
+.page-tabs { display: flex; gap: 4px; margin: -8px 0 22px; border-bottom: 1px solid var(--line); }
+
+.page-tab {
+  flex: none; margin-bottom: -1px; padding: 11px 12px; display: inline-flex; align-items: center; gap: 7px;
+  border-bottom: 2px solid transparent; color: var(--muted); font-size: 12px; font-weight: 600;
+  transition: color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease);
+}
+
+.page-tab:hover { color: var(--ink-2); }
+
+.page-tab.active .filter-count { background: var(--green-light); color: var(--green); }
+
+@media (min-width: 900px) {
+  .main-content { margin-left: 92px; }
+}

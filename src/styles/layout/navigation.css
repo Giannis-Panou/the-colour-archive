@@ -1,0 +1,196 @@
+/* The app's sections: bottom tabs on phones, an icon rail on tablets, a labelled rail on desktops,
+   and the logo that returns home. */
+
+.sidebar { width: 246px; position: fixed; inset: 0 auto 0 0; background: var(--mat); border-right: 1px solid var(--line); padding: 31px 19px 20px; display: flex; flex-direction: column; z-index: 4; }
+
+.brand { display: flex; align-items: center; gap: 11px; margin: 0 0 55px 3px; }
+
+.brand-mark { width: 37px; height: 37px; border-radius: 12px; color: #fff; background: var(--green); display: grid; place-items: center; }
+
+.brand-name { font-family: var(--display); font-weight: 600; font-size: 16px; line-height: 1.05; letter-spacing: -.3px; }
+
+.sidebar-label, .eyebrow, .summary-label, .date-label, .modal-eyebrow, .form-section-heading, .optional-label, .empty-kicker { font: 500 11px var(--mono); letter-spacing: 1.2px; }
+
+.sidebar-label { color: var(--muted); padding-left: 12px; margin-bottom: 12px; }
+
+.nav-item { height: 43px; border-radius: 8px; padding: 0 12px; display: flex; align-items: center; gap: 11px; color: var(--muted); font-size: 13px; font-weight: 500; }
+
+.nav-item.active { background: var(--green-light); color: var(--green); }
+
+.nav-count { margin-left: auto; font: 12px var(--mono); color: var(--muted); }
+
+.nav-item { border: 0; background: transparent; text-align: left; cursor: pointer; }
+
+.eyebrow { color: var(--muted); display: flex; align-items: center; gap: 9px; font-size: 11px; letter-spacing: 1.45px; }
+
+.sidebar {
+  inset: auto 0 0;
+  width: 100%;
+  height: calc(62px + env(safe-area-inset-bottom));
+  padding: 0 12px env(safe-area-inset-bottom);
+  border-top: 1px solid var(--line);
+  border-right: 0;
+  flex-direction: row;
+  align-items: center;
+  box-shadow: 0 -5px 18px rgba(37,43,39,.04);
+}
+
+.nav-item { width: 100%; height: 48px; justify-content: center; gap: 9px; padding: 0 12px; font-size: 13px; }
+
+.nav-item span { display: inline; }
+
+.eyebrow { font-size: 10px; letter-spacing: 1.15px; }
+
+@media (min-width: 600px) {
+  .sidebar {
+    inset: 0 auto 0 0;
+    width: 70px;
+    height: auto;
+    padding: 25px 10px 17px;
+    border-top: 0;
+    border-right: 1px solid var(--line);
+    flex-direction: column;
+    align-items: center;
+    box-shadow: none;
+  }
+  .brand-name, .nav-item span { display: none; }
+  .nav-item { width: 44px; }
+}
+
+@media (min-width: 900px) {
+  .sidebar { width: 246px; align-items: stretch; padding: 31px 19px 20px; }
+  .brand-name { display: initial; }
+  .nav-item { width: 100%; justify-content: flex-start; padding: 0 12px; }
+  .nav-item span { display: inline; }
+}
+
+.sidebar {
+  border-color: var(--green-hover);
+  background-image: linear-gradient(var(--mat-grid) 1px, transparent 1px), linear-gradient(90deg, var(--mat-grid) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.brand-mark { border-radius: 8px; color: var(--ink); background: var(--accent-bright); }
+
+.brand-name { font-size: 18px; letter-spacing: .3px; }
+
+@media (min-width: 900px) {
+  .sidebar .brand-name, .sidebar .nav-item { color: var(--on-mat); }
+  .sidebar .nav-count { color: var(--on-mat-muted); }
+  .sidebar .nav-item:hover { background: rgba(255,255,255,.07); }
+  .sidebar .nav-item.active { color: #fff; background: rgba(255,255,255,.14); }
+}
+
+/* The sidebar logo is a link back to My archive */
+.brand { padding: 0; border: 0; border-radius: 10px; background: transparent; color: inherit; text-align: left; }
+
+/* Hover: the pot-cap mark lifts and tilts, its three layers fan apart, and the name brightens */
+.brand .brand-mark { box-shadow: 0 0 0 rgba(0,0,0,0); transition: background-color var(--t-fast) var(--ease), transform var(--t-med) var(--ease), box-shadow var(--t-med) var(--ease); }
+
+.brand .brand-mark svg { overflow: visible; }
+
+.brand .brand-mark path { transition: transform var(--t-med) var(--ease); }
+
+.brand .brand-name { transition: color var(--t-fast) var(--ease), transform var(--t-med) var(--ease); }
+
+.brand:hover .brand-mark { background: var(--accent); transform: translateY(-2px) rotate(-6deg); box-shadow: 0 8px 16px -8px rgba(0,0,0,.45); }
+
+.brand:hover .brand-mark path:nth-child(1) { transform: translateY(-2px); }
+
+.brand:hover .brand-mark path:nth-child(3) { transform: translateY(1.5px); }
+
+.brand:hover .brand-name { color: #fff; transform: translateX(2px); }
+
+.brand:active .brand-mark { transform: translateY(0) rotate(0) scale(.94); transition-duration: .08s; }
+
+.sidebar .brand:focus-visible { outline-color: var(--accent-bright); outline-offset: 4px; }
+
+/* Sidebar navigation: the folder nudges right, the count becomes a pill */
+.nav-item:hover svg { transform: translateX(2px); }
+
+.nav-count { padding: 1px 6px; border-radius: 9px; transition: background-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease); }
+
+.nav-item.active .nav-count { background: var(--green-light); color: var(--green); }
+
+@media (min-width: 900px) {
+  .sidebar .nav-item.active .nav-count { background: rgba(255,255,255,.16); color: #fff; }
+}
+
+/* ---------- Section tabs ----------
+   Phones: bottom tabs. Tablets: an icon rail. Desktops: the full sidebar with labels. */
+.sidebar-section-label { display: none; }
+
+.main-nav { display: flex; flex: 4; min-width: 0; gap: 2px; }
+
+.sidebar .nav-tab {
+  position: relative; flex: 1; min-width: 0; width: auto; height: 52px; padding: 0 2px;
+  flex-direction: column; justify-content: center; gap: 3px; border-radius: 8px;
+  color: var(--on-mat-muted); font-size: 10px; font-weight: 600;
+}
+
+.sidebar .nav-tab .nav-label { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.sidebar .nav-tab.active { color: #fff; background: rgba(255,255,255,.14); }
+
+.sidebar .nav-tab:hover:not(.active) { color: #fff; background: rgba(255,255,255,.07); }
+
+.sidebar .nav-tab:hover svg { transform: none; }
+
+.shopping-count {
+  position: absolute; top: 4px; left: calc(50% + 5px); margin: 0; min-width: 16px; height: 16px; padding: 0 4px;
+  border-radius: 8px; background: var(--accent-bright); color: #1d2421; font: 700 9px/16px var(--mono); text-align: center;
+}
+
+.sidebar .nav-tab.active .shopping-count { background: var(--accent-bright); color: #1d2421; }
+
+@media (min-width: 600px) {
+  .main-nav { flex: none; width: 100%; flex-direction: column; align-items: center; gap: 6px; margin-bottom: 14px; padding-bottom: 14px; border-bottom: 1px solid rgba(255,255,255,.12); }
+  .sidebar .nav-tab { flex: none; width: 44px; height: 44px; padding: 0; }
+  .sidebar .nav-tab .nav-label { display: none; }
+  .sidebar .nav-tab .shopping-count { display: block; top: 2px; left: auto; right: -4px; }
+}
+
+@media (min-width: 900px) {
+  .sidebar-section-label { display: block; margin: 0 0 10px; padding: 0 12px; color: var(--on-mat); font: 500 11px var(--mono); letter-spacing: 1.2px; }
+  .main-nav { align-items: stretch; gap: 3px; margin-bottom: 24px; padding-bottom: 20px; }
+  .sidebar .nav-tab { width: 100%; height: 40px; padding: 0 12px; flex-direction: row; justify-content: flex-start; gap: 11px; font-size: 13px; font-weight: 500; color: var(--on-mat); }
+  .sidebar .nav-tab .nav-label { display: inline; }
+  .sidebar .nav-tab:hover svg { transform: translateX(2px); }
+  .sidebar .nav-tab .shopping-count { position: static; margin-left: auto; height: 18px; line-height: 18px; padding: 0 6px; border-radius: 9px; }
+}
+
+.sidebar .nav-tab .shopping-count { border-radius: 4px; color: #1d2421; }
+
+/* ---------- Tabs share the space ----------
+   Equal tabs on phones; on tablets and desktops the rail keeps its own width. */
+.main-nav { flex: 1; }
+
+@media (min-width: 600px) {
+  .main-nav { flex: none; margin-bottom: 0; padding-bottom: 0; border-bottom: 0; }
+}
+
+@media (min-width: 900px) {
+  .main-nav { gap: 3px; }
+}
+
+/* ---------- Navigation rail ----------
+   Phones: bottom tabs. From tablets up: a rail of icons beside the page; from 900px the icons get
+   their labels underneath, which leaves the page the room the wide sidebar used to take. */
+@media (min-width: 900px) {
+  .sidebar { width: 92px; align-items: center; padding: 26px 10px 18px; }
+  .brand-name { display: none; }
+  .main-nav { align-items: center; gap: 4px; }
+  .sidebar .nav-tab {
+    width: 74px; height: 58px; padding: 0 2px; flex-direction: column; justify-content: center; gap: 5px;
+    color: var(--on-mat-muted); font-size: 10.5px; font-weight: 600;
+  }
+  .sidebar .nav-tab .nav-label { display: block; }
+  .sidebar .nav-tab:hover svg { transform: translateY(-1px); }
+  .sidebar .nav-tab .shopping-count { position: absolute; top: 5px; right: 10px; left: auto; height: 16px; padding: 0 4px; line-height: 16px; }
+}
+
+/* Six tabs on a phone: a little tighter so "Collections" keeps its whole name. */
+@media (max-width: 599px) {
+  .sidebar { padding-left: 6px; padding-right: 6px; }
+  .sidebar .nav-tab { font-size: 9.5px; letter-spacing: -.1px; }
+}

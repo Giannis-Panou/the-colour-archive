@@ -163,7 +163,7 @@ Whoever opens a link can save the recipe to their own archive. Shared photos are
   - **Lamplight:** painting under a desk lamp. Gold-leaf buttons, a blood-red accent, a warm glow at the top of the page and Cinzel capitals for headings, with Alegreya Sans and IBM Plex Mono. Light is pale stone beside a charcoal rail; dark is charcoal surfaces that make mix colours glow.
   - **Atelier:** display painting as fine art. An oxblood rail and buttons, brass details and Cormorant Garamond headings, with Karla and IBM Plex Mono. Light is a parchment page; dark is warm umber with the oxblood lifted to a rose.
 - **Two buttons in the top bar:** the theme menu picks Workbench, Lamplight or Atelier (each with a colour preview, and arrow keys work), and the button beside it switches that theme between your device setting, light and dark. Both choices are remembered. Lamplight and Atelier fonts download only when one is picked or the menu is opened, so Workbench users never load them. A tiny script (`public/theme.js`) applies the saved theme and mode before the first paint, so the page never flashes the wrong one.
-- Colours are defined as CSS custom properties: Workbench light at the top of `src/styles/styles.css`, Workbench dark in `src/styles/workshop.css`, and Lamplight and Atelier (light and dark) in `src/styles/themes.css`.
+- Colours are defined as CSS custom properties: Workbench (light and dark) in `src/styles/tokens/workbench.css`, and Lamplight and Atelier (each light and dark) in `src/styles/themes/`.
 - **Accessible:** text meets WCAG AA contrast in every theme, including paint names written on their own colour (black or white, whichever reads better). Controls have visible focus states, and hover and enter animations respect `prefers-reduced-motion`.
 - **Dialogs work from the keyboard:**
   - focus moves into a dialog when it opens, and Tab stays inside it;
@@ -225,6 +225,8 @@ npm run test:live   # Playwright tests against the real Supabase project
 npm run paints:update  # rebuild the built-in paint list (see scripts/build-paint-catalog.mjs)
 npm run sample:update  # rebuild sample-archive.json from scripts/build-sample.mjs and scripts/sample-photos/
 npm run screenshots    # retake the README screenshots (with npm run dev running)
+node scripts/visual-check.mjs capture <dir>         # screenshot every page in all six looks at three sizes
+node scripts/visual-check.mjs compare <before> <after>  # prove a styling change looks identical
 ```
 
 | Suite | Tests | What it covers |
@@ -250,7 +252,7 @@ npm run screenshots    # retake the README screenshots (with npm run dev running
 ```
 ├── index.html                # HTML entry, fonts, manifest and meta tags
 ├── public/                   # sw.js (service worker), manifest, icons, theme.js, brands/ (brand logos)
-├── scripts/                  # build-paint-catalog.mjs (the built-in paint list), build-sample.mjs and sample-photos/ (sample-archive.json), take-screenshots.mjs
+├── scripts/                  # build-paint-catalog.mjs (the built-in paint list), build-sample.mjs and sample-photos/ (sample-archive.json), take-screenshots.mjs, visual-check.mjs
 ├── THIRD_PARTY_NOTICES.md    # Licences for included third-party material
 ├── docs/screenshots/         # The screenshots in this README
 ├── .github/workflows/        # supabase-keep-alive.yml: stops a free Supabase project pausing
@@ -317,11 +319,16 @@ npm run screenshots    # retake the README screenshots (with npm run dev running
     │   └── supabase.ts       # Supabase client (null when not configured)
     └── styles/
         ├── reset.css         # Base reset (from Tailwind's preflight, MIT)
-        ├── styles.css        # Theme variables, layout, components and motion
-        ├── workshop.css      # Dark mode, Workshop navigation, filters, recipes, projects, paints
-        ├── home.css          # The home page tiles, the first-visit welcome and the navigation rail
-        └── themes.css        # Lamplight and Atelier in light and dark, and the theme menu
+        ├── index.css         # Imports everything below, in cascade order
+        ├── tokens/           # workbench.css: the default look's colours, fonts and sizes, light and dark
+        ├── base/             # base.css (plain elements), motion.css (animations and easing)
+        ├── layout/           # page.css (frame and headings), navigation.css (rail and tabs), topbar.css
+        ├── components/       # controls.css, forms.css, dialogs.css, feedback.css (banners, empty states)
+        ├── features/         # home, mixes, match, collections, recipes, projects, paints, account, sharing
+        └── themes/           # lamplight.css, atelier.css (each light and dark), theme-menu.css
 ```
+
+**Styles:** plain CSS with custom properties, one file per purpose rather than per component, so class names stay stable for the browser tests. The files load in a fixed order (`styles/index.css`): tokens, base, layout, components, features, then themes, so a later file can build on an earlier one. When a rule overrides another at the same specificity it lives in the same file, after it, so the order never depends on which file happens to load first.
 
 **How the pieces fit:** `useArchive` picks a store depending on whether you're signed in. `localStore` saves to the browser, and `cloudStore` saves to Supabase. Both implement the same `ArchiveStore` interface, so no component needs to know where data is saved. `App.tsx` holds the routes and a single `dialog` state, because only one dialog is ever open at a time.
 

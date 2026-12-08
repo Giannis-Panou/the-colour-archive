@@ -1,0 +1,124 @@
+/* Lamplight and Atelier: two looks beside Workbench, each in a light and a dark version.
+   The look is data-look on <html>, and data-scheme says whether light or dark is in use (set by
+   public/theme.js before the first paint, then by useTheme). Both looks are variable sets over the
+   same layout, plus their own typefaces (loaded on demand) and a few touches of their own.
+   These files load last (see index.css), so they win over Workbench's light and dark. */
+/* ---------- Lamplight ----------
+   Painting under a desk lamp: gold-leaf buttons, a blood-red accent and inscription capitals for
+   headings. Light is the desk by day, pale stone under a charcoal sidebar; dark is the desk late at
+   night, charcoal surfaces that make mix colours glow. */
+:root[data-look="lamplight"] {
+  color-scheme: light;
+  --display: "Cinzel", Georgia, serif;
+  --body: "Alegreya Sans", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, monospace;
+  --bg: #eeebe4;
+  --mat: #232128;
+  --mat-grid: transparent;
+  --page-grid: transparent;
+  --card: #fbfaf7;
+  --surface: #f7f5f0;
+  --chip: #e8e4da;
+  --line: #dcd6c9;
+  --line-strong: #bfb7a6;
+  --ink: #1f1d24;
+  --ink-2: #3a3640;
+  --muted: #615a50;
+  --green: #7f6118;          /* antique gold, dark enough to read as text */
+  --green-hover: #684f12;
+  --green-light: #f1e8d2;
+  --accent: #b03a2e;         /* blood red */
+  --accent-bright: #c9a24a;  /* gold leaf */
+  --accent-text: #93302a;
+  --accent-light: #f3e1dc;
+  --danger: #a33a2c;
+  --danger-hover: #852e23;
+  --danger-light: #f8e8e4;
+  --danger-text: #8f3428;
+  --on-green: #fffaf0;
+  --on-danger: #fffaf0;
+  --on-mat: #efe6d2;
+  --on-mat-muted: #a59c8c;
+  --overlay: rgba(251,250,247,.92);
+  --card-translucent: rgba(251,250,247,.72);
+  --topbar-bg: rgba(247,245,240,.55);
+  --status-have: #4f7a5a;
+  --status-low: #a47a14;
+  --status-want: #5f7891;
+  --lift-shadow: 0 6px 16px -6px rgba(31,29,36,.22);
+  --green-shadow: 0 8px 20px -8px rgba(127,97,24,.5);
+  --lamp-glow: rgba(201,162,74,.16);
+}
+
+:root[data-look="lamplight"][data-scheme="dark"] {
+  color-scheme: dark;
+  --bg: #16151a;
+  --mat: #1c1b21;
+  --card: #232128;
+  --surface: #26242c;
+  --chip: #2f2c35;
+  --line: #38343f;
+  --line-strong: #514b5a;
+  --ink: #efe6d2;
+  --ink-2: #d8cfbd;
+  --muted: #a59c8c;
+  --green: #c9a24a;
+  --green-hover: #dbb55c;
+  --green-light: #2e2a22;
+  --accent: #c4483b;
+  --accent-bright: #c9a24a;
+  --accent-text: #e3c271;
+  --accent-light: #3a2423;
+  --danger: #e07b6b;
+  --danger-hover: #ea9284;
+  --danger-light: #3a2421;
+  --danger-text: #f0a497;
+  --on-green: #1a1610;
+  --on-danger: #1d0f0c;
+  --overlay: rgba(28,27,33,.88);
+  --card-translucent: rgba(35,33,40,.75);
+  --topbar-bg: rgba(22,21,26,.6);
+  --status-have: #9cc49a;
+  --status-low: #dbb55c;
+  --status-want: #8fa7c0;
+  --lift-shadow: 0 6px 16px -6px rgba(0,0,0,.55);
+  --green-shadow: 0 8px 20px -8px rgba(201,162,74,.45);
+  --lamp-glow: rgba(201,162,74,.11);
+}
+
+/* The lamp: a warm pool of light at the top of the page instead of the cutting-mat grid. */
+:root[data-look="lamplight"] body {
+  background-image: radial-gradient(ellipse 70% 55% at 62% -8%, var(--lamp-glow), transparent 70%);
+  background-size: auto;
+  background-attachment: fixed;
+}
+
+/* Alegreya Sans has small lower-case letters: scaled up to read like the other looks' body text. */
+:root[data-look="lamplight"] { font-size-adjust: .5; }
+
+:root[data-look="lamplight"] .sidebar { border-color: var(--line); }
+
+:root[data-look="lamplight"] .brand-mark { color: #1a1610; }
+
+:root[data-look="lamplight"] .brand:hover .brand-mark { background: #dbb55c; }
+
+:root[data-look="lamplight"][data-scheme="dark"] .mix-image::before { background: linear-gradient(135deg, rgba(255,255,255,.08), transparent 50%, rgba(0,0,0,.25)); }
+
+/* Cinzel is a wide, capitals-only face: a little smaller than the condensed Workbench headings. */
+:root[data-look="lamplight"] h1 { font-size: 32px; letter-spacing: .5px; }
+
+@media (min-width: 600px) {
+  :root[data-look="lamplight"] h1 { font-size: 40px; }
+}
+
+:root[data-look="lamplight"] :is(.section-title-row h2, .modal-header h2, .mix-detail-heading h2, .empty-copy h3) { letter-spacing: .4px; }
+
+/* ---------- Home page fit ----------
+   Lamplight's wide capitals and Atelier's larger serif made the home page a little taller than
+   Workbench's, so a screen it just fits in Workbench showed a scrollbar in these looks. These keep
+   the home page within Workbench's height; other pages are unchanged. */
+:root[data-look="lamplight"] .home-page .tile-continue h2 { font-size: 24px; line-height: 1.15; letter-spacing: .3px; }
+
+:root[data-look="lamplight"] .home-page .welcome-tile { padding: 20px; gap: 8px; }
+
+:root[data-look="lamplight"] .home-page .welcome-tile p { line-height: 1.45; }

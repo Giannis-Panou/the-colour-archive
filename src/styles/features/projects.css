@@ -1,0 +1,140 @@
+/* Projects: their cards, progress photos and reference images, the cover pin, and the photo dialogs. */
+
+.photo-actions { display: flex; gap: 14px; }
+
+.photo-actions { flex-wrap: wrap; gap: 16px; }
+
+.photo-actions .remove-photo:last-child:hover { color: var(--danger-text); }
+
+/* ---------- Projects ---------- */
+.project-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+
+.project-card { min-width: 0; overflow: hidden; display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 4px; background: var(--card); transition: border-color var(--t-fast) var(--ease), box-shadow var(--t-med) var(--ease), transform var(--t-med) var(--ease); }
+
+.project-card:hover { border-color: var(--line-strong); box-shadow: 0 14px 30px -18px rgba(29,36,33,.35); transform: translateY(-2px); }
+
+.project-cover { position: relative; aspect-ratio: 4 / 3; display: grid; place-items: center; overflow: hidden; background: var(--chip); color: var(--muted); }
+
+.project-cover img { width: 100%; height: 100%; object-fit: cover; transition: transform var(--t-slow, .5s) var(--ease); }
+
+.project-card:hover .project-cover img { transform: scale(1.04); }
+
+.project-colors { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
+
+.project-colors i { flex: 1; height: 100%; }
+
+.photo-count { position: absolute; right: 8px; bottom: 8px; padding: 3px 7px; border-radius: 10px; display: flex; align-items: center; gap: 4px; background: var(--overlay); color: var(--ink-2); font: 10px var(--mono); }
+
+.project-card-body { padding: 11px 13px 13px; display: flex; flex-direction: column; gap: 3px; }
+
+.project-card-body strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink); font: 600 17px var(--display); letter-spacing: .2px; text-transform: uppercase; }
+
+.project-card-body small { color: var(--muted); font-size: 11px; }
+
+.project-section { min-height: 0; margin-bottom: 36px; }
+
+.photo-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+
+.progress-photo { position: relative; min-width: 0; margin: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 4px; background: var(--card); }
+
+.photo-open { width: 100%; aspect-ratio: 1; padding: 0; border: 0; display: grid; place-items: center; overflow: hidden; background: var(--chip); color: var(--muted); }
+
+.photo-open img { width: 100%; height: 100%; object-fit: cover; transition: transform var(--t-slow, .5s) var(--ease); }
+
+.photo-open:hover img { transform: scale(1.04); }
+
+.progress-photo figcaption { padding: 8px 10px 9px; display: flex; flex-direction: column; gap: 2px; }
+
+.progress-photo figcaption span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-2); font-size: 12px; font-weight: 600; }
+
+.progress-photo figcaption time { color: var(--muted); font: 10px var(--mono); }
+
+.photo-delete { position: absolute; top: 7px; right: 7px; }
+
+.photo-empty { max-width: 480px; }
+
+.photo-preview { width: 100%; max-height: 46vh; object-fit: contain; border-radius: 6px; background: var(--chip); }
+
+.photo-viewer { width: min(920px, 100%); max-height: calc(100dvh - 40px); display: flex; flex-direction: column; overflow: hidden; border-radius: 11px; background: var(--card); box-shadow: 0 22px 80px rgba(25,34,29,.22); animation: modal-enter .2s var(--ease); }
+
+.photo-viewer-header { padding: 12px 14px 12px 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--line); }
+
+.photo-viewer-header h2 { min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink); font: 600 19px var(--display); text-transform: uppercase; }
+
+.photo-viewer img { min-height: 0; width: 100%; max-height: calc(100dvh - 110px); object-fit: contain; background: #0d100f; }
+
+@media (min-width: 600px) {
+  .photo-grid { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; }
+}
+
+@media (min-width: 900px) {
+  .project-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+}
+
+.project-modal .notes-input { min-height: 64px; height: 64px; }
+
+@media (min-width: 600px) {
+  .photo-modal, .paint-modal { width: min(460px, 100%); }
+}
+
+.project-modal textarea.text-input { min-height: 64px; height: 64px; }
+
+/* ---------- Photos dropped onto a form or a project ---------- */
+.photo-dropping .upload-zone, .upload-zone.dropping { border-color: var(--green); border-style: solid; background: var(--green-light); }
+
+.photo-section.photo-dropping { outline: 2px dashed var(--green); outline-offset: 6px; border-radius: 6px; }
+
+/* ---------- Project images: the cover, and adding several at once ----------
+   Each photo and reference image has a pin at its top left. The pinned one is the project's cover
+   ("Cover"); with none pinned, the one picked at random says so ("Random cover"). */
+.photo-cover-button {
+  position: absolute; top: 7px; left: 7px; z-index: 1; min-width: 29px; height: 29px; padding: 0 8px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  border: 0; border-radius: var(--radius); background: var(--overlay); color: var(--muted);
+  font-size: 11px; font-weight: 700; letter-spacing: .2px;
+  transition: color var(--t-fast) var(--ease), background-color var(--t-fast) var(--ease), opacity var(--t-fast) var(--ease), transform var(--t-fast) var(--ease);
+}
+
+.photo-cover-button:not(.pinned):not(.random) { padding: 0; }
+
+.photo-cover-button:hover:not(:disabled) { color: var(--green); transform: translateY(-1px); }
+
+.photo-cover-button.pinned { background: var(--green); color: var(--on-green); }
+
+.photo-cover-button.random { color: var(--ink-2); }
+
+/* With a mouse, the pin on photos that aren't the cover shows on hover and focus. */
+@media (hover: hover) and (pointer: fine) {
+  .progress-photo:not(.is-cover) .photo-cover-button { opacity: 0; }
+  .progress-photo:hover .photo-cover-button, .photo-cover-button:focus-visible { opacity: 1; }
+}
+
+@media (max-width: 599px) {
+  .photo-cover-button { min-width: 36px; height: 36px; }
+}
+
+.progress-photo.is-cover { border-color: var(--green); box-shadow: inset 0 0 0 1px var(--green); }
+
+/* The add dialog with several images: a grid of previews, each with its caption. */
+@media (min-width: 600px) {
+  .photo-modal.photo-modal-many { width: min(720px, 100%); }
+}
+
+.photo-batch-note { margin: 0; padding: 9px 12px; border-radius: var(--radius); background: var(--accent-light); color: var(--accent-text); font-size: 12px; line-height: 1.45; }
+
+.photo-batch { margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; list-style: none; }
+
+.photo-batch li { min-width: 0; display: flex; flex-direction: column; gap: 7px; }
+
+.photo-batch-preview { position: relative; aspect-ratio: 1; overflow: hidden; border-radius: var(--radius); background: var(--chip); }
+
+.photo-batch-preview img { width: 100%; height: 100%; object-fit: cover; }
+
+.photo-batch-remove {
+  position: absolute; top: 6px; right: 6px; width: 29px; height: 29px; display: grid; place-items: center;
+  border: 0; border-radius: var(--radius); background: var(--overlay); color: var(--muted);
+}
+
+.photo-batch-remove:hover { color: var(--danger-text); }
+
+.photo-batch .field-label { margin: 0; }

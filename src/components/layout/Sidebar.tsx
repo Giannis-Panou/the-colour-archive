@@ -24,17 +24,17 @@ export function Sidebar({ shoppingCount }: SidebarProps) {
         <span className="brand-name">the colour<br />archive</span>
       </Link>
 
-      <nav className="workshop-nav" aria-label="Main">
+      <nav className="main-nav" aria-label="Main">
         {SECTIONS.map(({ to, label, icon: Icon, end }) => (
           <NavLink
             key={to}
             to={to}
             end={end}
             title={label}
-            className={({ isActive }) => `nav-item workshop-item ${isActive ? "active" : ""}`}
+            className={({ isActive }) => `nav-item nav-tab ${isActive ? "active" : ""}`}
           >
             <Icon size={17} />
-            <span className="workshop-label">{label}</span>
+            <span className="nav-label">{label}</span>
             {to === "/paints" && shoppingCount > 0 && (
               <span className="nav-count shopping-count" title={`${shoppingCount} on your shopping list`}>
                 {shoppingCount}<span className="sr-only"> on your shopping list</span>

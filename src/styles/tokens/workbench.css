@@ -1,0 +1,154 @@
+/* Workbench, the default look: its colours, fonts and sizes as custom properties, light and dark
+   (dark follows the device unless a mode is chosen). Lamplight and Atelier override these in themes/. */
+
+:root {
+  font-family: var(--body);
+  color: var(--ink);
+  background: var(--bg);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  /* Workbench theme: a green cutting mat, primer-grey surfaces and a paint-pot-cap yellow. */
+  --bg: #ebece8;            /* primer grey page */
+  --mat: #2e5e4e;           /* cutting-mat sidebar */
+  --mat-grid: rgba(255,255,255,.07);
+  --page-grid: rgba(29,36,33,.035);
+  --card: #fff;
+  --paper: var(--card);
+  --surface: #fbfbf9;
+  --chip: #f1f2ef;
+  --line: #dcded9;
+  --line-strong: #b7c0ba;
+  --ink: #1d2421;
+  --ink-2: #323b37;
+  --muted: #5b6460;
+  --green: #2e5e4e;
+  --green-hover: #234a3d;
+  --green-light: #e2ece6;
+  --accent: #c98a0c;        /* decorative marks: heading full stops, rules */
+  --accent-bright: #e2a316; /* paint-pot cap */
+  --accent-text: #8a5d00;   /* accent used for readable text */
+  --accent-light: #fbf0d6;
+  --danger: #a5473a;
+  --danger-hover: #873a2f;
+  --danger-light: #f8ece8;
+  --danger-text: #8c4d42;
+  --body: "Barlow", system-ui, sans-serif;
+  --mono: "Space Mono", ui-monospace, monospace;
+  --display: "Barlow Condensed", "Arial Narrow", sans-serif;
+}
+
+/* Workbench details: gridded cutting mat, pot-cap yellow mark, label-style condensed headings */
+:root { --on-mat: #e6eee9; --on-mat-muted: #c4d3cb; }
+
+/* ---------- Motion: hover, press and enter animations ---------- */
+:root {
+  --ease: cubic-bezier(.2, .8, .2, 1);
+  --t-fast: .16s;
+  --t-med: .26s;
+  --lift-shadow: 0 6px 16px -6px rgba(29,36,33,.22);
+  --green-shadow: 0 8px 20px -8px rgba(46,94,78,.55);
+}
+
+/* ---------- Theme ---------- */
+:root {
+  color-scheme: light;
+  --on-green: #fff;              /* text on green buttons */
+  --on-danger: #fff;             /* text on red buttons */
+  --overlay: rgba(255,255,255,.92);   /* chips and buttons over a mix photo */
+  --card-translucent: rgba(255,255,255,.72);
+  --topbar-bg: rgba(255,255,255,.25);
+  --status-have: #2e5e4e;
+  --status-low: #c98a0c;
+  --status-want: #6c849b;
+  --unknown-swatch: repeating-linear-gradient(135deg, var(--chip) 0 4px, var(--line) 4px 8px);
+}
+
+/* The workbench at night: charcoal-green surfaces, a darker mat and the same paint-pot yellow.
+   Green and red flip to light tints with dark text, so buttons and links both stay readable. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #151a18;
+  --mat: #1b3a30;
+  --mat-grid: rgba(255,255,255,.045);
+  --page-grid: rgba(255,255,255,.022);
+  --card: #1e2522;
+  --surface: #222a27;
+  --chip: #29322e;
+  --line: #343e3a;
+  --line-strong: #4d5954;
+  --ink: #e9eeeb;
+  --ink-2: #d0d8d4;
+  --muted: #9ba7a2;
+  --green: #7cc4a4;
+  --green-hover: #95d3b7;
+  --green-light: #24382f;
+  --accent: #d99a1c;
+  --accent-bright: #e8ad2a;
+  --accent-text: #e8b64a;
+  --accent-light: #3a2f17;
+  --danger: #e07b6b;
+  --danger-hover: #ea9284;
+  --danger-light: #3a2421;
+  --danger-text: #f0a497;
+  --on-green: #0e1a15;
+  --on-danger: #1d0f0c;
+  --overlay: rgba(24,30,27,.88);
+  --card-translucent: rgba(30,37,34,.75);
+  --topbar-bg: rgba(21,26,24,.6);
+  --status-have: #7cc4a4;
+  --status-low: #e8ad2a;
+  --status-want: #8fa7c0;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    --bg: #151a18;
+    --mat: #1b3a30;
+    --mat-grid: rgba(255,255,255,.045);
+    --page-grid: rgba(255,255,255,.022);
+    --card: #1e2522;
+    --surface: #222a27;
+    --chip: #29322e;
+    --line: #343e3a;
+    --line-strong: #4d5954;
+    --ink: #e9eeeb;
+    --ink-2: #d0d8d4;
+    --muted: #9ba7a2;
+    --green: #7cc4a4;
+    --green-hover: #95d3b7;
+    --green-light: #24382f;
+    --accent: #d99a1c;
+    --accent-bright: #e8ad2a;
+    --accent-text: #e8b64a;
+    --accent-light: #3a2f17;
+    --danger: #e07b6b;
+    --danger-hover: #ea9284;
+    --danger-light: #3a2421;
+    --danger-text: #f0a497;
+    --on-green: #0e1a15;
+    --on-danger: #1d0f0c;
+    --overlay: rgba(24,30,27,.88);
+    --card-translucent: rgba(30,37,34,.75);
+    --topbar-bg: rgba(21,26,24,.6);
+    --status-have: #7cc4a4;
+    --status-low: #e8ad2a;
+    --status-want: #8fa7c0;
+  }
+}
+
+/* =====================================================================================
+   One size and one shape for every control
+   - Controls (buttons, fields, dropdowns, chips, tabs' neighbours) are --control-h tall:
+     44px on phones (a comfortable touch target), 38px from tablets up.
+   - Everything clickable has the same 6px corners (--radius). Cards keep their 4px.
+   - Square icon buttons match the controls beside them. The small icon buttons that sit on top of a
+     mix photo (star, share, edit, delete) are --icon-h, so four fit over the photo without hiding it.
+   - Small labels (counts, NOT OWNED, MIX, shopping reasons) are rectangles with 4px corners.
+   ===================================================================================== */
+:root { --control-h: 44px; --icon-h: 36px; --radius: 6px; --group-gap: 22px; }
+
+@media (min-width: 600px) {
+  :root { --control-h: 38px; --icon-h: 30px; }
+}
