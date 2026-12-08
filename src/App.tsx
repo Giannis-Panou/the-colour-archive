@@ -69,8 +69,7 @@ export default function App() {
   const signedIn = Boolean(auth.user);
   useScrollMemory();
   const pageContent = useRef<HTMLElement>(null);
-  const pageBar = useRef<HTMLDivElement>(null);
-  usePageTransition({ content: pageContent, bar: pageBar });
+  usePageTransition(pageContent);
 
   const [dialog, setDialog] = useState<Dialog>(null);
   const closeDialog = useCallback(() => setDialog(null), []);
@@ -216,7 +215,6 @@ export default function App() {
       <Sidebar shoppingCount={shoppingCount} />
 
       <main className="main-content" id="archive">
-        <div className="page-bar" ref={pageBar} aria-hidden="true" />
         <Topbar
           sectionTitle={sectionTitle}
           canExport={!isArchiveEmpty(archive.archive)}

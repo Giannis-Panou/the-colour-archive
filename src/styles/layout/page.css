@@ -89,6 +89,3 @@
 @media (min-width: 900px) {
   .main-content { margin-left: 92px; }
 }
-
-/* A thin bar that sweeps across the top when you change page (see usePageTransition). */
-.page-bar { position: fixed; top: 0; left: 0; right: 0; z-index: 40; height: 2px; background: var(--green); transform: scaleX(0); transform-origin: left; pointer-events: none; }

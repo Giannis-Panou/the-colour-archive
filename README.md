@@ -8,7 +8,7 @@ It works straight away in the browser with no account, and can be installed as a
 
 ## Latest updates
 
-### December 2026: One card shape, and less text
+### December 2026: One card shape, less text, and a quick page fade
 
 - **Every card the same size:** mixes, collections, recipes, projects and brands now share one card. Each has a picture band, the name with a count, three detail lines and a footer with notes and a date, so cards line up on every page.
   - **Collections** list their mixes, with each mix's colour, brand and paint count.
@@ -16,6 +16,7 @@ It works straight away in the browser with no account, and can be installed as a
   - **Projects** list their recipes and mixes, with the number of photos.
   - **Brands** show how many paints are on the shelf, running low or on the wishlist, and how many your mixes and recipes use.
 - **Titles say what things are:** taglines, page subtitles and the footer are gone. What's left is facts: counts, dates, notes, instructions and warnings.
+- **A quick page fade:** changing page fades the content in over 120ms while the rail and top bar stay still. Reduced motion turns it off.
 - **Better search and link previews:** a fuller page title and description, plus tags so shared links show a proper title and summary.
 
 No database changes are needed.
@@ -312,6 +313,7 @@ node scripts/visual-check.mjs compare <before> <after>  # prove a styling change
     │   ├── usePaintCatalog.ts # Loads the built-in paint list when it's first needed
     │   ├── useSelection.ts   # Select mode for mixes and paints
     │   ├── useScrollMemory.ts # Each page's scroll position, restored when you come back
+    │   ├── usePageTransition.ts # The 120ms fade when you change page
     │   ├── useSharedLink.ts  # The share in the address (/s/…, #s=…, #share=…)
     │   ├── useTheme.ts       # Workbench, Lamplight or Atelier, each light, dark or following the device
     │   └── useNotice.ts      # Success messages with one shared timer
