@@ -92,10 +92,3 @@
 
 /* A thin bar that sweeps across the top when you change page (see usePageTransition). */
 .page-bar { position: fixed; top: 0; left: 0; right: 0; z-index: 40; height: 2px; background: var(--green); transform: scaleX(0); transform-origin: left; pointer-events: none; }
-
-/* A card growing into the page it opens (see useCardExpand). */
-::view-transition-group(card-expand), ::view-transition-old(card-expand), ::view-transition-new(card-expand) { animation-duration: 200ms; animation-timing-function: ease-out; }
-
-::view-transition-old(card-expand), ::view-transition-new(card-expand) { height: 100%; object-fit: cover; object-position: top; }
-
-::view-transition-old(root), ::view-transition-new(root) { animation-duration: 120ms; }
