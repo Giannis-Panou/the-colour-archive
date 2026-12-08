@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { listenForCloseRequest } from "../lib/closeRequests";
 
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
@@ -22,8 +23,9 @@ interface ModalProps {
 }
 
 /**
- * Accessible dialog: focus moves into it and stays there while it is open, Escape and outside
- * clicks close it, the page behind doesn't scroll, and focus returns to what opened it.
+ * Accessible dialog: focus moves into it and stays there while it is open, Escape, outside clicks
+ * and the phone's back gesture close it, the page behind doesn't scroll, and focus returns to what
+ * opened it.
  */
 export function Modal({ onClose, labelledBy, describedBy, className, backdropClassName = "", closeOnBackdrop = true, children }: ModalProps) {
   const dialogRef = useRef<HTMLElement>(null);
@@ -68,8 +70,13 @@ export function Modal({ onClose, labelledBy, describedBy, className, backdropCla
       }
     }
     document.addEventListener("keydown", handleKeyDown);
+    // On a phone, the back gesture closes the top dialog rather than leaving the page.
+    const stopListening = listenForCloseRequest(() => {
+      if (openStack[openStack.length - 1] === id) onCloseRef.current();
+    });
 
     return () => {
+      stopListening();
       document.removeEventListener("keydown", handleKeyDown);
       openStack.splice(openStack.indexOf(id), 1);
       if (--scrollLocks === 0) document.body.style.overflow = savedOverflow;

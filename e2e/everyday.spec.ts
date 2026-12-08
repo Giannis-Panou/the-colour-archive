@@ -330,3 +330,66 @@ test("a first visit offers the sample archive, which loads in one click", async 
   expect(errors).toEqual([]);
   await fresh.close();
 });
+
+// ---------- The phone's back gesture ----------
+
+test("on a phone, Back closes what's open instead of leaving, and the installed app opens with Home beneath", async ({ browser, baseURL }) => {
+  const phone = await browser.newContext({ baseURL, viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  // Stand in for the browser's CloseWatcher, which the back gesture fires, and for an installed app.
+  await phone.addInitScript(() => {
+    type Watcher = { onclose: (() => void) | null; live: boolean };
+    const watchers: Watcher[] = [];
+    Object.assign(window, {
+      CloseWatcher: class {
+        onclose: (() => void) | null = null;
+        live = true;
+        constructor() { watchers.push(this); }
+        destroy() { this.live = false; }
+      },
+      // The newest live watcher hears the gesture, as in the browser.
+      backGesture: () => {
+        const watcher = watchers.filter((item) => item.live).at(-1);
+        if (!watcher) return false;
+        watcher.live = false;
+        watcher.onclose?.();
+        return true;
+      },
+    });
+    Object.defineProperty(navigator, "standalone", { value: true });
+  });
+  const phonePage = await phone.newPage();
+  const errors: string[] = [];
+  phonePage.on("pageerror", (error) => errors.push(error.message));
+  const back = () => phonePage.evaluate(() => (window as unknown as { backGesture: () => boolean }).backGesture());
+
+  // Opened straight onto a page, the app has Home beneath it, so Back goes Home rather than closing.
+  await phonePage.goto("/recipes");
+  await expect(phonePage.locator("h1")).toHaveText(/^Recipes/);
+  await phonePage.goBack();
+  await expect(phonePage).toHaveURL(/\/$/);
+
+  // A form closes, and the page stays.
+  await phonePage.getByRole("button", { name: /Log your first mix|New colour mix/ }).first().click();
+  await expect(phonePage.getByRole("dialog")).toHaveCount(1);
+  expect(await back()).toBe(true);
+  await expect(phonePage.getByRole("dialog")).toHaveCount(0);
+  await expect(phonePage).toHaveURL(/\/$/);
+
+  // A changed form asks first; Back on the question keeps editing, and the next Back asks again.
+  await phonePage.getByRole("button", { name: /Log your first mix|New colour mix/ }).first().click();
+  await phonePage.getByRole("dialog").getByPlaceholder("e.g. Stormy midnight blue").fill("Half a mix");
+  await back();
+  const ask = phonePage.getByRole("dialog", { name: "Discard your changes?" });
+  await expect(ask).toBeVisible();
+  await back();
+  await expect(ask).toHaveCount(0);
+  await expect(phonePage.getByPlaceholder("e.g. Stormy midnight blue")).toHaveValue("Half a mix");
+  await back();
+  await ask.getByRole("button", { name: "Discard" }).click();
+  await expect(phonePage.getByRole("dialog")).toHaveCount(0);
+
+  // With nothing open, Back is left to the browser.
+  expect(await back()).toBe(false);
+  expect(errors).toEqual([]);
+  await phone.close();
+});

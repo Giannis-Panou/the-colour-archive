@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { listenForCloseRequest } from "../lib/closeRequests";
 
 /**
  * Select mode for a list: on or off, and which ids are picked. Ids that disappear from the list
@@ -27,7 +28,12 @@ export function useSelection(availableIds: string[]) {
       if (event.key === "Escape" && !document.querySelector('[role="dialog"]')) stop();
     };
     document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
+    // On a phone, the back gesture leaves select mode too (a dialog opened later closes first).
+    const stopListening = listenForCloseRequest(stop);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      stopListening();
+    };
   }, [active, stop]);
 
   return { active, selected, isSelected: (id: string) => picked.has(id) && available.has(id), toggle, selectAll, start, stop };

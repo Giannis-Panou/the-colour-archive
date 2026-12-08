@@ -1,6 +1,7 @@
 import { Brush, Check, Grid3x3, LampDesk, SwatchBook, type LucideIcon } from "lucide-react";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { loadLookFonts, LOOK_OPTIONS, type Look, type Scheme } from "../../hooks/useTheme";
+import { listenForCloseRequest } from "../../lib/closeRequests";
 
 const ICONS: Record<Look, LucideIcon> = { workbench: Grid3x3, lamplight: LampDesk, atelier: Brush };
 
@@ -30,7 +31,12 @@ export function LookMenu({ look, scheme, onChange }: LookMenuProps) {
       if (!wrapper.current?.contains(event.target as Node)) setOpen(false);
     }
     document.addEventListener("pointerdown", closeOutside);
-    return () => document.removeEventListener("pointerdown", closeOutside);
+    // On a phone, the back gesture closes the menu.
+    const stopListening = listenForCloseRequest(() => setOpen(false));
+    return () => {
+      document.removeEventListener("pointerdown", closeOutside);
+      stopListening();
+    };
     // Focus only moves when the menu opens, not when the theme changes underneath it.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
