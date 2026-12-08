@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Navigate, Route, Routes, useLocation, useNavigate } from "react-router";
 import type { Archive, Collection, CollectionInput, Mix, MixInput, OwnedPaint, PaintInput, PaintStatus, ShareTarget } from "./types";
 import { SetPasswordDialog } from "./components/auth/SetPasswordDialog";
@@ -22,6 +22,7 @@ import { useAuth } from "./hooks/useAuth";
 import { useBackups } from "./hooks/useBackups";
 import { useMoveOffer } from "./hooks/useMoveOffer";
 import { useNotice } from "./hooks/useNotice";
+import { usePageFade } from "./hooks/usePageFade";
 import { useScrollMemory } from "./hooks/useScrollMemory";
 import { useSearchShortcut } from "./hooks/useSearchShortcut";
 import { useSectionTitle } from "./hooks/useSectionTitle";
@@ -67,6 +68,8 @@ export default function App() {
   const theme = useTheme();
   const signedIn = Boolean(auth.user);
   useScrollMemory();
+  const pageContent = useRef<HTMLElement>(null);
+  usePageFade(pageContent);
 
   const [dialog, setDialog] = useState<Dialog>(null);
   const closeDialog = useCallback(() => setDialog(null), []);
@@ -224,7 +227,7 @@ export default function App() {
           theme={theme}
         />
 
-        <section className="page-content">
+        <section className="page-content" ref={pageContent}>
           <Routes>
             <Route
               path="/"
