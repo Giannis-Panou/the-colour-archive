@@ -22,7 +22,7 @@ import { useAuth } from "./hooks/useAuth";
 import { useBackups } from "./hooks/useBackups";
 import { useMoveOffer } from "./hooks/useMoveOffer";
 import { useNotice } from "./hooks/useNotice";
-import { usePageFade } from "./hooks/usePageFade";
+import { usePageBar } from "./hooks/usePageBar";
 import { useScrollMemory } from "./hooks/useScrollMemory";
 import { useSearchShortcut } from "./hooks/useSearchShortcut";
 import { useSectionTitle } from "./hooks/useSectionTitle";
@@ -68,8 +68,8 @@ export default function App() {
   const theme = useTheme();
   const signedIn = Boolean(auth.user);
   useScrollMemory();
-  const pageContent = useRef<HTMLElement>(null);
-  usePageFade(pageContent);
+  const pageBar = useRef<HTMLDivElement>(null);
+  usePageBar(pageBar);
 
   const [dialog, setDialog] = useState<Dialog>(null);
   const closeDialog = useCallback(() => setDialog(null), []);
@@ -215,6 +215,7 @@ export default function App() {
       <Sidebar shoppingCount={shoppingCount} />
 
       <main className="main-content" id="archive">
+        <div className="page-bar" ref={pageBar} aria-hidden="true" />
         <Topbar
           sectionTitle={sectionTitle}
           canExport={!isArchiveEmpty(archive.archive)}
@@ -227,7 +228,7 @@ export default function App() {
           theme={theme}
         />
 
-        <section className="page-content" ref={pageContent}>
+        <section className="page-content">
           <Routes>
             <Route
               path="/"
