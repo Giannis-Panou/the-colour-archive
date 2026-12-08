@@ -3,13 +3,12 @@ import { useLocation } from "react-router";
 
 /**
  * How changing page looks. Being tried one at a time; the one picked stays and the rest go.
- * - "rise": the page content fades in over 140ms while rising 6px into place.
  * - "content-fade": only the page content fades in over 120ms; the rail and top bar stay still.
  * - "bar": the page shows at once and a 2px bar sweeps across the top in 150ms.
  */
-export type PageTransition = "rise" | "content-fade" | "bar";
+export type PageTransition = "content-fade" | "bar";
 
-export const PAGE_TRANSITION: PageTransition = "rise";
+export const PAGE_TRANSITION: PageTransition = "content-fade";
 
 export interface PageTransitionTargets {
   content: RefObject<HTMLElement | null>;
@@ -43,10 +42,7 @@ export function usePageTransition({ content, bar }: PageTransitionTargets, kind:
         ],
         { duration: 190, easing: "ease-out" },
       )
-      : kind === "rise"
-        // The top margin moves rather than a transform, which would shift a dialog opening on arrival.
-        ? target.animate([{ opacity: 0, marginTop: "6px" }, { opacity: 1, marginTop: "0px" }], { duration: 140, easing: "ease-out" })
-        : target.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 120, easing: "ease-out" });
+      : target.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 120, easing: "ease-out" });
     return () => animation.cancel();
   }, [pathname, kind, content, bar]);
 }
