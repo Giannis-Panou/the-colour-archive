@@ -22,7 +22,7 @@ import { useAuth } from "./hooks/useAuth";
 import { useBackups } from "./hooks/useBackups";
 import { useMoveOffer } from "./hooks/useMoveOffer";
 import { useNotice } from "./hooks/useNotice";
-import { usePageBar } from "./hooks/usePageBar";
+import { usePageTransition } from "./hooks/usePageTransition";
 import { useScrollMemory } from "./hooks/useScrollMemory";
 import { useSearchShortcut } from "./hooks/useSearchShortcut";
 import { useSectionTitle } from "./hooks/useSectionTitle";
@@ -68,8 +68,10 @@ export default function App() {
   const theme = useTheme();
   const signedIn = Boolean(auth.user);
   useScrollMemory();
+  const appShell = useRef<HTMLDivElement>(null);
+  const pageContent = useRef<HTMLElement>(null);
   const pageBar = useRef<HTMLDivElement>(null);
-  usePageBar(pageBar);
+  usePageTransition({ shell: appShell, content: pageContent, bar: pageBar });
 
   const [dialog, setDialog] = useState<Dialog>(null);
   const closeDialog = useCallback(() => setDialog(null), []);
@@ -211,7 +213,7 @@ export default function App() {
   const closeUnlessBusy = () => { if (!busy) closeDialog(); };
 
   return (
-    <div className="app-shell">
+    <div className="app-shell" ref={appShell}>
       <Sidebar shoppingCount={shoppingCount} />
 
       <main className="main-content" id="archive">
@@ -228,7 +230,7 @@ export default function App() {
           theme={theme}
         />
 
-        <section className="page-content">
+        <section className="page-content" ref={pageContent}>
           <Routes>
             <Route
               path="/"
