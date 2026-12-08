@@ -50,11 +50,10 @@ export function MatchDialog({ mixes, onOpenMix, onClose }: MatchDialogProps) {
   return (
     <Modal onClose={onClose} labelledBy="match-title" className="mix-modal match-modal">
       <div className="modal-header">
-        <div><span className="modal-eyebrow">FIND IT IN YOUR ARCHIVE</span><h2 id="match-title">Match a colour<span>.</span></h2></div>
+        <div><h2 id="match-title">Match a colour<span>.</span></h2></div>
         <button className="modal-close" onClick={onClose} aria-label="Close colour matching"><X size={19} /></button>
       </div>
       <div className="form-scroll-area match-content">
-        <p className="match-intro">Pick a colour from a reference photo, or choose one, to see which of your mixes come closest.</p>
         <div className="match-target-row">
           <div className="field-label color-field-label">Colour to match
             <div className="color-input-wrap">

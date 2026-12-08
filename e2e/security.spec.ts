@@ -85,7 +85,7 @@ test("the app loads under the CSP with its fonts and no violations", async () =>
 
 test("script in a shared mix shows as text and never runs, even after saving", async () => {
   const page = await open(shareUrl({ version: 1, kind: "mix", mix: evilMix(0) }));
-  await expect(page.getByText("A COLOUR MIX TO TRY")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Save mix to my archive" })).toBeVisible();
   await expect(page.locator("h1")).toContainText("<img src=x");
   expect(await inspect(page)).toMatchObject({ xss: undefined, injectedNodes: 0 });
   await page.getByRole("button", { name: /Save mix to my archive/ }).click();
@@ -99,7 +99,7 @@ test("script in a shared mix shows as text and never runs, even after saving", a
 
 test("script in a shared collection shows as text and never runs", async () => {
   const page = await open(shareUrl({ version: 1, kind: "collection", name: XSS[1], mixes: [evilMix(1), evilMix(2)] }));
-  await expect(page.getByText("A COLLECTION TO EXPLORE")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Save collection to my archive" })).toBeVisible();
   expect(await inspect(page)).toMatchObject({ xss: undefined, injectedNodes: 0 });
 });
 
@@ -201,7 +201,7 @@ test("normal use causes no CSP violations: photo, export, share link, sign-in", 
   expect((await inspect(page)).violations).toEqual([]);
 
   const viewer = await open(new URL(packed).hash ? `/${new URL(packed).hash}` : packed);
-  await expect(viewer.getByText("A COLOUR MIX TO TRY")).toBeVisible();
+  await expect(viewer.getByRole("button", { name: "Save mix to my archive" })).toBeVisible();
   expect((await inspect(viewer)).violations).toEqual([]);
 });
 

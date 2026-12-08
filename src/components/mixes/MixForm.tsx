@@ -158,7 +158,7 @@ export function MixForm({ mix, initial, ownedPaints, busy, saveError, onSave, on
     <>
       <Modal onClose={requestClose} labelledBy="form-title" className="mix-modal">
         <div className="modal-header">
-          <div><span className="modal-eyebrow">{mix ? "UPDATE YOUR ARCHIVE" : "ADD TO YOUR ARCHIVE"}</span><h2 id="form-title">{mix ? "Edit colour mix" : "A new colour mix"}<span>.</span></h2></div>
+          <div><h2 id="form-title">{mix ? "Edit colour mix" : "A new colour mix"}<span>.</span></h2></div>
           <button className="modal-close" onClick={requestClose} aria-label="Close form"><X size={19} /></button>
         </div>
         <form

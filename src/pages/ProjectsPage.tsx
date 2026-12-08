@@ -47,9 +47,7 @@ export function ProjectsPage({ archive, errors, notice, showNotice }: ProjectsPa
   return (
     <>
       <PageHeading
-        eyebrow="ON THE PAINTING TABLE"
         title="Projects"
-        subtitle="Models and armies, with the recipes they use and photos of how they're coming along."
         action={<button className="primary-button" onClick={openForm} disabled={archive.loading}><Plus size={18} strokeWidth={2.4} /> New project</button>}
       />
 
@@ -57,7 +55,6 @@ export function ProjectsPage({ archive, errors, notice, showNotice }: ProjectsPa
         <div className="section-title-row">
           <div>
             <h2>Your projects <span className="mix-total">{archive.projects.length}</span></h2>
-            <p>Open one to add progress photos.</p>
           </div>
         </div>
 

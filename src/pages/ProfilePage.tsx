@@ -84,9 +84,8 @@ export function ProfilePage({ user, displayName, mixes, collections, onUpdateUse
     <div className="profile-page">
       <div className="page-heading">
         <div>
-          <div className="eyebrow"><span className="eyebrow-line" /> YOUR ACCOUNT</div>
           <h1>{displayName}{!/[.!?]$/.test(displayName) && <span className="heading-period">.</span>}</h1>
-          <p className="heading-subtitle">Member since {joined}. Your archive is synced to this account.</p>
+          <p className="heading-subtitle">Member since {joined}.</p>
         </div>
         <Link className="sort-button" to="/"><Archive size={15} /> Back to my archive</Link>
       </div>

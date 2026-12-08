@@ -21,9 +21,7 @@ export function CollectionsPage({ collections, mixes, loading, errors, notice, o
   return (
     <>
       <PageHeading
-        eyebrow="MIXES THAT BELONG TOGETHER"
         title="Collections"
-        subtitle="Group mixes for an army, a scheme or a commission. A mix can be in as many collections as you like."
         action={<button className="primary-button" onClick={onNewCollection} disabled={loading}><Plus size={18} strokeWidth={2.4} /> New collection</button>}
       />
 
@@ -31,7 +29,6 @@ export function CollectionsPage({ collections, mixes, loading, errors, notice, o
         <div className="section-title-row">
           <div>
             <h2>Your collections <span className="mix-total">{collections.length}</span></h2>
-            <p>Open one to see, share or change its mixes.</p>
           </div>
         </div>
 

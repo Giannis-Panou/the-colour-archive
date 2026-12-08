@@ -1,12 +1,13 @@
+/* The page frame: the app shell, the content column, page headings, and section titles. */
+
 .eyebrow-line { display: inline-block; height: 1px; width: 19px; background: var(--accent); }
 
 .heading-period { color: var(--accent); }
 
 .section-title-row p { margin: 5px 0 0; font-size: 12px; color: var(--muted); }
 
-.page-footer i { color: var(--accent); font-style: normal; }
 
-/* The page frame: the app shell, the content column, page headings, section titles and the footer. */
+/* The page frame: the app shell, the content column, page headings, and section titles. */
 /* Small screens are the baseline; wider layouts progressively add columns and chrome. */
 .app-shell { min-height: 100vh; padding-bottom: calc(62px + env(safe-area-inset-bottom)); }
 
@@ -26,19 +27,6 @@
 
 .collection-controls { display: flex; align-items: center; width: 100%; gap: 7px; flex-wrap: wrap; }
 
-.page-footer {
-  border-top: 1px solid var(--line);
-  display: flex;
-  justify-content: space-between;
-  color: var(--muted);
-  gap: 12px;
-  margin-top: 30px;
-  padding-top: 14px;
-  font-size: 11px;
-}
-
-.page-footer > span:last-child { font: 11px var(--mono); font-size: 10px; letter-spacing: .6px; }
-
 @media (min-width: 600px) {
   .app-shell { padding-bottom: 0; }
   .main-content { margin-left: 70px; }
@@ -57,9 +45,7 @@
   .page-content { padding: 53px 54px 27px; }
 }
 
-@media (max-width: 599px) {
-  .page-footer { flex-direction: column; gap: 6px; }
-}
+
 
 .section-title-row:hover .mix-total { background: var(--green-light); color: var(--green); }
 

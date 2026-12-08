@@ -46,7 +46,7 @@ export function SharedPage({ state, notice, error, onSave }: SharedPageProps) {
         <span className="shared-label">SHARED PAINT RECIPE</span>
       </header>
       <section className="shared-page-content">
-        <span className="eyebrow"><span className="eyebrow-line" /> {state.status === "loading" ? "SHARED PAINT RECIPE" : isCollection ? "A COLLECTION TO EXPLORE" : "A COLOUR MIX TO TRY"}</span>
+        {payload && <span className="eyebrow"><span className="eyebrow-line" /> {isCollection ? "COLLECTION" : "COLOUR MIX"}</span>}
         <h1>{title}{state.status === "loading" ? "…" : <span className="heading-period">.</span>}</h1>
         {state.status === "loading" && (
           <div className="archive-loading" role="status"><LoaderCircle size={22} className="spin" /><span>Loading the recipe…</span></div>
@@ -54,7 +54,6 @@ export function SharedPage({ state, notice, error, onSave }: SharedPageProps) {
         {state.status === "error" && <p className="shared-intro" role="alert">{state.message}</p>}
         {payload && (
           <>
-            <p className="shared-intro">A snapshot from The Colour Archive. Save the recipe to your own browser to keep it handy.</p>
             <div className="shared-mix-grid">
               {mixes.map((mix, index) => <SharedMixCard key={`${mix.name}-${index}`} mix={mix} />)}
             </div>

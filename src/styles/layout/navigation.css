@@ -1,11 +1,12 @@
+/* The app's sections: bottom tabs on phones, an icon rail on tablets, a labelled rail on desktops,
+   and the logo that returns home. */
+
 .sidebar-label, .eyebrow, .summary-label, .date-label, .modal-eyebrow, .form-section-heading, .optional-label, .empty-kicker { font: 500 11px var(--mono); letter-spacing: 1.2px; }
 
 .sidebar-label { color: var(--muted); padding-left: 12px; margin-bottom: 12px; }
 
 .nav-item.active { background: var(--green-light); color: var(--green); }
 
-/* The app's sections: bottom tabs on phones, an icon rail on tablets, a labelled rail on desktops,
-   and the logo that returns home. */
 .sidebar {
   position: fixed;
   background: var(--mat);

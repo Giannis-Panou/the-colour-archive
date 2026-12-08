@@ -185,14 +185,14 @@ export function ProjectPage({ archive, shelf, errors, notice, showNotice, onView
         kind="progress"
         photos={project.photos}
         camera={touchCamera}
-        hint={touchCamera ? undefined : "From bare plastic to finished model. Choose several at once, or paste or drop them here."}
+        hint={touchCamera ? undefined : "Choose several at once, or paste or drop them here."}
       />
 
       <ProjectImages {...imageProps} kind="reference" photos={project.references ?? []} />
 
       <section className="collection-section project-section">
         <div className="section-title-row">
-          <div><h2>Recipes <span className="mix-total">{recipes.length}</span></h2><p>The schemes this project is painted with.</p></div>
+          <div><h2>Recipes <span className="mix-total">{recipes.length}</span></h2></div>
         </div>
         {recipes.length ? (
           <div className="recipe-grid">
@@ -205,7 +205,7 @@ export function ProjectPage({ archive, shelf, errors, notice, showNotice, onView
 
       <section className="collection-section project-section">
         <div className="section-title-row">
-          <div><h2>Mixes <span className="mix-total">{mixes.length}</span></h2><p>Other colours from your archive.</p></div>
+          <div><h2>Mixes <span className="mix-total">{mixes.length}</span></h2></div>
         </div>
         {mixes.length ? (
           <ul className="mix-chips">

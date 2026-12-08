@@ -147,7 +147,7 @@ export function PaintForm({ paint, initial, paints, busy, saveError, onSave, onD
     <>
       <Modal onClose={requestClose} labelledBy="paint-form-title" className="collection-modal paint-modal">
         <div className="modal-header">
-          <div><span className="modal-eyebrow">{paint ? "UPDATE YOUR SHELF" : "ADD TO YOUR SHELF"}</span><h2 id="paint-form-title">{paint ? "Edit paint" : "Add a paint"}<span>.</span></h2></div>
+          <div><h2 id="paint-form-title">{paint ? "Edit paint" : "Add a paint"}<span>.</span></h2></div>
           <button className="modal-close" onClick={requestClose} aria-label="Close paint form"><X size={19} /></button>
         </div>
         <form onSubmit={submit}>

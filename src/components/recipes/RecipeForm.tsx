@@ -56,7 +56,7 @@ export function RecipeForm({ recipe, initial, mixes, ownedPaints, busy, saveErro
     <>
       <Modal onClose={requestClose} labelledBy="recipe-form-title" className="mix-modal recipe-modal">
         <div className="modal-header">
-          <div><span className="modal-eyebrow">{recipe ? "UPDATE YOUR SCHEME" : "A STEP-BY-STEP SCHEME"}</span><h2 id="recipe-form-title">{recipe ? "Edit recipe" : "A new recipe"}<span>.</span></h2></div>
+          <div><h2 id="recipe-form-title">{recipe ? "Edit recipe" : "A new recipe"}<span>.</span></h2></div>
           <button className="modal-close" onClick={requestClose} aria-label="Close recipe form"><X size={19} /></button>
         </div>
         <form onSubmit={submit}>

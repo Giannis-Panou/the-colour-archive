@@ -184,13 +184,9 @@ export function PaintsPage({ tab, archive, errors, notice, showNotice, onViewPai
   return (
     <>
       <PageHeading
-        eyebrow={brandParam ? "MY PAINTS" : "YOUR PAINT SHELF"}
+        eyebrow={brandParam ? "MY PAINTS" : undefined}
         title={brandParam ?? (tab === "shelf" ? "My paints" : "Shopping list")}
-        subtitle={brandParam
-          ? `${plural(brandPaints.length, "paint")} from ${brandParam} on your list.`
-          : tab === "shelf"
-          ? "The paints you own. Mixes and recipes mark anything you don't have."
-          : "Paints running low, on your wishlist, or used in your mixes but missing from your shelf."}
+        subtitle={brandParam && plural(brandPaints.length, "paint")}
         action={tab === "shelf"
           // On a brand's page, a new paint starts with that brand chosen (it can still be changed).
           ? <button className="primary-button" onClick={() => openForm(null, brandParam && brandParam !== "No brand" ? { brand: brandParam } : undefined)} disabled={archive.loading}><Plus size={18} strokeWidth={2.4} /> Add paint</button>
@@ -318,7 +314,6 @@ export function PaintsPage({ tab, archive, errors, notice, showNotice, onViewPai
               <div className="section-title-row">
                 <div>
                   <h2>In your mixes, not on your list <span className="mix-total">{unlisted.length}</span></h2>
-                  <p>Add the ones you own, or put them on your wishlist.</p>
                 </div>
                 <div className="collection-controls">
                   <button className="sort-button" onClick={addAllUnlisted} disabled={busy}><Check size={15} /> I own all of these</button>

@@ -195,7 +195,7 @@ test("the details can star a mix and lead on to editing it", async () => {
   const details = page.getByRole("dialog", { name: /Weathered bronze/ });
   await details.getByRole("button", { name: "Add to favourites" }).click();
   await expect(details.getByRole("button", { name: "Remove from favourites" })).toHaveAttribute("aria-pressed", "true");
-  await expect(details).toContainText("A FAVOURITE MIX");
+  await expect(details).toContainText("★ FAVOURITE");
   await details.getByRole("button", { name: "Remove from favourites" }).click();
   await details.getByRole("button", { name: /Edit mix/ }).click();
   await expect(page.getByRole("heading", { name: /Edit colour mix/ })).toBeVisible();

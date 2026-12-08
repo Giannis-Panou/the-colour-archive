@@ -2,9 +2,11 @@ import { Check } from "lucide-react";
 import type { ReactNode } from "react";
 
 interface PageHeadingProps {
-  eyebrow: string;
+  /** What kind of thing the page is, when the title alone doesn't say (a project's name, say). */
+  eyebrow?: string;
   title: string;
-  subtitle: ReactNode;
+  /** Facts about what's shown, such as a project's notes. Never a description of the page. */
+  subtitle?: ReactNode;
   /** The page's main button. */
   action?: ReactNode;
 }
@@ -14,9 +16,9 @@ export function PageHeading({ eyebrow, title, subtitle, action }: PageHeadingPro
   return (
     <div className="page-heading">
       <div>
-        <div className="eyebrow"><span className="eyebrow-line" /> {eyebrow}</div>
+        {eyebrow && <div className="eyebrow"><span className="eyebrow-line" /> {eyebrow}</div>}
         <h1>{title}<span className="heading-period">.</span></h1>
-        <p className="heading-subtitle">{subtitle}</p>
+        {subtitle && <p className="heading-subtitle">{subtitle}</p>}
       </div>
       {action}
     </div>

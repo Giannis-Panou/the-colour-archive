@@ -44,7 +44,6 @@ export function ProjectForm({ project, recipes, mixes, busy, saveError, onSave, 
       <Modal onClose={requestClose} labelledBy="project-form-title" className="collection-modal project-modal">
         <div className="modal-header">
           <div>
-            <span className="modal-eyebrow">{project ? "UPDATE YOUR PROJECT" : "ON THE PAINTING TABLE"}</span>
             <h2 id="project-form-title">{project ? "Edit project" : "A new project"}<span>.</span></h2>
           </div>
           <button className="modal-close" onClick={requestClose} aria-label="Close project form"><X size={19} /></button>
@@ -59,7 +58,7 @@ export function ProjectForm({ project, recipes, mixes, busy, saveError, onSave, 
             </label>
 
             <div className="collection-picker-heading">
-              <div><strong>Recipes used</strong><span>The schemes this project is painted with.</span></div>
+              <div><strong>Recipes used</strong></div>
               <span>{recipeIds.length} selected</span>
             </div>
             {recipes.length ? (
@@ -79,7 +78,7 @@ export function ProjectForm({ project, recipes, mixes, busy, saveError, onSave, 
             )}
 
             <div className="collection-picker-heading">
-              <div><strong>Mixes used</strong><span>Any other colours from your archive.</span></div>
+              <div><strong>Mixes used</strong></div>
               <span>{mixIds.length} selected</span>
             </div>
             {mixes.length ? (

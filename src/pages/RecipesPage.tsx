@@ -73,9 +73,7 @@ export function RecipesPage({ archive, shelf, errors, notice, showNotice, onView
   return (
     <>
       <PageHeading
-        eyebrow="FROM PRIMER TO VARNISH"
         title="Recipes"
-        subtitle="Whole paint schemes, step by step. Use your mixes or single paints."
         action={<button className="primary-button" onClick={() => openForm(null)} disabled={archive.loading}><Plus size={18} strokeWidth={2.4} /> New recipe</button>}
       />
 
@@ -83,7 +81,6 @@ export function RecipesPage({ archive, shelf, errors, notice, showNotice, onView
         <div className="section-title-row">
           <div>
             <h2>Your recipes <span className="mix-total">{archive.recipes.length}</span></h2>
-            <p>Schemes you can paint again and again.</p>
           </div>
           {archive.recipes.length > 0 && (
             <div className="collection-controls">

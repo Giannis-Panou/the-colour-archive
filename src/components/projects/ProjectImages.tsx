@@ -6,17 +6,15 @@ import { draggingFiles, imagesFromTransfer } from "../../lib/photoInput";
 
 const dateFormat = new Intl.DateTimeFormat("en", { day: "numeric", month: "short", year: "numeric" });
 
-const COPY: Record<ProjectImageKind, { title: string; one: string; many: string; intro: string; empty: string; emptyHint: string; add: string }> = {
+const COPY: Record<ProjectImageKind, { title: string; one: string; many: string; empty: string; emptyHint: string; add: string }> = {
   progress: {
     title: "Progress photos", one: "photo", many: "photos",
-    intro: "From bare plastic to finished model.",
     empty: "Add your first progress photos", emptyHint: "Choose several at once · JPG, PNG or WebP · up to 8 MB each, resized",
     add: "Add photos",
   },
   reference: {
     title: "Reference images", one: "reference image", many: "reference images",
-    intro: "The look you're aiming for: box art, a painted example, a colour scheme.",
-    empty: "Add the images you're painting towards", emptyHint: "Box art, a model you admire, a palette · choose several at once",
+    empty: "Add your first reference images", emptyHint: "Choose several at once · JPG, PNG or WebP · up to 8 MB each, resized",
     add: "Add references",
   },
 };
@@ -73,7 +71,7 @@ export function ProjectImages({ kind, photos, coverId, coverChosen, busy, camera
       <div className="section-title-row">
         <div>
           <h2 id={`${kind}-title`}>{copy.title} <span className="mix-total">{photos.length}</span></h2>
-          <p>{full ? `A project holds up to ${MAX_PROJECT_PHOTOS} ${copy.many}. Remove one to add another.` : dropping ? `Drop the ${copy.many} to add them.` : hint ?? copy.intro}</p>
+          {(full || dropping || hint) && <p>{full ? `A project holds up to ${MAX_PROJECT_PHOTOS} ${copy.many}. Remove one to add another.` : dropping ? `Drop the ${copy.many} to add them.` : hint}</p>}
         </div>
         <div className="collection-controls">
           {camera && <button className="sort-button" onClick={() => cameraInput.current?.click()} disabled={full || busy}><Camera size={15} /> Take a photo</button>}

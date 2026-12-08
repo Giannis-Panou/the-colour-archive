@@ -1,3 +1,6 @@
+/* Form pieces: text fields, dropdowns, colour fields, the paint list in the mix form, photo upload,
+   search boxes and filter rows. */
+
 .search-box input { width: 100%; border: 0; outline: 0; color: var(--ink); background: transparent; font-size: 12px; }
 
 .search-box input::placeholder { color: var(--muted); }
@@ -38,8 +41,6 @@
 
 .local-lock { color: var(--muted); margin-right: 5px; }
 
-/* Form pieces: text fields, dropdowns, colour fields, the paint list in the mix form, photo upload,
-   search boxes and filter rows. */
 .search-box {
   padding: 0 10px;
   border: 1px solid var(--line);

@@ -1,3 +1,5 @@
+/* Mixes: the summary cards, filters, mix cards, select mode on mixes, and a mix's details. */
+
 .summary-card { height: 92px; border: 1px solid var(--line); background: var(--card-translucent); border-radius: 9px; display: flex; align-items: center; padding: 17px 18px; position: relative; overflow: hidden; gap: 12px; }
 
 .palette-summary { gap: 14px; display: none; }
@@ -35,7 +37,6 @@
 
 .ingredient-input select { appearance: none; padding-right: 28px; }
 
-/* Mixes: the summary cards, filters, mix cards, select mode on mixes, and a mix's details. */
 .summary-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; margin-bottom: 32px; }
 
 .summary-card { min-width: 0; height: 78px; gap: 8px; padding: 11px; }

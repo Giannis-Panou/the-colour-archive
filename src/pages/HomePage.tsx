@@ -39,7 +39,7 @@ export function HomePage({ archive, shelf, errors, notice, onViewMix, onNewMix, 
   if (archive.loadFailed) {
     return (
       <>
-        <PageHeading eyebrow="YOUR PAINT DESK" title="My archive" subtitle="Everything on your desk at a glance." />
+        <PageHeading title="My archive" />
         <PageBanners errors={errors} notice={notice} />
         <div className="empty-search">
           <h3>Your archive didn’t load</h3>
@@ -74,24 +74,17 @@ function Welcome({ errors, notice, onNewMix, onImportFile, onLoadSample }: Pick<
 
   return (
     <div className="home-page">
-      <PageHeading
-        eyebrow="WELCOME TO YOUR PAINT DESK"
-        title="My archive"
-        subtitle="Keep the colours you mix, the recipes that worked and the models you’re painting. Three ways to begin:"
-      />
+      <PageHeading title="My archive" />
       <PageBanners errors={errors} notice={notice} />
       <div className="welcome-grid">
         <section className="welcome-tile">
           <span className="welcome-icon"><Palette size={20} /></span>
           <h2>Start your first mix</h2>
-          <p>Name it, pick its colour or sample it from a photo, and note the paints and drops that made it.</p>
           <button className="primary-button" onClick={onNewMix}><Plus size={16} /> New colour mix</button>
         </section>
         <section className="welcome-tile featured">
-          <span className="welcome-tag">QUICKEST LOOK</span>
           <span className="welcome-icon"><Sparkles size={20} /></span>
           <h2>Try the sample archive</h2>
-          <p>A painted Nemesis: Lockdown set, the Carnomorph aliens, their Queen and the crew: 18 mixes, 4 recipes, 5 projects with photos and 32 paints. Delete any of it whenever you like.</p>
           <button className="primary-button" onClick={loadSample} disabled={loadingSample}>
             {loadingSample ? <LoaderCircle size={16} className="spin" /> : <Sparkles size={16} />} {loadingSample ? "Loading the sample…" : "Load the sample"}
           </button>
@@ -99,7 +92,6 @@ function Welcome({ errors, notice, onNewMix, onImportFile, onLoadSample }: Pick<
         <section className="welcome-tile">
           <span className="welcome-icon"><Upload size={20} /></span>
           <h2>Import a backup</h2>
-          <p>Bring your archive over from another browser or device with a backup file you exported there.</p>
           <button className="sort-button" onClick={() => fileInput.current?.click()}><Upload size={15} /> Choose a backup file</button>
           <input ref={fileInput} type="file" accept="application/json,.json" hidden onChange={chooseFile} />
         </section>
@@ -146,9 +138,7 @@ function Dashboard({ archive, shelf, recent, errors, notice, onViewMix, onNewMix
   return (
     <div className="home-page">
       <PageHeading
-        eyebrow="YOUR PAINT DESK"
         title="My archive"
-        subtitle="Everything on your desk at a glance."
         action={<button className="primary-button" onClick={onNewMix}><Plus size={16} /> New colour mix</button>}
       />
       <PageBanners errors={errors} notice={notice} />
@@ -170,7 +160,7 @@ function Dashboard({ archive, shelf, recent, errors, notice, onViewMix, onNewMix
                   </li>
                 ))}
               </ul>
-              <p className="tile-note">Your latest colours, most recently used first.{mixes.some((mix) => mix.favorite) ? ` ${plural(mixes.filter((mix) => mix.favorite).length, "favourite", "favourites")}.` : ""}</p>
+              {mixes.some((mix) => mix.favorite) && <p className="tile-note">{plural(mixes.filter((mix) => mix.favorite).length, "favourite", "favourites")}</p>}
             </>
           ) : (
             <TileEmpty text="No mixes yet. Save the first colour you mix and it appears here." action={<button className="text-button" onClick={onNewMix}>New colour mix</button>} />

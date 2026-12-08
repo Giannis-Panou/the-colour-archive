@@ -1,3 +1,5 @@
+/* Collections: their cards and pages, and the pickers for choosing mixes and recipes. */
+
 .collection-picker-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 
 .collection-picker-heading strong { color: var(--ink-2); font-size: 12px; }
@@ -56,7 +58,6 @@
 
 .mix-chip:hover { border-color: var(--green); }
 
-/* Collections: their cards and pages, and the pickers for choosing mixes and recipes. */
 /* ---------- Compact pickers: Add/Manage collection, New/Edit project ----------
    Phones keep the full-screen sheet; from tablets up these are normal-sized windows. Rows are
    one tight line each, so a long archive fits without endless scrolling. */

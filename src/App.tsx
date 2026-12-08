@@ -308,7 +308,6 @@ export default function App() {
             <Route path="*" element={<Navigate to={{ pathname: "/", hash: location.hash }} replace />} />
           </Routes>
 
-          <footer className="page-footer"><span>Made for the love of making.</span><span>THE COLOUR ARCHIVE <i>·</i> KEEP MIXING</span></footer>
         </section>
       </main>
 

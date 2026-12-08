@@ -44,7 +44,6 @@ export function CollectionForm({ mixes, collections, collection, busy, saveError
       <Modal onClose={requestClose} labelledBy="collection-form-title" className="collection-modal">
         <div className="modal-header">
           <div>
-            <span className="modal-eyebrow">{collection ? "ORGANIZE YOUR MIXES" : "MAKE A NEW COLLECTION"}</span>
             <h2 id="collection-form-title">{collection ? "Manage collection" : "Add a collection"}<span>.</span></h2>
           </div>
           <button className="modal-close" onClick={requestClose} aria-label="Close collection form"><X size={19} /></button>
@@ -55,7 +54,7 @@ export function CollectionForm({ mixes, collections, collection, busy, saveError
               <input className="text-input" value={name} onChange={(event) => setName(event.target.value)} placeholder="e.g. Woodland bases" autoFocus maxLength={50} />
             </label>
             <div className="collection-picker-heading">
-              <div><strong>Choose mixes</strong><span>Select the recipes to include.</span></div>
+              <div><strong>Choose mixes</strong></div>
               <span>{selectedCount} selected</span>
             </div>
             {mixes.length ? (

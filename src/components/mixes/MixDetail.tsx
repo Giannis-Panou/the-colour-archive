@@ -45,7 +45,7 @@ export function MixDetail({ mix, shelf, collections, recipes, projects, busy, on
       </MixSwatch>
       <div className="mix-detail-body">
         <div className="mix-detail-heading">
-          <span className="modal-eyebrow">{mix.favorite ? "★ A FAVOURITE MIX" : "COLOUR MIX"}</span>
+          {mix.favorite && <span className="modal-eyebrow">★ FAVOURITE</span>}
           <h2 id="mix-detail-title">{mix.name}<span>.</span></h2>
           <p>
             <span className="mix-detail-hex">{mix.color.toUpperCase()}</span>

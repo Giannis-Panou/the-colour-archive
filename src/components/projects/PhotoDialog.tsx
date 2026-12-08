@@ -16,9 +16,9 @@ interface PhotoDialogProps {
   onClose: () => void;
 }
 
-const WORDS: Record<ProjectImageKind, { one: string; many: string; eyebrow: string; placeholder: string }> = {
-  progress: { one: "photo", many: "photos", eyebrow: "PROGRESS PHOTO", placeholder: "e.g. Base coats done" },
-  reference: { one: "reference image", many: "reference images", eyebrow: "REFERENCE IMAGE", placeholder: "e.g. Box art, front" },
+const WORDS: Record<ProjectImageKind, { one: string; many: string; placeholder: string }> = {
+  progress: { one: "photo", many: "photos", placeholder: "e.g. Base coats done" },
+  reference: { one: "reference image", many: "reference images", placeholder: "e.g. Box art, front" },
 };
 
 /** Preview one or more chosen photos, give each a caption if you like, and save them together. */
@@ -46,7 +46,7 @@ export function PhotoDialog({ images, kind, note, busy, saveError, onSave, onClo
   return (
     <Modal onClose={onClose} labelledBy="photo-title" className={`collection-modal photo-modal ${many ? "photo-modal-many" : ""}`}>
       <div className="modal-header">
-        <div><span className="modal-eyebrow">{many ? `${words.eyebrow}S` : words.eyebrow}</span><h2 id="photo-title">Add {count}<span>.</span></h2></div>
+        <div><h2 id="photo-title">Add {count}<span>.</span></h2></div>
         <button className="modal-close" onClick={onClose} aria-label="Close photo dialog"><X size={19} /></button>
       </div>
       <form onSubmit={submit}>

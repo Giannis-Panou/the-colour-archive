@@ -1,3 +1,6 @@
+/* Dialogs and things that float over the page: modals, confirmations, search, select mode's bar,
+   and the Undo bar. */
+
 .collection-modal form { min-height: 0; display: flex; flex-direction: column; }
 
 .modal-eyebrow { color: var(--muted); font-size: 10px; letter-spacing: 1.3px; }
@@ -128,8 +131,6 @@
 
 .confirm-actions .confirm-delete:hover { background: var(--danger-hover); border-color: var(--danger-hover); }
 
-/* Dialogs and things that float over the page: modals, confirmations, search, select mode's bar,
-   and the Undo bar. */
 .collection-modal {
   display: flex;
   flex-direction: column;

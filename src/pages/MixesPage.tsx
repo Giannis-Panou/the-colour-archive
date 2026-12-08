@@ -129,9 +129,8 @@ export function MixesPage({
       {collection && <Link className="back-link" to="/collections"><ArrowLeft size={15} /> All collections</Link>}
       <div className="page-heading">
         <div>
-          <div className="eyebrow"><span className="eyebrow-line" /> {collection ? "COLLECTION" : "YOUR PERSONAL PAINT LIBRARY"}</div>
+          {collection && <div className="eyebrow"><span className="eyebrow-line" /> COLLECTION</div>}
           <h1>{title}<span className="heading-period">.</span></h1>
-          <p className="heading-subtitle">{collection ? `A hand-picked collection of ${collectionMixes.length} ${collectionMixes.length === 1 ? "mix" : "mixes"}.` : "Every good colour has a story. Keep yours."}</p>
         </div>
         <button className="primary-button" onClick={onNewMix} disabled={loading}>
           <Plus size={18} strokeWidth={2.4} /> New colour mix
@@ -165,7 +164,6 @@ export function MixesPage({
         <div className="section-title-row">
           <div>
             <h2>{collection ? "Collection mixes" : "Your colour mixes"} <span className="mix-total">{collectionMixes.length}</span></h2>
-            <p>{collection ? `Mixes saved in ${collection.name}.` : "Recipes worth remembering."}</p>
           </div>
           <div className="collection-controls">
             {collection && (

@@ -254,7 +254,7 @@ test("old #share= links still open", async () => {
 
 test("a shared mix opens and can be saved", async () => {
   const opened = await openPage(shareUrl);
-  await expect(opened.getByText("A COLOUR MIX TO TRY")).toBeVisible();
+  await expect(opened.getByRole("button", { name: "Save mix to my archive" })).toBeVisible();
   await expect(opened.getByText("Kraken Ink")).toBeVisible();
   await opened.getByRole("button", { name: "Save mix to my archive" }).click();
   await expect(opened.getByText("Saved to my archive")).toBeVisible();
@@ -267,7 +267,7 @@ test("a shared collection saves as '(shared)' when the name is taken", async () 
   await openCollection("Cloaks");
   const url = await shareFromDialog(page, page.getByRole("button", { name: /Share collection/ }));
   const opened = await openPage(url);
-  await expect(opened.getByText("A COLLECTION TO EXPLORE")).toBeVisible();
+  await expect(opened.getByRole("button", { name: "Save collection to my archive" })).toBeVisible();
   await expect(opened.locator(".shared-mix-card")).toHaveCount(2);
   await opened.getByRole("button", { name: "Save collection to my archive" }).click();
   await expect(opened.getByText("Collection saved")).toBeVisible();
@@ -285,7 +285,7 @@ test("a broken share link shows an error page", async () => {
 test("changing the address to a share link switches view without a reload", async () => {
   await page.goto("/");
   await page.evaluate((hash) => { location.hash = hash; }, new URL(shareUrl).hash);
-  await expect(page.getByText("A COLOUR MIX TO TRY")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Save mix to my archive" })).toBeVisible();
   await page.getByRole("link", { name: "Open my archive" }).click();
   await expect(page.locator("h1")).toHaveText(/^My archive/);
   await expect(page.getByRole("heading", { name: /^Mixes/ })).toBeVisible();

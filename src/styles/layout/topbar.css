@@ -1,3 +1,5 @@
+/* The top bar: the page name, search, backup, sync status, sign in and the theme buttons. */
+
 .desktop-sidebar-toggle { width: 34px; height: 34px; flex: none; border: 1px solid transparent; border-radius: 7px; background: transparent; color: var(--muted); display: grid; place-items: center; transition: background .16s, color .16s, border-color .16s; }
 
 .desktop-sidebar-toggle:hover { border-color: var(--line); background: var(--card); color: var(--green); }
@@ -8,7 +10,6 @@
 
 .brand, .desktop-sidebar-toggle { display: none; }
 
-/* The top bar: the page name, search, backup, sync status, sign in and the theme buttons. */
 .topbar {
   border-bottom: 1px solid var(--line);
   display: flex;

@@ -1,3 +1,9 @@
+/* Lamplight and Atelier: two looks beside Workbench, each in a light and a dark version.
+   The look is data-look on <html>, and data-scheme says whether light or dark is in use (set by
+   public/theme.js before the first paint, then by useTheme). Both looks are variable sets over the
+   same layout, plus their own typefaces (loaded on demand) and a few touches of their own.
+   These files load last (see index.css), so they win over Workbench's light and dark. */
+
 :root[data-look="lamplight"][data-scheme="dark"] {
   color-scheme: dark;
   --bg: #16151a;
@@ -41,11 +47,6 @@
   background-attachment: fixed;
 }
 
-/* Lamplight and Atelier: two looks beside Workbench, each in a light and a dark version.
-   The look is data-look on <html>, and data-scheme says whether light or dark is in use (set by
-   public/theme.js before the first paint, then by useTheme). Both looks are variable sets over the
-   same layout, plus their own typefaces (loaded on demand) and a few touches of their own.
-   These files load last (see index.css), so they win over Workbench's light and dark. */
 /* ---------- Lamplight ----------
    Painting under a desk lamp: gold-leaf buttons, a blood-red accent and inscription capitals for
    headings. Light is the desk by day, pale stone under a charcoal sidebar; dark is the desk late at
