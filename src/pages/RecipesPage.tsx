@@ -7,7 +7,7 @@ import { isString, usePageState } from "../hooks/usePageState";
 import { markRecipeUsed } from "../lib/recent";
 import type { PaintRef, PaintShelf } from "../lib/paints";
 import { PageBanners, PageHeading } from "../components/PageHeading";
-import { RecipeCard } from "../components/recipes/RecipeCard";
+import { RecipeCard, RecipeDetail } from "../components/recipes/RecipeCard";
 import { RecipeForm } from "../components/recipes/RecipeForm";
 
 interface RecipesPageProps {
@@ -24,29 +24,28 @@ interface RecipesPageProps {
 export function RecipesPage({ archive, shelf, errors, notice, showNotice, onViewMix, onViewPaint }: RecipesPageProps) {
   const [editing, setEditing] = useState<{ recipe: Recipe | null; initial?: RecipeInput } | null>(null);
   const [query, setQuery] = usePageState("recipes:query", "", isString);
-  // A link to one recipe (/recipes?recipe=<id>), from a mix's details or the search: scroll to it and mark it.
+  const [viewing, setViewing] = useState<string | null>(null);
+  // A link to one recipe (/recipes?recipe=<id>), from a mix's details or the search, opens it.
   const [searchParams, setSearchParams] = useSearchParams();
   const linked = searchParams.get("recipe");
   const linkedExists = archive.recipes.some((recipe) => recipe.id === linked);
-  useEffect(() => {
-    if (!linked || !linkedExists) return undefined;
-    markRecipeUsed(linked);
-    // After the page has restored its scroll position.
-    const frame = requestAnimationFrame(() => document.getElementById(`recipe-${linked}`)?.scrollIntoView({ block: "center", behavior: "smooth" }));
-    const timer = window.setTimeout(() => setSearchParams({}, { replace: true }), 2500);
-    return () => { cancelAnimationFrame(frame); window.clearTimeout(timer); };
-  }, [linked, linkedExists, setSearchParams]);
+  const shown = viewing ?? (linkedExists ? linked : null);
+  useEffect(() => { if (shown) markRecipeUsed(shown); }, [shown]);
+  const viewed = archive.recipes.find((recipe) => recipe.id === shown);
+  function closeRecipe() {
+    setViewing(null);
+    if (linked) setSearchParams({}, { replace: true });
+  }
   const mixesById = useMemo(() => new Map(archive.mixes.map((mix) => [mix.id, mix])), [archive.mixes]);
 
   const visible = useMemo(() => {
     const search = query.trim().toLowerCase();
-    // A linked recipe is always shown, even if the search would hide it.
-    if (!search || linked) return archive.recipes;
+    if (!search) return archive.recipes;
     return archive.recipes.filter((recipe) => [
       recipe.name, recipe.notes,
       ...recipe.steps.map((step) => `${step.role} ${step.paint} ${step.note} ${step.mixId ? mixesById.get(step.mixId)?.name ?? "" : ""}`),
     ].join(" ").toLowerCase().includes(search));
-  }, [archive.recipes, query, mixesById, linked]);
+  }, [archive.recipes, query, mixesById]);
 
   function openForm(recipe: Recipe | null, initial?: RecipeInput) {
     archive.setError("");
@@ -98,8 +97,8 @@ export function RecipesPage({ archive, shelf, errors, notice, showNotice, onView
         {archive.loading ? (
           <div className="archive-loading" role="status"><LoaderCircle size={22} className="spin" /><span>Loading your recipes…</span></div>
         ) : visible.length > 0 ? (
-          <div className="recipe-grid">
-            {visible.map((recipe) => <RecipeCard key={recipe.id} recipe={recipe} mixesById={mixesById} shelf={shelf} highlighted={recipe.id === linked} onEdit={openForm} onDuplicate={duplicate} onDelete={remove} onViewMix={onViewMix} onViewPaint={onViewPaint} />)}
+          <div className="card-grid">
+            {visible.map((recipe) => <RecipeCard key={recipe.id} recipe={recipe} mixesById={mixesById} shelf={shelf} onView={(chosen) => setViewing(chosen.id)} onEdit={openForm} onDuplicate={duplicate} onDelete={remove} />)}
           </div>
         ) : archive.recipes.length > 0 ? (
           <div className="empty-search">
@@ -117,6 +116,20 @@ export function RecipesPage({ archive, shelf, errors, notice, showNotice, onView
           </div>
         )}
       </section>
+
+      {viewed && (
+        <RecipeDetail
+          recipe={viewed}
+          mixesById={mixesById}
+          shelf={shelf}
+          onViewMix={onViewMix}
+          onViewPaint={onViewPaint}
+          onEdit={openForm}
+          onDuplicate={duplicate}
+          onDelete={remove}
+          onClose={closeRecipe}
+        />
+      )}
 
       {editing && (
         <RecipeForm

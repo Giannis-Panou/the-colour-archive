@@ -8,6 +8,18 @@ It works straight away in the browser with no account, and can be installed as a
 
 ## Latest updates
 
+### December 2026: One card shape, and less text
+
+- **Every card the same size:** mixes, collections, recipes, projects and brands now share one card. Each has a picture band, the name with a count, three detail lines and a footer with notes and a date, so cards line up on every page.
+  - **Collections** list their mixes, with each mix's colour, brand and paint count.
+  - **Recipes** show their colours and their first steps. Click one to open the whole recipe, where **Duplicate**, **Edit** and **Delete** also live.
+  - **Projects** list their recipes and mixes, with the number of photos.
+  - **Brands** show how many paints are on the shelf, running low or on the wishlist, and how many your mixes and recipes use.
+- **Titles say what things are:** taglines, page subtitles and the footer are gone. What's left is facts: counts, dates, notes, instructions and warnings.
+- **Better search and link previews:** a fuller page title and description, plus tags so shared links show a proper title and summary.
+
+No database changes are needed.
+
 ### December 2026: Photos in batches, reference images, and a cover for each project
 
 - **Several photos at once:** on a project's page, choose, drop or paste a handful of progress photos together. They open in one window where each gets its own optional caption, and any you change your mind about can be left out before saving.
@@ -35,7 +47,7 @@ No database changes are needed.
 - **Undo instead of "Are you sure?":** deleting a mix, collection, recipe, project, progress photo or paint happens straight away, with an **Undo** button at the bottom of the screen for 7 seconds (or press Ctrl+Z). Deleting several things at once in select mode still asks first.
 - **Search everything:** press Ctrl+K (⌘K on a Mac) or `/`, or use the search button in the top bar, to find mixes, paints, recipes, projects, collections and pages from anywhere, and jump straight to the one you want.
 - **No more lost typing:** closing a mix, recipe, paint, project or collection form with unsaved changes (Escape, a click outside, the X or Cancel) asks **Discard your changes?** first, with **Keep editing** as the default. A form you haven't changed still closes straight away.
-- **Duplicate:** a mix's details and each recipe card have a **Duplicate** button, which opens the form filled in from a copy ("Mossy stone (copy)") so you can save a variation without retyping it.
+- **Duplicate:** a mix's details and each recipe have a **Duplicate** button, which opens the form filled in from a copy ("Mossy stone (copy)") so you can save a variation without retyping it.
 - **Photos without the file picker:** paste a screenshot or drop a photo onto the mix form, or anywhere on a project's page. On phones and tablets, **Take a photo** opens the camera directly.
 - **Pages remember where you were:** a page keeps its search, filters and scroll position when you open something and come back, for as long as the tab is open. Sort choices are kept for good.
 - **Recently used:** a new sort option for mixes, and for a brand's paints, that puts first the ones you last opened, edited, starred or changed. This is remembered on each device.
@@ -274,12 +286,13 @@ node scripts/visual-check.mjs compare <before> <after>  # prove a styling change
     │   ├── Modal.tsx         # Accessible dialog: focus trap, Escape, scroll lock, focus return
     │   ├── ConfirmDialog.tsx # Small confirm dialogs built on Modal
     │   ├── PageHeading.tsx   # The heading and banners every page starts with
+    │   ├── Card.tsx          # The title, detail lines and footer every card shares
     │   ├── SearchDialog.tsx  # Search everything (Ctrl+K, /)
     │   ├── UndoToast.tsx     # The Undo bar after a delete
     │   ├── SelectionBar.tsx  # Select mode's bar: count, Select all, Delete
     │   ├── layout/           # Sidebar (the navigation rail, bottom tabs on phones), Topbar, LookMenu (the theme menu)
     │   ├── mixes/            # MixCard, MixDetail, MixSwatch, PaintList, MixForm, ColorSampler, MatchDialog
-    │   ├── recipes/          # RecipeCard, RecipeForm
+    │   ├── recipes/          # RecipeCard (also RecipeSteps and RecipeDetail), RecipeForm
     │   ├── projects/         # ProjectForm, ProjectImages (photos or references, with the cover pin), PhotoDialog
     │   ├── paints/           # PaintDetail (the profile), PaintForm, PaintNameField, BrandLogo
     │   ├── collections/      # CollectionForm
@@ -323,12 +336,12 @@ node scripts/visual-check.mjs compare <before> <after>  # prove a styling change
         ├── tokens/           # workbench.css: the default look's colours, fonts and sizes, light and dark
         ├── base/             # base.css (plain elements), motion.css (animations and easing)
         ├── layout/           # page.css (frame and headings), navigation.css (rail and tabs), topbar.css
-        ├── components/       # controls.css, forms.css, dialogs.css, feedback.css (banners, empty states)
+        ├── components/       # controls.css, forms.css, dialogs.css, feedback.css (banners, empty states), cards.css (the one card shape)
         ├── features/         # home, mixes, match, collections, recipes, projects, paints, account, sharing
         └── themes/           # lamplight.css, atelier.css (each light and dark), theme-menu.css
 ```
 
-**Styles:** plain CSS with custom properties, one file per purpose rather than per component, so class names stay stable for the browser tests. The files load in a fixed order (`styles/index.css`): tokens, base, layout, components, features, then themes, so a later file can build on an earlier one. When a rule overrides another at the same specificity it lives in the same file, after it, so the order never depends on which file happens to load first.
+**Styles:** plain CSS with custom properties, one file per purpose rather than per component, so class names stay stable for the browser tests. The files load in a fixed order (`styles/index.css`): tokens, base, layout, components, features, then themes, so a later file can build on an earlier one. When a rule overrides another at the same specificity it lives in the same file, after it, so the order never depends on which file happens to load first. The one exception is `components/cards.css`, which loads after the features on purpose: it sets the shape every card shares, so it wins over any card rule a feature file sets.
 
 **How the pieces fit:** `useArchive` picks a store depending on whether you're signed in. `localStore` saves to the browser, and `cloudStore` saves to Supabase. Both implement the same `ArchiveStore` interface, so no component needs to know where data is saved. `App.tsx` holds the routes and a single `dialog` state, because only one dialog is ever open at a time.
 

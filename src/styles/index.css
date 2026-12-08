@@ -21,6 +21,8 @@
 @import "./features/paints.css";
 @import "./features/account.css";
 @import "./features/sharing.css";
+/* The shared card shape, after the features so it wins over their own card rules. */
+@import "./components/cards.css";
 @import "./themes/theme-menu.css";
 @import "./themes/lamplight.css";
 @import "./themes/atelier.css";

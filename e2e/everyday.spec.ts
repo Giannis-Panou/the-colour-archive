@@ -63,10 +63,12 @@ test("search finds paints, recipes, projects and pages, and the arrow keys move 
   await expect(options.nth(1)).toHaveAttribute("aria-selected", "true");
   await expect(input).toHaveAttribute("aria-activedescendant", (await options.nth(1).getAttribute("id")) ?? "");
 
-  // A recipe opens the Recipes page with that recipe marked.
+  // A recipe opens the Recipes page with that recipe open.
   await searchDialog().getByRole("option", { name: /Red dragon scales.*recipe$/ }).click();
   await expect(page).toHaveURL(/\/recipes\?recipe=/);
-  await expect(page.locator(".recipe-card.highlighted")).toContainText("Red dragon scales");
+  await expect(page.getByRole("dialog", { name: /Red dragon scales/ })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog", { name: /Red dragon scales/ })).toBeHidden();
 
   // The top bar button opens it too; a project opens its page.
   await page.getByRole("button", { name: "Search everything" }).click();
@@ -298,6 +300,9 @@ test("home picks up where you left off: the project or recipe you used last", as
 
   await nav("Recipes").click();
   await page.goto("/recipes?recipe=" + await page.evaluate(() => JSON.parse(localStorage.getItem("the-colour-archive-recipes") || "[]").find((recipe: { name: string }) => recipe.name === "Red dragon scales").id));
+  // The link opens the recipe; closing it goes back to the page.
+  await page.getByRole("dialog", { name: /Red dragon scales/ }).waitFor();
+  await page.keyboard.press("Escape");
   await nav("Home").click();
   await expect(current.getByRole("heading", { name: "Red dragon scales" })).toBeVisible();
   await expect(current.getByRole("link", { name: /Open recipe/ })).toBeVisible();

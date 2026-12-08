@@ -51,8 +51,6 @@
 
 .summary-copy strong small { font-weight: 400; color: var(--muted); font-size: 11px; }
 
-.mix-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
-
 .mix-image { position: relative; overflow: hidden; display: grid; place-items: center; height: 180px; }
 
 .mix-card-body { padding: 14px; }
@@ -101,7 +99,6 @@
   .summary-copy strong { font-size: 16px; }
   .summary-copy strong small { font-size: 11px; }
   .palette-summary .summary-copy strong small { font-size: 11px; }
-  .mix-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
   .ingredient-row { grid-template-columns: 25px minmax(100px, 1.4fr) minmax(120px, 1.1fr) 91px; grid-template-areas: "index paint brand drops"; gap: 7px; }
   .ingredient-index { align-self: auto; padding-top: 0; }
   .ingredient-input { height: 40px; }
@@ -112,7 +109,6 @@
   .summary-card { height: 88px; padding: 14px; gap: 10px; }
   .summary-copy strong { font-size: 17px; }
   .summary-copy strong small, .palette-summary .summary-copy strong small { font-size: 11px; }
-  .mix-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 }
 
 @media (min-width: 1200px) {
@@ -154,8 +150,6 @@
   .mix-card-actions > button { opacity: .88; }
   .mix-card:hover .mix-card-actions > button, .mix-card-actions > button:focus-visible { opacity: 1; }
 }
-
-.mix-grid > .mix-card { animation: fade-in .3s ease-out both; }
 
 .missing-paint, .step-kind {
   display: inline-block; margin-left: 6px; padding: 1px 5px; border-radius: 3px; vertical-align: 1px;

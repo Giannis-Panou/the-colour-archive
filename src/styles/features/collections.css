@@ -110,5 +110,3 @@
 }
 
 .mix-card.selected { border-color: var(--green); box-shadow: 0 0 0 2px var(--green); }
-
-.collection-card .project-cover > svg { color: var(--muted); }

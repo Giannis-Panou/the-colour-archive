@@ -4,8 +4,7 @@ import type { Mix } from "../../types";
 import type { PaintShelf } from "../../lib/paints";
 import { MixSwatch } from "./MixSwatch";
 import { PaintList } from "./PaintList";
-
-const dateFormat = new Intl.DateTimeFormat("en", { day: "numeric", month: "short", year: "numeric" });
+import { CardFooter } from "../Card";
 
 interface MixCardProps {
   mix: Mix;
@@ -34,7 +33,7 @@ export function MixCard({ mix, shelf, onShare, onEdit, onDelete, onToggleFavorit
   }
 
   return (
-    <article className={`mix-card ${mix.favorite ? "favorite" : ""} ${selection ? "selecting" : ""} ${selection?.selected ? "selected" : ""}`} onClick={clickCard}>
+    <article className={`archive-card mix-card ${mix.favorite ? "favorite" : ""} ${selection ? "selecting" : ""} ${selection?.selected ? "selected" : ""}`} onClick={clickCard}>
       <MixSwatch mix={mix} className="mix-image">
         {selection ? (
           <label className="card-select">
@@ -60,12 +59,9 @@ export function MixCard({ mix, shelf, onShare, onEdit, onDelete, onToggleFavorit
           <button className="delete-button" onClick={() => onDelete(mix)} aria-label={`Delete ${mix.name}`} title={`Delete ${mix.name}`}><Trash2 size={15} /></button>
         </div>}
       </MixSwatch>
-      <div className="mix-card-body">
+      <div className="mix-card-body card-body">
         <PaintList mix={mix} shelf={shelf} />
-        <div className="mix-card-footer">
-          <span>{mix.notes ? mix.notes : `${totalDrops} ${totalDrops === 1 ? "drop" : "drops"} in this mix`}</span>
-          <time dateTime={mix.createdAt}>{dateFormat.format(new Date(mix.createdAt))}</time>
-        </div>
+        <CardFooter text={mix.notes || `${totalDrops} ${totalDrops === 1 ? "drop" : "drops"}`} date={mix.createdAt} />
       </div>
     </article>
   );

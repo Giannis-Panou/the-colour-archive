@@ -6,7 +6,6 @@
 
 .section-title-row p { margin: 5px 0 0; font-size: 12px; color: var(--muted); }
 
-
 /* The page frame: the app shell, the content column, page headings, and section titles. */
 /* Small screens are the baseline; wider layouts progressively add columns and chrome. */
 .app-shell { min-height: 100vh; padding-bottom: calc(62px + env(safe-area-inset-bottom)); }
@@ -44,8 +43,6 @@
 @media (min-width: 1200px) {
   .page-content { padding: 53px 54px 27px; }
 }
-
-
 
 .section-title-row:hover .mix-total { background: var(--green-light); color: var(--green); }
 

@@ -185,7 +185,6 @@
 
 .welcome-tile.featured { border-color: var(--green); box-shadow: inset 0 0 0 1px var(--green); background: linear-gradient(var(--green-light), var(--card) 70%); }
 
-
 .welcome-icon { width: 42px; height: 42px; display: grid; place-items: center; border-radius: var(--radius); background: var(--green-light); color: var(--green); }
 
 .welcome-tile.featured .welcome-icon { background: var(--green); color: var(--on-green); }

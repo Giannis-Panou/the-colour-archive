@@ -11,6 +11,7 @@ import { textColorOn } from "../lib/color";
 import { markPaintUsed, paintLastUsed, useRecentUse } from "../lib/recent";
 import { plural } from "../lib/validation";
 import { ConfirmDialog } from "../components/ConfirmDialog";
+import { CardFooter, CardLines, CardTitle } from "../components/Card";
 import { PageBanners, PageHeading } from "../components/PageHeading";
 import { BrandLogo } from "../components/paints/BrandLogo";
 import { PaintForm } from "../components/paints/PaintForm";
@@ -96,17 +97,18 @@ export function PaintsPage({ tab, archive, errors, notice, showNotice, onViewPai
     return [...groups].sort((a, b) => Number(a[0] === OTHER_RANGE) - Number(b[0] === OTHER_RANGE) || a[0].localeCompare(b[0]));
   }, [paints, query, statusFilter, brandParam, catalog, sort, recent]);
 
-  // Each brand as a card: its paints and how many are running low or on the wishlist.
+  // Each brand as a card: its paints, how many have each status, and how many your mixes and recipes use.
   const brandCards = useMemo(() => {
     const groups = new Map<string, OwnedPaint[]>();
     for (const paint of [...paints].sort((a, b) => a.name.localeCompare(b.name))) groups.set(paint.brand || "No brand", [...(groups.get(paint.brand || "No brand") || []), paint]);
+    const used = new Set(uses.map((use) => `${use.brand}|${use.name}`.toLowerCase()));
     return [...groups].sort((a, b) => a[0].localeCompare(b[0])).map(([brand, list]) => ({
       brand,
       paints: list,
-      low: list.filter((paint) => paint.status === "low").length,
-      want: list.filter((paint) => paint.status === "want").length,
+      // A single paint in a recipe step records only its name, so that counts for any brand.
+      inUse: list.filter((paint) => used.has(`${paint.brand}|${paint.name}`.toLowerCase()) || used.has(`|${paint.name}`.toLowerCase())).length,
     }));
-  }, [paints]);
+  }, [paints, uses]);
   // With no brand chosen and nothing searched or filtered, My paints shows the brand cards;
   // a search or a status filter looks across every brand at once.
   const showBrandCards = tab === "shelf" && !brandParam && !query.trim() && !statusFilter;
@@ -238,17 +240,19 @@ export function PaintsPage({ tab, archive, errors, notice, showNotice, onViewPai
             )}
 
             {showBrandCards && brandCards.length > 0 ? (
-              <div className="project-grid brand-grid">
-                {brandCards.map(({ brand, paints: list, low, want }) => (
-                  <Link className="project-card brand-card" to={`/paints?brand=${encodeURIComponent(brand)}`} key={brand} aria-label={`${brand}: ${plural(list.length, "paint")}`}>
-                    <span className="project-cover brand-cover">
+              <div className="card-grid brand-grid">
+                {brandCards.map(({ brand, paints: list, inUse }) => (
+                  <Link className="archive-card brand-card" to={`/paints?brand=${encodeURIComponent(brand)}`} key={brand}>
+                    <span className="card-media brand-cover">
                       <BrandLogo brand={brand} size="cover" />
                     </span>
-                    <span className="project-card-body brand-card-body">
-                      <span className="brand-card-copy">
-                        <strong>{brand}</strong>
-                        <small>{[plural(list.length, "paint"), low && `${low} running low`, want && `${want} on the wishlist`].filter(Boolean).join(" · ")}</small>
-                      </span>
+                    <span className="card-body">
+                      <CardTitle title={brand} count={plural(list.length, "paint")} />
+                      <CardLines
+                        empty=""
+                        lines={STATUSES.map((status) => ({ key: status, dot: `status-dot-${status}`, name: STATUS_LABELS[status], value: list.filter((paint) => paint.status === status).length }))}
+                      />
+                      <CardFooter text={`${inUse} in use`} />
                     </span>
                   </Link>
                 ))}

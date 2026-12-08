@@ -243,7 +243,7 @@ export function MixesPage({
             <button className="primary-button" onClick={onRetry}>Try again</button>
           </div>
         ) : visibleMixes.length > 0 ? (
-          <div className="mix-grid">
+          <div className="card-grid">
             {visibleMixes.map((mix) => (
               <MixCard
                 key={mix.id}

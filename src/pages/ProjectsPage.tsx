@@ -1,8 +1,9 @@
-import { Camera, Hammer, LoaderCircle, Plus } from "lucide-react";
+import { Hammer, LoaderCircle, Plus } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import type { Mix, Project, ProjectInput, Recipe } from "../types";
 import type { ArchiveApi } from "../hooks/useArchive";
+import { CardFooter, CardLines, CardTitle, type CardLine } from "../components/Card";
 import { PageBanners, PageHeading } from "../components/PageHeading";
 import { ProjectForm } from "../components/projects/ProjectForm";
 import { plural } from "../lib/validation";
@@ -63,25 +64,30 @@ export function ProjectsPage({ archive, errors, notice, showNotice }: ProjectsPa
         {archive.loading ? (
           <div className="archive-loading" role="status"><LoaderCircle size={22} className="spin" /><span>Loading your projects…</span></div>
         ) : archive.projects.length > 0 ? (
-          <div className="project-grid">
+          <div className="card-grid">
             {archive.projects.map((project) => {
               const cover = projectCover(project);
               const colors = projectColors(project, recipesById, mixesById);
-              const recipes = project.recipeIds.filter((id) => recipesById.has(id)).length;
-              const mixes = project.mixIds.filter((id) => mixesById.has(id)).length;
+              const recipes = project.recipeIds.flatMap((id) => recipesById.get(id) ?? []);
+              const mixes = project.mixIds.flatMap((id) => mixesById.get(id) ?? []);
+              const firstColor = (recipe: Recipe) => recipe.steps.flatMap((step) => (step.mixId ? mixesById.get(step.mixId)?.color ?? [] : []))[0] ?? null;
+              const lines: CardLine[] = [
+                ...recipes.map((recipe) => ({ key: recipe.id, swatch: firstColor(recipe), name: recipe.name, meta: "recipe", value: plural(recipe.steps.length, "step") })),
+                ...mixes.map((mix) => ({ key: mix.id, swatch: mix.color, name: mix.name, meta: "mix", value: plural(mix.paints.length, "paint") })),
+              ];
               return (
-                <Link className="project-card" to={`/projects/${project.id}`} key={project.id}>
-                  <span className="project-cover">
+                <Link className="archive-card project-card" to={`/projects/${project.id}`} key={project.id}>
+                  <span className="card-media">
                     {cover?.image ? <img src={cover.image} alt="" /> : (
                       <span className="project-colors" aria-hidden="true">
                         {colors.length ? colors.map((color) => <i key={color} style={{ backgroundColor: color }} />) : <Hammer size={26} />}
                       </span>
                     )}
-                    {project.photos.length > 0 && <span className="photo-count"><Camera size={12} /> {project.photos.length}</span>}
                   </span>
-                  <span className="project-card-body">
-                    <strong>{project.name}</strong>
-                    <small>{[plural(recipes, "recipe"), plural(mixes, "mix", "mixes")].join(" · ")}</small>
+                  <span className="card-body">
+                    <CardTitle title={project.name} count={plural(project.photos.length, "photo")} />
+                    <CardLines empty="No recipes or mixes yet" lines={lines} />
+                    <CardFooter text={project.notes || [plural(recipes.length, "recipe"), plural(mixes.length, "mix", "mixes")].join(" · ")} date={project.createdAt} />
                   </span>
                 </Link>
               );

@@ -230,9 +230,9 @@ test("paints can be added from the mixes and by hand", async () => {
   await dialog.getByRole("button", { name: "Add paint" }).click();
   await expect(dialog).toBeHidden();
   // My paints opens on one card per brand.
-  await expect(page.locator(".brand-card")).toHaveText([/Citadels*1 paint/, /The Army Painters*1 paint · 1 on the wishlist/]);
+  await expect(page.locator(".brand-card")).toHaveText([/Citadels*1 paints*On the shelfs*1/, /The Army Painters*1 paint.*Wishlists*1/]);
   // Each card shows its brand's logo, over its colours.
-  await expect(page.locator(".brand-card", { hasText: "Citadel" }).locator(".project-cover .brand-logo img")).toHaveAttribute("src", "/brands/citadel.png");
+  await expect(page.locator(".brand-card", { hasText: "Citadel" }).locator(".card-media .brand-logo img")).toHaveAttribute("src", "/brands/citadel.png");
   await expect(page.locator(".brand-card", { hasText: "The Army Painter" }).locator(".brand-logo img")).toHaveAttribute("src", "/brands/the-army-painter.png");
   await openBrand("The Army Painter");
   await expect(page.locator(".paint-card", { hasText: "Kraken Ink" })).toBeVisible();
@@ -517,12 +517,17 @@ test("a recipe is built from mixes and single paints", async () => {
   await dialog.getByRole("button", { name: /Save recipe/ }).click();
   await expect(dialog).toBeHidden();
 
-  const recipe = page.locator(".recipe-card", { hasText: "Blue power armour" });
+  // The card shows the steps in order; opening it shows each one in full.
+  await expect(page.locator(".recipe-card", { hasText: "Blue power armour" }).locator(".card-line-meta")).toHaveText(["Base", "Shade", "Edge highlight"]);
+  await page.getByRole("button", { name: "View Blue power armour" }).click();
+  const recipe = page.getByRole("dialog", { name: /Blue power armour/ });
   // The fourth step had no colour, so it was left out.
   await expect(recipe.locator(".recipe-step")).toHaveCount(3);
   await expect(recipe.locator(".step-role")).toHaveText(["Base", "Shade", "Edge highlight"]);
   await expect(recipe.locator(".recipe-step").nth(1)).toContainText("Recesses only");
   await expect(recipe.locator(".recipe-step").nth(1).locator(".missing-paint")).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await expect(recipe).toBeHidden();
 });
 
 test("steps can be reordered, and the recipe search finds paints", async () => {
@@ -531,7 +536,7 @@ test("steps can be reordered, and the recipe search finds paints", async () => {
   await dialog.getByRole("button", { name: "Move step 2 up" }).click();
   await dialog.getByRole("button", { name: /Save changes/ }).click();
   await expect(dialog).toBeHidden();
-  await expect(page.locator(".recipe-card .step-role")).toHaveText(["Shade", "Base", "Edge highlight"]);
+  await expect(page.locator(".recipe-card .card-line-meta")).toHaveText(["Shade", "Base", "Edge highlight"]);
   await page.getByLabel("Search recipes").fill("icy edge");
   await expect(page.locator(".recipe-card")).toHaveCount(1);
   await page.getByLabel("Search recipes").fill("nothing like this");
@@ -540,7 +545,8 @@ test("steps can be reordered, and the recipe search finds paints", async () => {
 });
 
 test("a recipe step's mix opens its details, which list where it's used", async () => {
-  await page.locator(".recipe-card").getByRole("button", { name: "Ultramarine armour" }).click();
+  await page.getByRole("button", { name: "View Blue power armour" }).click();
+  await page.getByRole("dialog", { name: /Blue power armour/ }).getByRole("button", { name: "Ultramarine armour" }).click();
   const details = page.getByRole("dialog", { name: /Ultramarine armour/ });
   await expect(details.getByRole("list").last()).toContainText("Blue power armour");
   await page.keyboard.press("Escape");
@@ -683,7 +689,7 @@ test("deleting a mix used by a recipe leaves a marked gap", async () => {
   await page.getByRole("link", { name: "Mixes" }).click();
   await card("Icy edge highlight").getByRole("button", { name: "Delete Icy edge highlight" }).click();
   await page.getByRole("link", { name: "Recipes" }).click();
-  await expect(page.locator(".recipe-step").nth(2)).toContainText("A mix that was deleted");
+  await expect(page.locator(".recipe-card .card-line").nth(2)).toContainText("A mix that was deleted");
   await finishDelete(page, "“Icy edge highlight” deleted.");
 });
 

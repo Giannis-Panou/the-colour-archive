@@ -2,6 +2,7 @@ import { Folder, LoaderCircle, Plus } from "lucide-react";
 import { useMemo } from "react";
 import { Link } from "react-router";
 import type { Collection, Mix } from "../types";
+import { CardFooter, CardLines, CardTitle } from "../components/Card";
 import { PageBanners, PageHeading } from "../components/PageHeading";
 import { plural } from "../lib/validation";
 
@@ -37,21 +38,26 @@ export function CollectionsPage({ collections, mixes, loading, errors, notice, o
         {loading ? (
           <div className="archive-loading" role="status"><LoaderCircle size={22} className="spin" /><span>Loading your collections…</span></div>
         ) : collections.length > 0 ? (
-          <div className="project-grid">
+          <div className="card-grid">
             {collections.map((collection) => {
               const inside = collection.mixIds.flatMap((id) => mixesById.get(id) ?? []);
+              const paints = new Set(inside.flatMap((mix) => mix.paints.map((paint) => `${paint.brand}|${paint.name}`.toLowerCase()))).size;
               return (
-                <Link className="project-card collection-card" to={`/collections/${collection.id}`} key={collection.id}>
-                  <span className="project-cover">
+                <Link className="archive-card collection-card" to={`/collections/${collection.id}`} key={collection.id}>
+                  <span className="card-media">
                     {inside.length ? (
                       <span className="project-colors" aria-hidden="true">
                         {inside.slice(0, 8).map((mix) => <i key={mix.id} style={{ backgroundColor: mix.color }} />)}
                       </span>
                     ) : <Folder size={26} />}
                   </span>
-                  <span className="project-card-body">
-                    <strong>{collection.name}</strong>
-                    <small>{plural(inside.length, "mix", "mixes")}</small>
+                  <span className="card-body">
+                    <CardTitle title={collection.name} count={plural(inside.length, "mix", "mixes")} />
+                    <CardLines
+                      empty="No mixes yet"
+                      lines={inside.map((mix) => ({ key: mix.id, swatch: mix.color, name: mix.name, meta: mix.paints[0]?.brand, value: plural(mix.paints.length, "paint") }))}
+                    />
+                    <CardFooter text={plural(paints, "paint")} date={collection.createdAt} />
                   </span>
                 </Link>
               );
