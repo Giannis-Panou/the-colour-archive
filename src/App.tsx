@@ -68,10 +68,9 @@ export default function App() {
   const theme = useTheme();
   const signedIn = Boolean(auth.user);
   useScrollMemory();
-  const appShell = useRef<HTMLDivElement>(null);
   const pageContent = useRef<HTMLElement>(null);
   const pageBar = useRef<HTMLDivElement>(null);
-  usePageTransition({ shell: appShell, content: pageContent, bar: pageBar });
+  usePageTransition({ content: pageContent, bar: pageBar });
 
   const [dialog, setDialog] = useState<Dialog>(null);
   const closeDialog = useCallback(() => setDialog(null), []);
@@ -213,7 +212,7 @@ export default function App() {
   const closeUnlessBusy = () => { if (!busy) closeDialog(); };
 
   return (
-    <div className="app-shell" ref={appShell}>
+    <div className="app-shell">
       <Sidebar shoppingCount={shoppingCount} />
 
       <main className="main-content" id="archive">
