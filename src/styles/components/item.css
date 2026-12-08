@@ -1,0 +1,76 @@
+/* One mix, recipe or paint on its own page (components/ItemView.tsx). The colour sits beside the
+   details from desktops up and stays in view while they scroll; on phones and tablets it sits above. */
+
+.item-layout { display: grid; gap: 24px; }
+
+.item-sections { display: grid; gap: 30px; align-content: start; min-width: 0; }
+
+.item-section .section-title-row { margin-bottom: 8px; }
+
+/* ---------- The colour, photo or recipe stripes ---------- */
+.item-band { position: relative; overflow: hidden; height: clamp(160px, 30vh, 240px); border: 1px solid var(--line); border-radius: 4px; }
+
+.item-band .color-code { bottom: 12px; left: 12px; font-size: 12px; }
+
+.item-band .image-color-toggle { top: 12px; left: 12px; }
+
+.paint-band.unknown { background: var(--unknown-swatch); }
+
+/* A paint's colour is shown flat, without the sheen a mix swatch has. */
+.paint-band::before { display: none; }
+
+/* ---------- Facts and actions ---------- */
+.item-hex { color: var(--ink-2); font-family: var(--mono); }
+
+.item-actions { flex-wrap: wrap; }
+
+.item-actions .status-select { height: var(--control-h); margin-left: 0; }
+
+.item-view .swatch-source { margin: 0; }
+
+/* ---------- Sections ---------- */
+.item-notes { max-width: 68ch; margin: 0; color: var(--ink-2); font-size: 14px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* A mix's paints: the card's paint list, a size up. */
+.item-paints .mix-card-title-row { display: none; }
+
+.item-paints .paint-list { gap: 0; }
+
+.item-paints .paint-line { min-height: var(--control-h); padding: 8px 0; border-top: 1px dashed var(--line); font-size: 14px; }
+
+.item-paints .paint-line:first-child { border-top: 0; }
+
+.item-paints .paint-brand { font-size: 12px; }
+
+.item-paints .paint-line strong { font-size: 13px; }
+
+.item-view .recipe-steps { margin-top: 0; }
+
+/* The mixes or recipes that use a paint, one per row. */
+.item-rows { display: grid; margin: 0; padding: 0; list-style: none; }
+
+.item-row {
+  width: 100%; min-height: var(--control-h); padding: 6px 0; display: flex; align-items: center; gap: 10px;
+  border: 0; border-top: 1px dashed var(--line); background: none; color: var(--ink-2); font: inherit; text-align: left; cursor: pointer;
+}
+
+.item-rows li:first-child .item-row { border-top: 0; }
+
+.item-row strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 600; }
+
+.item-row small { margin-left: auto; flex: none; max-width: 55%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-size: 12px; }
+
+.item-row > svg { flex: none; color: var(--muted); }
+
+.item-row:hover strong { color: var(--green); }
+
+.item-credit { max-width: none; margin: 0; }
+
+/* The back link is a button when it returns to the previous page. */
+button.back-link { padding: 0; border: 0; background: none; font-family: inherit; cursor: pointer; }
+
+@media (min-width: 900px) {
+  .item-layout { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 36px; align-items: start; }
+  .item-media { position: sticky; top: 92px; }
+  .item-band { height: auto; aspect-ratio: 4 / 3; }
+}

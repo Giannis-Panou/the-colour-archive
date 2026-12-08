@@ -9,6 +9,9 @@ export function useSectionTitle(archive: Archive, signedIn: boolean): { sectionT
   const location = useLocation();
   const collectionMatch = useMatch("/collections/:collectionId");
   const projectMatch = useMatch("/projects/:projectId");
+  const mixMatch = useMatch("/mixes/:mixId");
+  const recipeMatch = useMatch("/recipes/:recipeId");
+  const onPaint = Boolean(useMatch("/paints/paint"));
   const onProfile = Boolean(useMatch("/profile"));
   const onMixes = Boolean(useMatch("/mixes"));
   const onCollections = Boolean(useMatch("/collections"));
@@ -22,17 +25,23 @@ export function useSectionTitle(archive: Archive, signedIn: boolean): { sectionT
   // The brand open on My paints (/paints?brand=Citadel).
   const paintsBrand = onPaints ? new URLSearchParams(location.search).get("brand") : null;
   const openProject = archive.projects.find((project) => project.id === projectMatch?.params.projectId);
+  const openMix = archive.mixes.find((mix) => mix.id === mixMatch?.params.mixId);
+  const openRecipe = archive.recipes.find((recipe) => recipe.id === recipeMatch?.params.recipeId);
+  const paintName = onPaint ? new URLSearchParams(location.search).get("name") : null;
 
   const sectionTitle = onProfile && signedIn ? "Profile"
     : selectedCollection?.name
     ?? (onMixes ? "Mixes"
       : onCollections ? "Collections"
-        : onRecipes ? "Recipes"
-          : onProjects ? "Projects"
-            : projectMatch ? openProject?.name ?? "Project"
-              : onPaints ? (paintsBrand ? `My paints · ${paintsBrand}` : "My paints")
-                : onShopping ? "Shopping list"
-                  : null);
+      : onRecipes ? "Recipes"
+      : onProjects ? "Projects"
+      : projectMatch ? openProject?.name ?? "Project"
+      : mixMatch ? openMix?.name ?? "Mix"
+      : recipeMatch ? openRecipe?.name ?? "Recipe"
+      : onPaint ? paintName || "Paint"
+      : onPaints ? (paintsBrand ? `My paints · ${paintsBrand}` : "My paints")
+      : onShopping ? "Shopping list"
+      : null);
 
   return { sectionTitle, onProfile, collectionId, selectedCollection };
 }

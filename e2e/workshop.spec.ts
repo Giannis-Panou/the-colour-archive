@@ -36,10 +36,19 @@ async function openBrand(brand: string) {
   await expect(page).toHaveURL((url) => url.pathname === "/paints" && url.searchParams.get("brand") === brand);
 }
 
-/** Paints are cards: their status, edit and remove live in the profile a card opens. */
+/** A mix, recipe or paint shown on its own page, found by its title. */
+const itemPage = (name: string | RegExp) => page.locator(".item-view", { has: page.getByRole("heading", { level: 1, name }) });
+/** Leaves an item's page the way it was opened. */
+async function goBack() {
+  await page.getByRole("button", { name: "Back", exact: true }).click();
+  await expect(page.locator(".item-view")).toHaveCount(0);
+}
+
+/** Paints are cards: their status, edit and remove live on the page a card opens. */
 async function paintProfile(name: string) {
   await page.getByRole("button", { name: `View paint ${name}`, exact: true }).click();
-  return page.getByRole("dialog", { name: new RegExp(name) });
+  await expect(page).toHaveURL(/\/paints\/paint\?/);
+  return itemPage(new RegExp(name));
 }
 async function editPaint(name: string) {
   await (await paintProfile(name)).getByRole("button", { name: /Edit paint/ }).click();
@@ -47,18 +56,17 @@ async function editPaint(name: string) {
 async function removePaint(name: string) {
   await (await paintProfile(name)).getByRole("button", { name: `Remove ${name}` }).click();
 }
-/** Saving the paint form returns to the paint's profile, which is then closed. */
+/** Saving the paint form returns to the paint's page, which is then left. */
 async function saveAndCloseProfile(form: Locator) {
   await form.getByRole("button", { name: "Save paint" }).click();
-  await expect(page.locator(".paint-detail")).toBeVisible();
-  await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page.locator(".item-view")).toBeVisible();
+  await goBack();
 }
 async function setPaintStatus(name: string, label: string) {
   const profile = await paintProfile(name);
   await profile.getByLabel(`Status of ${name}`).selectOption({ label });
-  await page.keyboard.press("Escape");
-  await expect(profile).toHaveCount(0);
+  await goBack();
 }
 
 // ---------- Favourites, filters and sorting ----------
@@ -140,29 +148,27 @@ test("a reference photo can be sampled to match, and a result opens the mix", as
   await dialog.getByRole("button", { name: "Remove photo" }).click();
   await expect(canvas).toHaveCount(0);
   await expect(first).toContainText("Ultramarine armour");
-  // A result opens the mix's details on top; closing them goes back to the matches.
+  // A result opens the mix's page, in place of the matches.
   await first.getByRole("button").click();
-  await expect(page.getByRole("heading", { name: /Ultramarine armour/, level: 2 })).toBeVisible();
-  await expect(page.getByRole("heading", { name: /Edit colour mix/ })).toHaveCount(0);
-  await page.keyboard.press("Escape");
-  await expect(page.getByRole("heading", { name: /Match a colour/ })).toBeVisible();
-  await expect(first).toContainText("Ultramarine armour");
-  await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(itemPage(/Ultramarine armour/)).toBeVisible();
+  await expect(page).toHaveURL(/\/mixes\/[^/]+$/);
+  await goBack();
+  await expect(page).toHaveURL(/\/mixes$/);
 });
 
 // ---------- Mix details ----------
 
-test("clicking a mix card opens its details, not the edit form", async () => {
+test("clicking a mix card opens its page, not the edit form", async () => {
   await card("Weathered bronze").locator(".paint-line").first().click();
-  const details = page.getByRole("dialog", { name: /Weathered bronze/ });
+  const details = itemPage(/Weathered bronze/);
   await expect(details).toBeVisible();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(details).toContainText("#6F5A32");
   await expect(details.locator(".paint-line")).toHaveCount(2);
   await expect(details).toContainText("Horn tips and armour trim.");
-  await expect(page.getByRole("heading", { name: /Edit colour mix/ })).toHaveCount(0);
-  await page.keyboard.press("Escape");
-  await expect(details).toBeHidden();
+  await expect(page.locator(".breadcrumb")).toContainText("Weathered bronze");
+  await goBack();
   // The card's own buttons still do their own thing.
   await page.getByRole("button", { name: "Edit Weathered bronze" }).click();
   await expect(page.getByRole("heading", { name: /Edit colour mix/ })).toBeVisible();
@@ -177,31 +183,35 @@ test("the summary shows the latest colours as blocks that open each mix, with no
   const blocks = summary.locator(".palette-strip button");
   await expect(blocks).toHaveCount(6);
   await blocks.first().click();
-  await expect(page.getByRole("dialog", { name: new RegExp(newest[0].name) })).toBeVisible();
-  await page.keyboard.press("Escape");
+  await expect(itemPage(new RegExp(newest[0].name))).toBeVisible();
+  await goBack();
 });
 
-test("the details open from the keyboard and return focus to the card", async () => {
+test("a mix's page opens from the keyboard, and Back returns to the list", async () => {
   const open = card("Weathered bronze").getByRole("button", { name: "View Weathered bronze" });
   await open.focus();
   await page.keyboard.press("Enter");
-  await expect(page.getByRole("dialog", { name: /Weathered bronze/ })).toBeVisible();
-  await page.keyboard.press("Escape");
-  await expect(open).toBeFocused();
+  await expect(itemPage(/Weathered bronze/)).toBeVisible();
+  await goBack();
+  await expect(page).toHaveURL(/\/mixes$/);
+  await expect(card("Weathered bronze")).toBeVisible();
 });
 
-test("the details can star a mix and lead on to editing it", async () => {
+test("a mix's page can star the mix and lead on to editing it", async () => {
   await card("Weathered bronze").getByRole("button", { name: "View Weathered bronze" }).click();
-  const details = page.getByRole("dialog", { name: /Weathered bronze/ });
-  await details.getByRole("button", { name: "Add to favourites" }).click();
-  await expect(details.getByRole("button", { name: "Remove from favourites" })).toHaveAttribute("aria-pressed", "true");
+  const details = itemPage(/Weathered bronze/);
+  const star = details.getByRole("button", { name: "Favourite" });
+  await star.click();
+  await expect(star).toHaveAttribute("aria-pressed", "true");
   await expect(details).toContainText("★ FAVOURITE");
-  await details.getByRole("button", { name: "Remove from favourites" }).click();
+  await star.click();
+  await expect(star).toHaveAttribute("aria-pressed", "false");
   await details.getByRole("button", { name: /Edit mix/ }).click();
   await expect(page.getByRole("heading", { name: /Edit colour mix/ })).toBeVisible();
   await expect(page.getByPlaceholder("e.g. Stormy midnight blue")).toHaveValue("Weathered bronze");
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toHaveCount(0);
+  await goBack();
 });
 
 // ---------- My paints and the shopping list ----------
@@ -314,8 +324,8 @@ test("a range typed under Other is saved, and the brand's page groups the paint 
   await expect(page.locator(".paint-group", { hasText: "The Darkness" }).locator("h3")).toHaveText(/John Blanche Masterclass\s*1/);
   // Editing keeps the range, and its profile shows it.
   await page.getByRole("button", { name: "View paint The Darkness" }).click();
-  await expect(page.getByRole("dialog", { name: /The Darkness/ })).toContainText("THE ARMY PAINTER · JOHN BLANCHE MASTERCLASS");
-  await page.keyboard.press("Escape");
+  await expect(itemPage(/The Darkness/)).toContainText("THE ARMY PAINTER · JOHN BLANCHE MASTERCLASS");
+  await goBack();
   // The new range is offered again for the next Army Painter paint, under Your ranges.
   await page.getByRole("button", { name: /Add paint/ }).first().click();
   const next = page.getByRole("dialog");
@@ -351,6 +361,7 @@ test("a range typed under Other is saved, and the brand's page groups the paint 
   await expect(form.getByLabel("Range", { exact: true }).locator("optgroup[label=\"Your ranges\"]")).toHaveCount(0);
   await page.keyboard.press("Escape");
   expect((await darkness()).range).toBe("");
+  await goBack();
   // Remove it again so the later tests see My paints as before.
   await removePaint("The Darkness");
   await expect(page.getByRole("button", { name: "View paint The Darkness" })).toHaveCount(0);
@@ -435,11 +446,12 @@ test("Bought takes a paint off the list and Copy list copies it as text", async 
   expect(text).not.toContain("Kraken Ink");
 });
 
-test("a paint's profile shows its colour and every mix that uses it, and leads on to them", async () => {
+test("a paint's page shows its colour and every mix that uses it, and leads on to them", async () => {
   await openBrand("Citadel");
-  // A click on the card opens the profile.
+  // A click on the card opens the paint's page.
   await page.locator(".paint-groups .paint-card", { hasText: "Nuln Oil" }).click();
-  const profile = page.getByRole("dialog", { name: /Nuln Oil/ });
+  const profile = itemPage(/Nuln Oil/);
+  await expect(page).toHaveURL((url) => url.pathname === "/paints/paint" && url.searchParams.get("name") === "Nuln Oil");
   await expect(profile).toContainText("Running low");
   await expect(profile.getByRole("button", { name: "View mix Weathered bronze" })).toBeVisible();
   await expect(profile.getByRole("button", { name: "View mix Gunmetal" })).toBeVisible();
@@ -451,10 +463,10 @@ test("a paint's profile shows its colour and every mix that uses it, and leads o
 
   // From the paint to a mix, and from the mix's recipe to another paint.
   await profile.getByRole("button", { name: "View mix Gunmetal" }).click();
-  const mixDetails = page.getByRole("dialog", { name: /Gunmetal/ });
+  const mixDetails = itemPage(/Gunmetal/);
   await expect(mixDetails).toBeVisible();
   await mixDetails.getByRole("button", { name: "View paint Leadbelcher" }).click();
-  const leadbelcher = page.getByRole("dialog", { name: /Leadbelcher/ });
+  const leadbelcher = itemPage(/Leadbelcher/);
   await expect(leadbelcher).toContainText("Not on your shelf");
   // The colour comes from the built-in list, since it isn't on My paints.
   await expect(leadbelcher).toContainText("#969696");
@@ -462,8 +474,12 @@ test("a paint's profile shows its colour and every mix that uses it, and leads o
   await leadbelcher.getByRole("button", { name: /I own it/ }).click();
   await expect(page.getByText("Leadbelcher added to My paints.")).toBeVisible();
   await expect(leadbelcher).toContainText("On the shelf");
-  await page.keyboard.press("Escape");
-  await expect(page.getByRole("dialog")).toHaveCount(0);
+  // Back retraces the steps: the mix, then the first paint.
+  await page.getByRole("button", { name: "Back", exact: true }).click();
+  await expect(itemPage(/Gunmetal/)).toBeVisible();
+  await page.getByRole("button", { name: "Back", exact: true }).click();
+  await expect(itemPage(/Nuln Oil/)).toBeVisible();
+  await goBack();
   await openBrand("Citadel");
   await expect(page.locator(".paint-groups .paint-card", { hasText: "Leadbelcher" })).toBeVisible();
   // Put My paints back as the later tests expect it.
@@ -517,17 +533,18 @@ test("a recipe is built from mixes and single paints", async () => {
   await dialog.getByRole("button", { name: /Save recipe/ }).click();
   await expect(dialog).toBeHidden();
 
-  // The card shows the steps in order; opening it shows each one in full.
+  // The card shows the steps in order; its page shows each one in full.
   await expect(page.locator(".recipe-card", { hasText: "Blue power armour" }).locator(".card-line-meta")).toHaveText(["Base", "Shade", "Edge highlight"]);
   await page.getByRole("button", { name: "View Blue power armour" }).click();
-  const recipe = page.getByRole("dialog", { name: /Blue power armour/ });
+  await expect(page).toHaveURL(/\/recipes\/[^/]+$/);
+  const recipe = itemPage(/Blue power armour/);
   // The fourth step had no colour, so it was left out.
   await expect(recipe.locator(".recipe-step")).toHaveCount(3);
   await expect(recipe.locator(".step-role")).toHaveText(["Base", "Shade", "Edge highlight"]);
   await expect(recipe.locator(".recipe-step").nth(1)).toContainText("Recesses only");
   await expect(recipe.locator(".recipe-step").nth(1).locator(".missing-paint")).toHaveCount(0);
-  await page.keyboard.press("Escape");
-  await expect(recipe).toBeHidden();
+  await goBack();
+  await expect(page).toHaveURL(/\/recipes$/);
 });
 
 test("steps can be reordered, and the recipe search finds paints", async () => {
@@ -544,12 +561,14 @@ test("steps can be reordered, and the recipe search finds paints", async () => {
   await page.getByRole("button", { name: "Clear search" }).first().click();
 });
 
-test("a recipe step's mix opens its details, which list where it's used", async () => {
+test("a recipe step's mix opens its page, which lists where it's used", async () => {
   await page.getByRole("button", { name: "View Blue power armour" }).click();
-  await page.getByRole("dialog", { name: /Blue power armour/ }).getByRole("button", { name: "Ultramarine armour" }).click();
-  const details = page.getByRole("dialog", { name: /Ultramarine armour/ });
+  await itemPage(/Blue power armour/).getByRole("button", { name: "Ultramarine armour" }).click();
+  const details = itemPage(/Ultramarine armour/);
   await expect(details.getByRole("list").last()).toContainText("Blue power armour");
-  await page.keyboard.press("Escape");
+  // Used in leads back to the recipe's page.
+  await details.getByRole("link", { name: /Blue power armour/ }).click();
+  await expect(itemPage(/Blue power armour/)).toBeVisible();
 });
 
 // ---------- Projects ----------
@@ -568,8 +587,9 @@ test("a project links recipes and mixes and keeps progress photos", async () => 
   await expect(page.locator(".recipe-card")).toContainText("Blue power armour");
   await expect(page.locator(".mix-chips")).toContainText("Gunmetal");
   await page.getByRole("button", { name: "View Gunmetal" }).click();
-  await expect(page.getByRole("dialog", { name: /Gunmetal/ }).getByRole("link", { name: /Blue company/ })).toBeVisible();
-  await page.keyboard.press("Escape");
+  await expect(itemPage(/Gunmetal/).getByRole("link", { name: /Blue company/ })).toBeVisible();
+  await goBack();
+  await expect(page.locator("h1")).toContainText("Blue company");
 
   await page.locator('.progress-section input[type="file"]').setInputFiles(TWO_TONE);
   const photo = page.getByRole("dialog");
@@ -901,10 +921,11 @@ test("each paint is a colour circle with its name inside, no card behind it, and
   await expect(nulnDot).toHaveCSS("background-color", statusColors.want);
   await setPaintStatus("Nuln Oil", "On the shelf");
   await expect(nulnDot).toHaveCSS("background-color", statusColors.have);
-  // Pressing a card opens the paint's profile.
+  // Pressing a card opens the paint's page.
   await cards.first().click();
-  await expect(page.locator(".paint-detail")).toBeVisible();
-  await page.keyboard.press("Escape");
+  await expect(page).toHaveURL(/\/paints\/paint\?/);
+  await expect(page.locator(".item-view")).toBeVisible();
+  await goBack();
 });
 
 // ---------- Phones ----------

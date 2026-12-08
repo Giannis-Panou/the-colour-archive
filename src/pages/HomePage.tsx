@@ -6,6 +6,7 @@ import type { ArchiveApi } from "../hooks/useArchive";
 import { isArchiveEmpty } from "../lib/archive";
 import { paintsInUse, shoppingList, type PaintShelf } from "../lib/paints";
 import { mixLastUsed, projectLastUsed, recipeLastUsed, useRecentUse, type RecentUse } from "../lib/recent";
+import { recipePath } from "../lib/paths";
 import { projectCover } from "../lib/projects";
 import { PageBanners, PageHeading } from "../components/PageHeading";
 
@@ -195,7 +196,7 @@ function Dashboard({ archive, shelf, recent, errors, notice, onViewMix, onNewMix
             <ul className="home-recipes">
               {recentRecipes.map((recipe) => (
                 <li key={recipe.id}>
-                  <Link to={`/recipes?recipe=${recipe.id}`} className="home-recipe">
+                  <Link to={recipePath(recipe.id)} className="home-recipe">
                     <span className="home-item-copy"><strong>{recipe.name}</strong><small>{plural(recipe.steps.length, "step", "steps")}</small></span>
                     <StepStrip colors={stepColors(recipe)} />
                   </Link>
@@ -327,7 +328,7 @@ function ContinueTile({ entry, alsoRecent, stepColors, usedIn, onViewMix }: {
     kind = "RECIPE";
     cover = <StepStrip colors={stepColors(recipe)} />;
     meta = [plural(recipe.steps.length, "step", "steps"), projects.length ? `used in ${projects.map((project) => project.name).join(", ")}` : ""].filter(Boolean).join(" · ");
-    action = <Link className="primary-button" to={`/recipes?recipe=${recipe.id}`}>Open recipe <ArrowRight size={16} /></Link>;
+    action = <Link className="primary-button" to={recipePath(recipe.id)}>Open recipe <ArrowRight size={16} /></Link>;
   } else {
     const mix = entry.item;
     kind = "MIX";
@@ -354,7 +355,7 @@ function ContinueTile({ entry, alsoRecent, stepColors, usedIn, onViewMix }: {
                   {other.kind === "mix" ? (
                     <button className="also-chip" onClick={() => onViewMix(other.item)}><span className="also-swatch" style={{ backgroundColor: other.item.color }} />{other.item.name}</button>
                   ) : (
-                    <Link className="also-chip" to={other.kind === "project" ? `/projects/${other.item.id}` : `/recipes?recipe=${other.item.id}`}>
+                    <Link className="also-chip" to={other.kind === "project" ? `/projects/${other.item.id}` : recipePath(other.item.id)}>
                       {other.kind === "project" ? <Camera size={13} /> : <BookOpen size={13} />}{other.item.name}
                     </Link>
                   )}

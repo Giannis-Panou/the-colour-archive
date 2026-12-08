@@ -84,8 +84,7 @@
 
 /* Buttons with text */
 .primary-button, .sort-button, .cancel-button, .save-button, .backup-button, .account-button,
-.confirm-actions button, .collection-delete-dialog .confirm-actions button, .paint-row-actions.wide .sort-button,
-.mix-detail-footer .cancel-button, .mix-detail-footer .save-button {
+.confirm-actions button, .collection-delete-dialog .confirm-actions button, .paint-row-actions.wide .sort-button {
   height: var(--control-h); min-height: var(--control-h); border-radius: var(--radius);
 }
 
@@ -152,10 +151,6 @@
 
 .paint-row:hover .paint-open, .paint-open:focus-visible { color: var(--green); text-decoration: underline; text-underline-offset: 3px; }
 
-.paint-detail-image.unknown { background: var(--unknown-swatch); }
-
-.paint-detail-image::before { display: none; }
-
 .paint-status-tag { padding: 2px 7px; border-radius: 4px; background: var(--chip); color: var(--muted); font: 10px var(--mono); letter-spacing: .4px; text-transform: uppercase; }
 
 .paint-status-tag.status-have { background: var(--green-light); color: var(--green); }
@@ -163,29 +158,6 @@
 .paint-status-tag.status-low { background: var(--accent-light); color: var(--accent-text); }
 
 .paint-status-tag.status-none { background: var(--danger-light); color: var(--danger-text); }
-
-.paint-detail-list { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
-
-.paint-detail-row {
-  width: 100%; min-height: var(--control-h); padding: 6px 0; display: flex; align-items: center; gap: 10px;
-  border: 0; border-top: 1px dashed var(--line); background: none; color: var(--ink-2); font: inherit; text-align: left; cursor: pointer;
-}
-
-.paint-detail-list li:first-child .paint-detail-row { border-top: 0; }
-
-.paint-detail-row strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; font-weight: 600; }
-
-.paint-detail-row small { margin-left: auto; flex: none; max-width: 55%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-size: 11px; }
-
-.paint-detail-row > svg { flex: none; color: var(--muted); }
-
-.paint-detail-row:hover strong { color: var(--green); }
-
-.paint-detail-empty { margin-top: 16px; }
-
-.paint-detail-credit { margin: 18px 0 0; max-width: none; }
-
-.paint-detail .mix-detail-footer .status-select { height: var(--control-h); margin-left: 0; }
 
 /* ---------- My paints: one card per brand ---------- */
 

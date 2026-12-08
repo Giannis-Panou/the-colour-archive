@@ -5,8 +5,6 @@
 
 .paint-row-actions > .edit-button, .paint-row-actions > .delete-button { background: var(--chip); }
 
-.recipe-notes { margin: 8px 0 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
-
 .recipe-steps { display: grid; margin: 12px 0 0; padding: 0; list-style: none; }
 
 .recipe-step { display: grid; grid-template-columns: 22px 22px minmax(0, 1fr); align-items: start; gap: 10px; padding: 9px 0; border-top: 1px dashed var(--line); }
@@ -61,9 +59,3 @@
 
 .step-mix-link:hover { color: var(--green); text-decoration-color: currentColor; }
 
-/* ---------- A recipe opened from a link ---------- */
-
-/* ---------- A recipe opened from its card ---------- */
-.recipe-detail-colors { flex: none; height: 96px; }
-
-.recipe-detail .recipe-notes { margin: 0 0 6px; font-size: 13px; }

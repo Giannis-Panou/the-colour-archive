@@ -114,7 +114,7 @@
   :root[data-look="lamplight"] h1 { font-size: 40px; }
 }
 
-:root[data-look="lamplight"] :is(.section-title-row h2, .modal-header h2, .mix-detail-heading h2, .empty-copy h3) { letter-spacing: .4px; }
+:root[data-look="lamplight"] :is(.section-title-row h2, .modal-header h2, .empty-copy h3) { letter-spacing: .4px; }
 
 /* ---------- Home page fit ----------
    Lamplight's wide capitals and Atelier's larger serif made the home page a little taller than

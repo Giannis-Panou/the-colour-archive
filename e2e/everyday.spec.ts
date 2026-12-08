@@ -45,8 +45,9 @@ test("Ctrl+K searches everything and Enter opens the first result", async () => 
   await expect(searchDialog().getByRole("option").first()).toContainText("Mossy stone");
   await page.keyboard.press("Enter");
   await expect(searchDialog()).toHaveCount(0);
-  await expect(page.getByRole("dialog", { name: /Mossy stone/ })).toBeVisible();
-  await page.keyboard.press("Escape");
+  await expect(page).toHaveURL(/\/mixes\/[^/]+$/);
+  await expect(page.locator("h1")).toHaveText(/^Mossy stone/);
+  await page.goBack();
 });
 
 test("search finds paints, recipes, projects and pages, and the arrow keys move through them", async () => {
@@ -63,12 +64,11 @@ test("search finds paints, recipes, projects and pages, and the arrow keys move 
   await expect(options.nth(1)).toHaveAttribute("aria-selected", "true");
   await expect(input).toHaveAttribute("aria-activedescendant", (await options.nth(1).getAttribute("id")) ?? "");
 
-  // A recipe opens the Recipes page with that recipe open.
+  // A recipe opens its own page.
   await searchDialog().getByRole("option", { name: /Red dragon scales.*recipe$/ }).click();
-  await expect(page).toHaveURL(/\/recipes\?recipe=/);
-  await expect(page.getByRole("dialog", { name: /Red dragon scales/ })).toBeVisible();
-  await page.keyboard.press("Escape");
-  await expect(page.getByRole("dialog", { name: /Red dragon scales/ })).toBeHidden();
+  await expect(page).toHaveURL(/\/recipes\/[^/]+$/);
+  await expect(page.locator("h1")).toHaveText(/^Red dragon scales/);
+  await expect(page.getByRole("dialog")).toHaveCount(0);
 
   // The top bar button opens it too; a project opens its page.
   await page.getByRole("button", { name: "Search everything" }).click();
@@ -142,16 +142,18 @@ test("on a touch screen, the mix form offers to take a photo with the camera", a
 
 // ---------- Duplicate ----------
 
-test("a mix can be duplicated from its details, paints and photo included", async () => {
+test("a mix can be duplicated from its page, paints and photo included", async () => {
   await card("Ember glow").getByRole("button", { name: "View Ember glow" }).click();
-  await page.getByRole("dialog", { name: /Ember glow/ }).getByRole("button", { name: "Duplicate" }).click();
+  await page.locator(".item-view").getByRole("button", { name: "Duplicate" }).click();
   const form = page.getByRole("dialog", { name: /A new colour mix/ });
   await expect(form.getByPlaceholder("e.g. Stormy midnight blue")).toHaveValue("Ember glow (copy)");
   const original = await page.evaluate(() => JSON.parse(localStorage.getItem("the-colour-archive-mixes") || "[]").find((mix: { name: string }) => mix.name === "Ember glow"));
   await expect(form.getByLabel("Paint name")).toHaveCount(original.paints.length);
   await form.getByRole("button", { name: "Save mix" }).click();
   await expect(page.getByText("Mix saved to your archive.")).toBeVisible();
-  const copy = await page.evaluate(() => JSON.parse(localStorage.getItem("the-colour-archive-mixes") || "[]").find((mix: { name: string }) => mix.name === "Ember glow (copy)"));
+  // The copy opens on its own page.
+  await expect(page.locator("h1")).toHaveText(/^Ember glow \(copy\)/);
+  const copy =await page.evaluate(() => JSON.parse(localStorage.getItem("the-colour-archive-mixes") || "[]").find((mix: { name: string }) => mix.name === "Ember glow (copy)"));
   expect(copy.id).not.toBe(original.id);
   expect(copy).toMatchObject({ color: original.color, paints: original.paints, image: original.image });
 });
@@ -252,7 +254,8 @@ test("Recently used puts the mixes and paints you used last first, and the sort 
   const favourites = await page.locator(".mix-card.favorite").count();
   await expect(page.locator(".mix-card h3").nth(favourites)).toHaveText("Ember glow (copy)");
   await card("Old parchment").getByRole("button", { name: "View Old parchment" }).click();
-  await page.keyboard.press("Escape");
+  await expect(page.locator("h1")).toHaveText(/^Old parchment/);
+  await page.goBack();
   await expect(page.locator(".mix-card h3").nth(favourites)).toHaveText("Old parchment");
   await page.reload();
   await expect(page.getByLabel("Sort mixes")).toHaveValue("recent");
@@ -262,7 +265,8 @@ test("Recently used puts the mixes and paints you used last first, and the sort 
   await page.locator(".brand-card", { hasText: "Citadel" }).click();
   await page.getByLabel("Sort paints").selectOption({ label: "Recently used" });
   await page.getByRole("button", { name: "View paint Kantor Blue" }).click();
-  await page.keyboard.press("Escape");
+  await expect(page.locator("h1")).toHaveText(/^Kantor Blue/);
+  await page.goBack();
   const group = page.locator(".paint-group", { has: page.getByRole("button", { name: "View paint Kantor Blue" }) });
   await expect(group.locator(".paint-card").first()).toContainText("Kantor Blue");
 });
@@ -279,8 +283,8 @@ test("home has a tile for each part of the archive, and each leads to its page",
   }
   // A colour in the mosaic opens its mix.
   await page.getByRole("list", { name: "Your latest mixes" }).getByRole("button").first().click();
-  await expect(page.getByRole("dialog")).toBeVisible();
-  await page.keyboard.press("Escape");
+  await expect(page).toHaveURL(/\/mixes\/[^/]+$/);
+  await page.goBack();
   // The paints tile goes straight to the shopping list.
   await page.getByRole("link", { name: /Shopping list/ }).click();
   await expect(page).toHaveURL(/\/paints\/shopping$/);
@@ -299,10 +303,10 @@ test("home picks up where you left off: the project or recipe you used last", as
   await expect(current).toContainText("PROJECT");
 
   await nav("Recipes").click();
-  await page.goto("/recipes?recipe=" + await page.evaluate(() => JSON.parse(localStorage.getItem("the-colour-archive-recipes") || "[]").find((recipe: { name: string }) => recipe.name === "Red dragon scales").id));
-  // The link opens the recipe; closing it goes back to the page.
-  await page.getByRole("dialog", { name: /Red dragon scales/ }).waitFor();
-  await page.keyboard.press("Escape");
+  await page.goto("/recipes/" + await page.evaluate(() => JSON.parse(localStorage.getItem("the-colour-archive-recipes") || "[]").find((recipe: { name: string }) => recipe.name === "Red dragon scales").id));
+  // A recipe's address opens its page; opened directly, its back link leads to all recipes.
+  await expect(page.locator("h1")).toHaveText(/^Red dragon scales/);
+  await expect(page.getByRole("link", { name: "All recipes" })).toBeVisible();
   await nav("Home").click();
   await expect(current.getByRole("heading", { name: "Red dragon scales" })).toBeVisible();
   await expect(current.getByRole("link", { name: /Open recipe/ })).toBeVisible();

@@ -105,7 +105,7 @@
   .collection-form-content > * { flex-shrink: 0; }
 }
 
-.family-chip, .status-picker label, .mix-detail-uses a, .mix-chip {
+.family-chip, .status-picker label, .mix-chip {
   height: var(--control-h); min-height: var(--control-h); border-radius: var(--radius);
 }
 

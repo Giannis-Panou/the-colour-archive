@@ -4,7 +4,8 @@ import { Link, Navigate, useNavigate, useParams } from "react-router";
 import type { Mix, Project, ProjectImageKind, ProjectInput, ProjectPhoto } from "../types";
 import type { ArchiveApi } from "../hooks/useArchive";
 import type { NewProjectPhoto } from "../lib/stores/types";
-import type { PaintRef, PaintShelf } from "../lib/paints";
+import type { PaintShelf } from "../lib/paints";
+import { recipePath } from "../lib/paths";
 import { preparePhoto } from "../lib/images";
 import { markProjectUsed } from "../lib/recent";
 import { chosenCover, imagesOf, MAX_PROJECT_PHOTOS, projectCover } from "../lib/projects";
@@ -14,7 +15,7 @@ import { PageBanners, PageHeading } from "../components/PageHeading";
 import { PhotoDialog } from "../components/projects/PhotoDialog";
 import { ProjectForm } from "../components/projects/ProjectForm";
 import { ProjectImages } from "../components/projects/ProjectImages";
-import { RecipeCard, RecipeDetail } from "../components/recipes/RecipeCard";
+import { RecipeCard } from "../components/recipes/RecipeCard";
 
 const dateFormat = new Intl.DateTimeFormat("en", { day: "numeric", month: "short", year: "numeric" });
 const WORD: Record<ProjectImageKind, [string, string]> = { progress: ["photo", "photos"], reference: ["reference image", "reference images"] };
@@ -26,7 +27,6 @@ interface ProjectPageProps {
   notice: string;
   showNotice: (message: string) => void;
   onViewMix: (mix: Mix) => void;
-  onViewPaint: (paint: PaintRef) => void;
 }
 
 type Dialog =
@@ -36,8 +36,7 @@ type Dialog =
   | { type: "viewPhoto"; photo: ProjectPhoto; kind: ProjectImageKind };
 
 /** One project: its progress photos, reference images, recipes and mixes. */
-export function ProjectPage({ archive, shelf, errors, notice, showNotice, onViewMix, onViewPaint }: ProjectPageProps) {
-  const [viewingRecipe, setViewingRecipe] = useState<string | null>(null);
+export function ProjectPage({ archive, shelf, errors, notice, showNotice, onViewMix }: ProjectPageProps) {
   const { projectId } = useParams();
   const navigate = useNavigate();
   const [dialog, setDialog] = useState<Dialog>(null);
@@ -197,7 +196,7 @@ export function ProjectPage({ archive, shelf, errors, notice, showNotice, onView
         </div>
         {recipes.length ? (
           <div className="card-grid">
-            {recipes.map((recipe) => <RecipeCard key={recipe.id} recipe={recipe} mixesById={mixesById} shelf={shelf} onView={(chosen) => setViewingRecipe(chosen.id)} />)}
+            {recipes.map((recipe) => <RecipeCard key={recipe.id} recipe={recipe} mixesById={mixesById} shelf={shelf} onView={(chosen) => navigate(recipePath(chosen.id))} />)}
           </div>
         ) : (
           <p className="section-empty">No recipes linked yet. <button className="text-button" onClick={() => setDialog({ type: "edit" })}>Choose recipes</button></p>
@@ -237,16 +236,6 @@ export function ProjectPage({ archive, shelf, errors, notice, showNotice, onView
           </div>
           <img src={dialog.photo.image} alt={dialog.photo.caption || `${dialog.kind === "progress" ? "Progress photo" : "Reference image"} for ${project.name}`} />
         </Modal>
-      )}
-      {viewingRecipe && recipes.some((recipe) => recipe.id === viewingRecipe) && (
-        <RecipeDetail
-          recipe={recipes.find((recipe) => recipe.id === viewingRecipe)!}
-          mixesById={mixesById}
-          shelf={shelf}
-          onViewMix={onViewMix}
-          onViewPaint={onViewPaint}
-          onClose={() => setViewingRecipe(null)}
-        />
       )}
     </>
   );

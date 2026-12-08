@@ -88,11 +88,11 @@ test.describe("signed in (mocked account)", () => {
     await expect(page.locator(".profile-stats .summary-card strong")).toHaveText(["14", "3", "0", "26"]);
     await expect(page.locator(".breadcrumb")).toContainText("Profile");
     await expect(page.locator(".profile-palette li")).toHaveCount(8);
-    // A latest colour opens that mix's details.
+    // A latest colour opens that mix's page.
     const newest = [...sample.mixes].sort((x, y) => y.createdAt.localeCompare(x.createdAt))[0];
     await page.getByRole("button", { name: `View ${newest.name}` }).click();
-    await expect(page.getByRole("dialog", { name: new RegExp(newest.name) })).toContainText(newest.color.toUpperCase());
-    await page.keyboard.press("Escape");
+    await expect(page.locator(".item-view")).toContainText(newest.color.toUpperCase());
+    await page.goBack();
     await expect(page.getByText("giannis@example.com").first()).toBeVisible();
   });
 

@@ -1,14 +1,13 @@
 import { BookOpen, LoaderCircle, Plus, Search, X } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
-import { useSearchParams } from "react-router";
-import type { Mix, Recipe, RecipeInput } from "../types";
+import { useMemo } from "react";
+import { useNavigate } from "react-router";
 import type { ArchiveApi } from "../hooks/useArchive";
 import { isString, usePageState } from "../hooks/usePageState";
-import { markRecipeUsed } from "../lib/recent";
-import type { PaintRef, PaintShelf } from "../lib/paints";
+import { useRecipeForm } from "../hooks/useRecipeForm";
+import type { PaintShelf } from "../lib/paints";
+import { recipePath } from "../lib/paths";
 import { PageBanners, PageHeading } from "../components/PageHeading";
-import { RecipeCard, RecipeDetail } from "../components/recipes/RecipeCard";
-import { RecipeForm } from "../components/recipes/RecipeForm";
+import { RecipeCard } from "../components/recipes/RecipeCard";
 
 interface RecipesPageProps {
   archive: ArchiveApi;
@@ -16,26 +15,13 @@ interface RecipesPageProps {
   errors: string[];
   notice: string;
   showNotice: (message: string) => void;
-  onViewMix: (mix: Mix) => void;
-  onViewPaint: (paint: PaintRef) => void;
 }
 
 /** Paint schemes: ordered steps from primer to varnish, each using a mix or a single paint. */
-export function RecipesPage({ archive, shelf, errors, notice, showNotice, onViewMix, onViewPaint }: RecipesPageProps) {
-  const [editing, setEditing] = useState<{ recipe: Recipe | null; initial?: RecipeInput } | null>(null);
+export function RecipesPage({ archive, shelf, errors, notice, showNotice }: RecipesPageProps) {
+  const navigate = useNavigate();
   const [query, setQuery] = usePageState("recipes:query", "", isString);
-  const [viewing, setViewing] = useState<string | null>(null);
-  // A link to one recipe (/recipes?recipe=<id>), from a mix's details or the search, opens it.
-  const [searchParams, setSearchParams] = useSearchParams();
-  const linked = searchParams.get("recipe");
-  const linkedExists = archive.recipes.some((recipe) => recipe.id === linked);
-  const shown = viewing ?? (linkedExists ? linked : null);
-  useEffect(() => { if (shown) markRecipeUsed(shown); }, [shown]);
-  const viewed = archive.recipes.find((recipe) => recipe.id === shown);
-  function closeRecipe() {
-    setViewing(null);
-    if (linked) setSearchParams({}, { replace: true });
-  }
+  const { openForm, duplicate, remove, form } = useRecipeForm(archive, showNotice);
   const mixesById = useMemo(() => new Map(archive.mixes.map((mix) => [mix.id, mix])), [archive.mixes]);
 
   const visible = useMemo(() => {
@@ -46,28 +32,6 @@ export function RecipesPage({ archive, shelf, errors, notice, showNotice, onView
       ...recipe.steps.map((step) => `${step.role} ${step.paint} ${step.note} ${step.mixId ? mixesById.get(step.mixId)?.name ?? "" : ""}`),
     ].join(" ").toLowerCase().includes(search));
   }, [archive.recipes, query, mixesById]);
-
-  function openForm(recipe: Recipe | null, initial?: RecipeInput) {
-    archive.setError("");
-    setEditing({ recipe, initial });
-  }
-
-  function duplicate(recipe: Recipe) {
-    openForm(null, { name: `${recipe.name} (copy)`.slice(0, 70), notes: recipe.notes, steps: recipe.steps.map((step) => ({ ...step })) });
-  }
-
-  async function save(values: RecipeInput) {
-    if (!editing) return;
-    const saved = await archive.saveRecipe(values, editing.recipe);
-    if (!saved) return;
-    markRecipeUsed(saved.id);
-    setEditing(null);
-    showNotice(editing.recipe ? "Recipe updated." : "Recipe saved.");
-  }
-
-  function remove(recipe: Recipe) {
-    archive.deleteWithUndo({ message: `“${recipe.name}” deleted.`, hidden: { recipes: [recipe.id] }, commit: () => archive.deleteRecipe(recipe.id) });
-  }
 
   return (
     <>
@@ -98,7 +62,7 @@ export function RecipesPage({ archive, shelf, errors, notice, showNotice, onView
           <div className="archive-loading" role="status"><LoaderCircle size={22} className="spin" /><span>Loading your recipes…</span></div>
         ) : visible.length > 0 ? (
           <div className="card-grid">
-            {visible.map((recipe) => <RecipeCard key={recipe.id} recipe={recipe} mixesById={mixesById} shelf={shelf} onView={(chosen) => setViewing(chosen.id)} onEdit={openForm} onDuplicate={duplicate} onDelete={remove} />)}
+            {visible.map((recipe) => <RecipeCard key={recipe.id} recipe={recipe} mixesById={mixesById} shelf={shelf} onView={(chosen) => navigate(recipePath(chosen.id))} onEdit={openForm} onDuplicate={duplicate} onDelete={remove} />)}
           </div>
         ) : archive.recipes.length > 0 ? (
           <div className="empty-search">
@@ -117,32 +81,7 @@ export function RecipesPage({ archive, shelf, errors, notice, showNotice, onView
         )}
       </section>
 
-      {viewed && (
-        <RecipeDetail
-          recipe={viewed}
-          mixesById={mixesById}
-          shelf={shelf}
-          onViewMix={onViewMix}
-          onViewPaint={onViewPaint}
-          onEdit={openForm}
-          onDuplicate={duplicate}
-          onDelete={remove}
-          onClose={closeRecipe}
-        />
-      )}
-
-      {editing && (
-        <RecipeForm
-          recipe={editing.recipe}
-          initial={editing.initial}
-          mixes={archive.mixes}
-          ownedPaints={archive.paints}
-          busy={archive.busy}
-          saveError={archive.kind === "cloud" ? archive.error : ""}
-          onSave={save}
-          onClose={() => { if (!archive.busy) setEditing(null); }}
-        />
-      )}
+      {form}
     </>
   );
 }

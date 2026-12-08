@@ -23,6 +23,8 @@
 @import "./features/sharing.css";
 /* The shared card shape, after the features so it wins over their own card rules. */
 @import "./components/cards.css";
+/* A mix, recipe or paint on its own page; after the features, so its sizes win over theirs. */
+@import "./components/item.css";
 @import "./themes/theme-menu.css";
 @import "./themes/lamplight.css";
 @import "./themes/atelier.css";

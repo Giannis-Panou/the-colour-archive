@@ -9,9 +9,7 @@ import { CollectionForm } from "./components/collections/CollectionForm";
 import { Sidebar } from "./components/layout/Sidebar";
 import { Topbar } from "./components/layout/Topbar";
 import { MatchDialog } from "./components/mixes/MatchDialog";
-import { MixDetail } from "./components/mixes/MixDetail";
 import { MixForm } from "./components/mixes/MixForm";
-import { PaintDetail } from "./components/paints/PaintDetail";
 import { PaintForm } from "./components/paints/PaintForm";
 import { SearchDialog } from "./components/SearchDialog";
 import { ShareDialog } from "./components/sharing/ShareDialog";
@@ -32,16 +30,20 @@ import { useTheme } from "./hooks/useTheme";
 import { isArchiveEmpty } from "./lib/archive";
 import { imageToDataUrl } from "./lib/images";
 import { paintsInUse, PaintShelf, shoppingList, STATUS_LABELS, type PaintRef } from "./lib/paints";
+import { mixPath, paintPath } from "./lib/paths";
 import { markMixUsed, markPaintUsed } from "./lib/recent";
 import { hasStoredSession } from "./lib/supabase";
 import { plural } from "./lib/validation";
 import { CollectionsPage } from "./pages/CollectionsPage";
 import { HomePage } from "./pages/HomePage";
 import { MixesPage } from "./pages/MixesPage";
+import { MixPage } from "./pages/MixPage";
+import { PaintPage } from "./pages/PaintPage";
 import { PaintsPage } from "./pages/PaintsPage";
 import { ProfilePage } from "./pages/ProfilePage";
 import { ProjectPage } from "./pages/ProjectPage";
 import { ProjectsPage } from "./pages/ProjectsPage";
+import { RecipePage } from "./pages/RecipePage";
 import { RecipesPage } from "./pages/RecipesPage";
 
 /** Only one dialog is ever open; this says which, with what it needs. */
@@ -73,13 +75,9 @@ export default function App() {
 
   const [dialog, setDialog] = useState<Dialog>(null);
   const closeDialog = useCallback(() => setDialog(null), []);
-  // The mix details window opens on top of whatever is open (e.g. Match a colour), so it has its own state.
-  const [viewingMixId, setViewingMixId] = useState<string | null>(null);
-  const viewingMix = archive.mixes.find((mix) => mix.id === viewingMixId) ?? null;
-  // A paint's profile works the same way. Moving between a mix and a paint swaps one window for the other.
-  const [viewingPaint, setViewingPaint] = useState<PaintRef | null>(null);
-  const viewMix = useCallback((mix: Mix) => { markMixUsed(mix.id); setViewingPaint(null); setViewingMixId(mix.id); }, []);
-  const viewPaint = useCallback((paint: PaintRef) => { markPaintUsed(paint); setViewingMixId(null); setViewingPaint(paint); }, []);
+  // A mix and a paint each have their own page; opening one closes whatever dialog it was opened from.
+  const viewMix = useCallback((mix: Mix) => { setDialog(null); navigate(mixPath(mix.id)); }, [navigate]);
+  const viewPaint = useCallback((paint: PaintRef) => { setDialog(null); navigate(paintPath(paint)); }, [navigate]);
 
   const { sectionTitle, onProfile, collectionId, selectedCollection } = useSectionTitle(archive.archive, signedIn);
   const backups = useBackups({ archive, showNotice, onBackupReady: (backup) => setDialog({ type: "import", archive: backup }) });
@@ -110,6 +108,8 @@ export default function App() {
     markMixUsed(saved.id);
     setDialog(null);
     showNotice(dialog.mix ? "Mix updated." : "Mix saved to your archive.");
+    // A copy made from a mix's page opens on its own page.
+    if (!dialog.mix && location.pathname.startsWith("/mixes/")) navigate(mixPath(saved.id));
   }
 
   function deleteMix(mix: Mix) {
@@ -159,11 +159,11 @@ export default function App() {
     markPaintUsed(saved);
     setDialog(null);
     showNotice("Paint updated.");
-    setViewingPaint({ brand: saved.brand, name: saved.name });
+    // A paint's page follows it to its new name or brand.
+    if (location.pathname === "/paints/paint") navigate(paintPath(saved), { replace: true });
   }
 
   function removePaint(paint: OwnedPaint) {
-    setViewingPaint(null);
     archive.deleteWithUndo({ message: `${paint.name} removed from My paints.`, hidden: { paints: [paint.id] }, commit: () => archive.deletePaint(paint.id) });
   }
 
@@ -288,9 +288,43 @@ export default function App() {
                 />
               )}
             />
-            <Route path="/recipes" element={<RecipesPage archive={archive} shelf={shelf} errors={banners} notice={notice} showNotice={showNotice} onViewMix={viewMix} onViewPaint={viewPaint} />} />
+            <Route path="/recipes" element={<RecipesPage archive={archive} shelf={shelf} errors={banners} notice={notice} showNotice={showNotice} />} />
+            <Route
+              path="/mixes/:mixId"
+              element={(
+                <MixPage
+                  archive={archive}
+                  shelf={shelf}
+                  errors={banners}
+                  notice={notice}
+                  onEdit={(mix) => openMixForm(mix)}
+                  onShare={(mix) => share({ kind: "mix", title: mix.name, mixes: [mix] })}
+                  onDuplicate={(mix) => { void duplicateMix(mix); }}
+                  onToggleFavorite={toggleFavorite}
+                  onDelete={deleteMix}
+                  onViewPaint={viewPaint}
+                />
+              )}
+            />
+            <Route path="/recipes/:recipeId" element={<RecipePage archive={archive} shelf={shelf} errors={banners} notice={notice} showNotice={showNotice} onViewMix={viewMix} onViewPaint={viewPaint} />} />
+            <Route
+              path="/paints/paint"
+              element={(
+                <PaintPage
+                  archive={archive}
+                  shelf={shelf}
+                  errors={banners}
+                  notice={notice}
+                  onViewMix={viewMix}
+                  onEdit={(paint) => { archive.setError(""); setDialog({ type: "paint", paint }); }}
+                  onSetStatus={setPaintStatus}
+                  onRemove={removePaint}
+                  onAdd={addPaint}
+                />
+              )}
+            />
             <Route path="/projects" element={<ProjectsPage archive={archive} errors={banners} notice={notice} showNotice={showNotice} />} />
-            <Route path="/projects/:projectId" element={<ProjectPage archive={archive} shelf={shelf} errors={banners} notice={notice} showNotice={showNotice} onViewMix={viewMix} onViewPaint={viewPaint} />} />
+            <Route path="/projects/:projectId" element={<ProjectPage archive={archive} shelf={shelf} errors={banners} notice={notice} showNotice={showNotice} onViewMix={viewMix} />} />
             <Route path="/paints" element={<PaintsPage key="shelf" tab="shelf" archive={archive} errors={banners} notice={notice} showNotice={showNotice} onViewPaint={viewPaint} />} />
             <Route path="/paints/shopping" element={<PaintsPage key="shopping" tab="shopping" archive={archive} errors={banners} notice={notice} showNotice={showNotice} onViewPaint={viewPaint} />} />
             <Route
@@ -339,37 +373,6 @@ export default function App() {
         <ShareDialog target={dialog.target} signedIn={signedIn} onCreate={sharing.createShareLink} onSignIn={() => setDialog({ type: "signIn" })} onClose={closeDialog} />
       )}
       {dialog?.type === "signIn" && <SignInDialog onClose={closeDialog} />}
-      {viewingMix && (
-        <MixDetail
-          mix={viewingMix}
-          shelf={shelf}
-          collections={archive.collections}
-          recipes={archive.recipes}
-          projects={archive.projects}
-          busy={busy}
-          onToggleFavorite={toggleFavorite}
-          // Editing or sharing replaces whatever was open underneath, such as Match a colour.
-          onEdit={(mix) => { setViewingMixId(null); openMixForm(mix); }}
-          onShare={(mix) => { setViewingMixId(null); share({ kind: "mix", title: mix.name, mixes: [mix] }); }}
-          onDuplicate={(mix) => { setViewingMixId(null); void duplicateMix(mix); }}
-          onViewPaint={viewPaint}
-          onClose={() => setViewingMixId(null)}
-        />
-      )}
-      {viewingPaint && (
-        <PaintDetail
-          paint={viewingPaint}
-          archive={archive.archive}
-          shelf={shelf}
-          busy={busy}
-          onViewMix={viewMix}
-          onEdit={(paint) => { setViewingPaint(null); archive.setError(""); setDialog({ type: "paint", paint }); }}
-          onSetStatus={setPaintStatus}
-          onRemove={removePaint}
-          onAdd={addPaint}
-          onClose={() => setViewingPaint(null)}
-        />
-      )}
       {dialog?.type === "paint" && (
         <PaintForm
           paint={dialog.paint}

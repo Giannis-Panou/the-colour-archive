@@ -4,6 +4,7 @@ import type { Archive, Mix } from "../types";
 import { paintsInUse, type PaintRef } from "../lib/paints";
 import { paintKey } from "../lib/validation";
 import { Modal } from "./Modal";
+import { recipePath } from "../lib/paths";
 
 interface SearchDialogProps {
   archive: Archive;
@@ -87,7 +88,7 @@ export function SearchDialog({ archive, onViewMix, onViewPaint, onGo, onClose }:
       archive.recipes.map((recipe) => ({
         key: `recipe-${recipe.id}`, group: "Recipes", label: recipe.name, detail: `${recipe.steps.length} ${recipe.steps.length === 1 ? "step" : "steps"}`, icon: BookOpen,
         score: score(search, recipe.name, [recipe.notes, ...recipe.steps.map((step) => `${step.role} ${step.paint} ${step.note}`)].join(" ")),
-        open: go(`/recipes?recipe=${recipe.id}`),
+        open: go(recipePath(recipe.id)),
       })),
       archive.projects.map((project) => ({
         key: `project-${project.id}`, group: "Projects", label: project.name, detail: `${project.photos.length} ${project.photos.length === 1 ? "photo" : "photos"}`, icon: Hammer,
