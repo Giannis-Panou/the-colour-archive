@@ -59,7 +59,9 @@ async function go(page, url, ready) {
   await loadSample(page);
   await shot(page, "home");
 
+  // Scrolled so the filters and the first row of whole cards fit.
   await go(page, "/mixes", ".mix-card");
+  await page.locator(".summary-row").evaluate((element) => window.scrollTo(0, element.getBoundingClientRect().bottom + window.scrollY - 110));
   await shot(page, "mixes");
 
   await page.locator(".mix-card", { hasText: "Carapace bone" }).getByRole("button", { name: "View Carapace bone" }).click();
@@ -98,7 +100,6 @@ async function go(page, url, ready) {
   await go(page, "/projects", ".project-card");
   await page.locator(".project-card", { hasText: "Carnomorph brutes" }).click();
   await page.locator(".reference-section .progress-photo img").first().waitFor();
-  await page.evaluate(() => window.scrollTo(0, 170));
   await shot(page, "project");
 
   // Several photos chosen at once, each with its own caption.
