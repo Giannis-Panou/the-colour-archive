@@ -10,7 +10,7 @@
 /* Small screens are the baseline; wider layouts progressively add columns and chrome. */
 .app-shell { min-height: 100vh; padding-bottom: calc(62px + env(safe-area-inset-bottom)); }
 
-.main-content { min-height: 100vh; transition: margin-left .28s cubic-bezier(.2,.8,.2,1); margin-left: 0; min-width: 0; }
+.main-content { min-height: 100vh; transition: margin-left .28s cubic-bezier(.2,.8,.2,1); margin-left: 0; min-width: 0; overflow-x: clip; }
 
 .page-content { max-width: 1120px; margin: 0 auto; width: 100%; padding: 28px 17px 22px; }
 
