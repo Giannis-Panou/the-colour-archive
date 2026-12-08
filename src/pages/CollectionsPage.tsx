@@ -5,6 +5,7 @@ import type { Collection, Mix } from "../types";
 import { CardFooter, CardLines, CardTitle } from "../components/Card";
 import { PageBanners, PageHeading } from "../components/PageHeading";
 import { plural } from "../lib/validation";
+import { useCardExpand } from "../hooks/usePageTransition";
 
 interface CollectionsPageProps {
   collections: Collection[];
@@ -17,6 +18,7 @@ interface CollectionsPageProps {
 
 /** Every collection as a card; each opens its own page with the mixes in it. */
 export function CollectionsPage({ collections, mixes, loading, errors, notice, onNewCollection }: CollectionsPageProps) {
+  const expand = useCardExpand();
   const mixesById = useMemo(() => new Map(mixes.map((mix) => [mix.id, mix])), [mixes]);
 
   return (
@@ -43,7 +45,7 @@ export function CollectionsPage({ collections, mixes, loading, errors, notice, o
               const inside = collection.mixIds.flatMap((id) => mixesById.get(id) ?? []);
               const paints = new Set(inside.flatMap((mix) => mix.paints.map((paint) => `${paint.brand}|${paint.name}`.toLowerCase()))).size;
               return (
-                <Link className="archive-card collection-card" to={`/collections/${collection.id}`} key={collection.id}>
+                <Link className="archive-card collection-card" to={`/collections/${collection.id}`} onClick={expand(`/collections/${collection.id}`)} key={collection.id}>
                   <span className="card-media">
                     {inside.length ? (
                       <span className="project-colors" aria-hidden="true">

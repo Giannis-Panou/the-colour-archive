@@ -8,6 +8,7 @@ import { PageBanners, PageHeading } from "../components/PageHeading";
 import { ProjectForm } from "../components/projects/ProjectForm";
 import { plural } from "../lib/validation";
 import { projectCover } from "../lib/projects";
+import { useCardExpand } from "../hooks/usePageTransition";
 
 /** The colours a project uses, for its card when it has no photo yet. */
 function projectColors(project: Project, recipesById: Map<string, Recipe>, mixesById: Map<string, Mix>): string[] {
@@ -27,6 +28,7 @@ interface ProjectsPageProps {
 
 /** Models and armies on the painting table, each with its recipes and progress photos. */
 export function ProjectsPage({ archive, errors, notice, showNotice }: ProjectsPageProps) {
+  const expand = useCardExpand();
   const navigate = useNavigate();
   const [creating, setCreating] = useState(false);
   const recipesById = useMemo(() => new Map(archive.recipes.map((recipe) => [recipe.id, recipe])), [archive.recipes]);
@@ -76,7 +78,7 @@ export function ProjectsPage({ archive, errors, notice, showNotice }: ProjectsPa
                 ...mixes.map((mix) => ({ key: mix.id, swatch: mix.color, name: mix.name, meta: "mix", value: plural(mix.paints.length, "paint") })),
               ];
               return (
-                <Link className="archive-card project-card" to={`/projects/${project.id}`} key={project.id}>
+                <Link className="archive-card project-card" to={`/projects/${project.id}`} onClick={expand(`/projects/${project.id}`)} key={project.id}>
                   <span className="card-media">
                     {cover?.image ? <img src={cover.image} alt="" /> : (
                       <span className="project-colors" aria-hidden="true">

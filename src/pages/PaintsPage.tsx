@@ -16,6 +16,7 @@ import { PageBanners, PageHeading } from "../components/PageHeading";
 import { BrandLogo } from "../components/paints/BrandLogo";
 import { PaintForm } from "../components/paints/PaintForm";
 import { SelectionBar } from "../components/SelectionBar";
+import { useCardExpand } from "../hooks/usePageTransition";
 
 interface PaintsPageProps {
   tab: "shelf" | "shopping";
@@ -44,6 +45,7 @@ const usageText = (use: PaintUse | undefined) => {
 
 /** My paints (what's on the shelf) and the shopping list worked out from it. */
 export function PaintsPage({ tab, archive, errors, notice, showNotice, onViewPaint }: PaintsPageProps) {
+  const expand = useCardExpand();
   /** A click anywhere on a row opens the paint, except on the row's own controls. */
   const openRow = (paint: PaintRef) => (event: { target: EventTarget }) => {
     if (!(event.target as HTMLElement).closest("input, select, label, button, a")) onViewPaint(paint);
@@ -242,7 +244,7 @@ export function PaintsPage({ tab, archive, errors, notice, showNotice, onViewPai
             {showBrandCards && brandCards.length > 0 ? (
               <div className="card-grid brand-grid">
                 {brandCards.map(({ brand, paints: list, inUse }) => (
-                  <Link className="archive-card brand-card" to={`/paints?brand=${encodeURIComponent(brand)}`} key={brand}>
+                  <Link className="archive-card brand-card" to={`/paints?brand=${encodeURIComponent(brand)}`} onClick={expand(`/paints?brand=${encodeURIComponent(brand)}`)} key={brand}>
                     <span className="card-media brand-cover">
                       <BrandLogo brand={brand} size="cover" />
                     </span>
