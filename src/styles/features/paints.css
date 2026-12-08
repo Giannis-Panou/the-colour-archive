@@ -1,24 +1,19 @@
 /* My paints: brand cards, the paint circles, the paint form and profile, and the shopping list. */
-
 .paint-icon { color: var(--accent-text); background: var(--accent-light); }
 
 .paint-count { flex: none; padding: 4px 6px; border-radius: 4px; background: var(--chip); color: var(--muted); font: 11px var(--mono); }
 
 .paint-list { display: grid; gap: 8px; }
 
-.paint-line { display: flex; align-items: center; gap: 7px; min-width: 0; font-size: 11px; }
-
 .paint-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-2); }
-
-.paint-brand { color: var(--muted); font-size: 11px; white-space: nowrap; }
 
 .paint-line strong { margin-left: auto; color: var(--muted); font: 500 11px var(--mono); white-space: nowrap; }
 
 .paint-line strong small { color: var(--muted); font: 11px var(--body); }
 
-.paint-line { gap: 8px; font-size: 12px; }
+.paint-line { display: flex; align-items: center; min-width: 0; gap: 8px; font-size: 12px; }
 
-.paint-brand { font-size: 11px; }
+.paint-brand { color: var(--muted); white-space: nowrap; font-size: 11px; }
 
 .paint-field { grid-area: paint; }
 
@@ -204,8 +199,6 @@
 .brand-logo.small { width: 44px; height: 32px; padding: 3px; }
 
 .brand-logo.large { width: 64px; height: 46px; padding: 5px; }
-
-.brand-logo img { max-width: 100%; max-height: 100%; object-fit: contain; }
 
 .brand-logo.initial { background: var(--chip); color: var(--muted); font: 600 15px var(--display); }
 

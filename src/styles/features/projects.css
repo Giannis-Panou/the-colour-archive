@@ -1,8 +1,5 @@
 /* Projects: their cards, progress photos and reference images, the cover pin, and the photo dialogs. */
-
-.photo-actions { display: flex; gap: 14px; }
-
-.photo-actions { flex-wrap: wrap; gap: 16px; }
+.photo-actions { display: flex; flex-wrap: wrap; gap: 16px; }
 
 .photo-actions .remove-photo:last-child:hover { color: var(--danger-text); }
 

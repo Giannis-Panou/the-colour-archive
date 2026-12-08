@@ -1,57 +1,43 @@
-/* The page frame: the app shell, the content column, page headings, section titles and the footer. */
-
-.app-shell { min-height: 100vh; }
-
-.main-content { margin-left: 246px; min-height: 100vh; transition: margin-left .28s cubic-bezier(.2,.8,.2,1); }
-
-.page-content { max-width: 1120px; padding: 53px 54px 27px; margin: 0 auto; }
-
-.page-heading { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 30px; }
-
 .eyebrow-line { display: inline-block; height: 1px; width: 19px; background: var(--accent); }
 
 .heading-period { color: var(--accent); }
 
-.heading-subtitle { margin: 0; color: var(--muted); font-size: 13px; }
-
-.section-title-row { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 18px; }
-
-.section-title-row h2 { font: 500 21px var(--display); margin: 0; color: var(--ink); letter-spacing: -.25px; }
-
 .section-title-row p { margin: 5px 0 0; font-size: 12px; color: var(--muted); }
-
-.collection-controls { display: flex; align-items: center; gap: 9px; }
-
-.page-footer { border-top: 1px solid var(--line); margin-top: 45px; padding-top: 17px; display: flex; justify-content: space-between; color: var(--muted); font-size: 11px; }
-
-.page-footer > span:last-child { font: 11px var(--mono); letter-spacing: 1px; }
 
 .page-footer i { color: var(--accent); font-style: normal; }
 
+/* The page frame: the app shell, the content column, page headings, section titles and the footer. */
 /* Small screens are the baseline; wider layouts progressively add columns and chrome. */
-.app-shell { padding-bottom: calc(62px + env(safe-area-inset-bottom)); }
+.app-shell { min-height: 100vh; padding-bottom: calc(62px + env(safe-area-inset-bottom)); }
 
-.main-content { margin-left: 0; min-width: 0; }
+.main-content { min-height: 100vh; transition: margin-left .28s cubic-bezier(.2,.8,.2,1); margin-left: 0; min-width: 0; }
 
-.page-content { width: 100%; padding: 28px 17px 22px; }
+.page-content { max-width: 1120px; margin: 0 auto; width: 100%; padding: 28px 17px 22px; }
 
-.page-heading { align-items: flex-start; flex-direction: column; gap: 16px; margin-bottom: 23px; }
+.page-heading { display: flex; justify-content: space-between; align-items: flex-start; flex-direction: column; gap: 16px; margin-bottom: 23px; }
 
-.heading-subtitle { font-size: 12px; line-height: 1.5; }
+.heading-subtitle { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
 
 .page-heading > .primary-button { width: 100%; min-height: 46px; }
 
-.section-title-row { align-items: flex-start; flex-direction: column; gap: 13px; margin-bottom: 15px; }
+.section-title-row { display: flex; justify-content: space-between; align-items: flex-start; flex-direction: column; gap: 13px; margin-bottom: 15px; }
 
-.section-title-row h2 { font-size: 19px; }
+.section-title-row h2 { font: 500 21px var(--display); margin: 0; color: var(--ink); letter-spacing: -.25px; font-size: 19px; }
 
-.collection-controls { width: 100%; gap: 7px; }
+.collection-controls { display: flex; align-items: center; width: 100%; gap: 7px; flex-wrap: wrap; }
 
-.collection-controls { flex-wrap: wrap; }
+.page-footer {
+  border-top: 1px solid var(--line);
+  display: flex;
+  justify-content: space-between;
+  color: var(--muted);
+  gap: 12px;
+  margin-top: 30px;
+  padding-top: 14px;
+  font-size: 11px;
+}
 
-.page-footer { gap: 12px; margin-top: 30px; padding-top: 14px; font-size: 11px; }
-
-.page-footer > span:last-child { font-size: 10px; letter-spacing: .6px; }
+.page-footer > span:last-child { font: 11px var(--mono); font-size: 10px; letter-spacing: .6px; }
 
 @media (min-width: 600px) {
   .app-shell { padding-bottom: 0; }
@@ -64,7 +50,6 @@
 }
 
 @media (min-width: 900px) {
-  .main-content { margin-left: 246px; }
   .page-content { max-width: 1120px; padding: 48px 40px 27px; }
 }
 

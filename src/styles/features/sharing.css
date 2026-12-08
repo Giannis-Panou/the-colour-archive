@@ -1,5 +1,4 @@
 /* Sharing: the share dialog, and the page someone sees when they open a shared mix or collection. */
-
 .shared-page { min-height: 100vh; padding-bottom: 48px; background: var(--bg); }
 
 .shared-page-header { height: 76px; padding: 0 max(22px, calc((100vw - 1060px) / 2)); border-bottom: 1px solid var(--line); background: var(--surface); display: flex; align-items: center; justify-content: space-between; }

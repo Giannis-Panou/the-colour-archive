@@ -1,10 +1,5 @@
 /* Telling people what happened: error and success banners, empty states and their artwork. */
-
 .archive-icon { color: var(--green); background: var(--green-light); }
-
-.empty-state { position: relative; min-height: 326px; padding: 23px 34px 22px 10%; border: 1px solid var(--line); background: var(--card); border-radius: 9px; display: flex; align-items: center; gap: 8%; overflow: hidden; }
-
-.empty-art { width: 210px; height: 214px; position: relative; flex: none; display: grid; place-items: center; }
 
 .art-paper { height: 160px; width: 135px; background: #f4f1e9; border-radius: 60% 48% 58% 47%; transform: rotate(-9deg); position: relative; box-shadow: 0 12px 25px rgba(50,53,43,.07); }
 
@@ -28,23 +23,11 @@
 
 .spark-two { bottom: 24px; left: 14px; font-size: 15px; color: #83917e; }
 
-.empty-copy { max-width: 335px; padding-bottom: 2px; }
-
 .empty-kicker { color: var(--accent-text); font-size: 11px; letter-spacing: 1.5px; }
-
-.empty-copy h3 { margin: 10px 0 8px; color: var(--ink); font: 500 28px/1.18 var(--display); letter-spacing: -.4px; }
-
-.empty-copy p { margin: 0 0 17px; max-width: 330px; color: var(--muted); font-size: 12px; line-height: 1.75; }
-
-.empty-copy .primary-button { height: 37px; font-size: 12px; }
-
-.empty-side-note { position: absolute; bottom: 19px; right: 19px; color: var(--muted); font: 10px var(--mono); letter-spacing: .8px; display: flex; align-items: center; gap: 7px; }
 
 .empty-side-note span { color: var(--accent); }
 
 .empty-side-note i { width: 20px; height: 1px; background: #c9c5b9; }
-
-.empty-search { min-height: 260px; border: 1px dashed var(--line); border-radius: 9px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--muted); }
 
 .empty-search h3 { margin: 10px 0 4px; color: var(--ink-2); font: 500 19px var(--display); }
 
@@ -56,21 +39,56 @@
 
 .error-banner { color: var(--danger-text); background: var(--danger-light); }
 
-.empty-state { min-height: 0; padding: 15px 16px 34px; flex-direction: column; gap: 0; text-align: center; }
+.empty-state {
+  position: relative;
+  border: 1px solid var(--line);
+  background: var(--card);
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  min-height: 0;
+  padding: 15px 16px 34px;
+  flex-direction: column;
+  gap: 0;
+  text-align: center;
+}
 
-.empty-art { width: 190px; height: 170px; margin: -4px 0 -4px; transform: scale(.8); }
+.empty-art { position: relative; flex: none; display: grid; place-items: center; width: 190px; height: 170px; margin: -4px 0 -4px; transform: scale(.8); }
 
-.empty-copy { max-width: 360px; }
+.empty-copy { padding-bottom: 2px; max-width: 360px; }
 
-.empty-copy h3 { font-size: 25px; }
+.empty-copy h3 { margin: 10px 0 8px; color: var(--ink); font: 500 28px/1.18 var(--display); letter-spacing: -.4px; font-size: 25px; }
 
-.empty-copy p { font-size: 12px; line-height: 1.65; }
+.empty-copy p { margin: 0 0 17px; max-width: 330px; color: var(--muted); font-size: 12px; line-height: 1.65; }
 
-.empty-copy .primary-button { min-height: 44px; }
+.empty-copy .primary-button { height: 37px; font-size: 12px; min-height: 44px; }
 
-.empty-side-note { right: 12px; bottom: 10px; font-size: 10px; }
+.empty-side-note {
+  position: absolute;
+  color: var(--muted);
+  font: 10px var(--mono);
+  letter-spacing: .8px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  right: 12px;
+  bottom: 10px;
+  font-size: 10px;
+}
 
-.empty-search { min-height: 240px; padding: 20px; text-align: center; }
+.empty-search {
+  border: 1px dashed var(--line);
+  border-radius: 9px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+  min-height: 240px;
+  padding: 20px;
+  text-align: center;
+}
 
 @media (min-width: 900px) {
   .empty-state { min-height: 326px; padding: 23px 34px 22px 10%; flex-direction: row; gap: 8%; text-align: left; }

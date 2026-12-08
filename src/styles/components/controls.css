@@ -1,15 +1,27 @@
 /* Buttons and small controls used everywhere: primary, outlined and text buttons, icon buttons,
    filter chips and counts. Every control shares one height (--control-h) and corner (--radius). */
-
-.primary-button { border: 0; border-radius: 8px; color: var(--on-green); background: var(--green); height: 42px; padding: 0 16px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-size: 12px; font-weight: 600; transition: background .16s, transform .16s; white-space: nowrap; }
+.primary-button {
+  border: 0;
+  color: var(--on-green);
+  background: var(--green);
+  height: 42px;
+  padding: 0 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  transition: background .16s, transform .16s;
+  white-space: nowrap;
+  border-radius: 4px;
+  text-transform: uppercase;
+  letter-spacing: .6px;
+}
 
 .primary-button:hover { background: var(--green-hover); transform: translateY(-1px); }
 
 .mix-total { margin-left: 5px; vertical-align: 2px; padding: 3px 7px; border-radius: 10px; background: var(--chip); color: var(--muted); font: 11px var(--mono); }
-
-.sort-button { height: 36px; padding: 0 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--card); color: var(--muted); display: flex; align-items: center; gap: 7px; font-size: 11px; }
-
-.share-button, .edit-button, .delete-button { width: 29px; height: 29px; display: grid; place-items: center; border-radius: 6px; border: 0; background: var(--overlay); color: var(--muted); opacity: 1; transition: color .16s, background .16s; }
 
 .share-button:hover, .edit-button:hover { color: var(--green); background: var(--card); }
 
@@ -17,29 +29,53 @@
 
 .text-button { padding: 5px; border: 0; background: transparent; color: var(--green); font-size: 12px; font-weight: 600; }
 
-.modal-close { width: 31px; height: 31px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 6px; color: var(--muted); background: var(--card); }
+.cancel-button { height: 37px; border: 1px solid var(--line); border-radius: 6px; color: var(--muted); background: var(--card); padding: 0 12px; font-size: 12px; }
 
-.cancel-button { height: 37px; padding: 0 13px; border: 1px solid var(--line); border-radius: 6px; color: var(--muted); background: var(--card); font-size: 12px; }
+.save-button { height: 37px; padding: 0 13px; font-size: 12px; }
 
-.save-button { height: 37px; font-size: 12px; }
+.sort-button {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--card);
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 42px;
+  padding: 0 9px;
+  font-size: 11px;
+  white-space: nowrap;
+}
 
-.sort-button { height: 42px; padding: 0 9px; font-size: 11px; white-space: nowrap; }
+.share-button, .edit-button, .delete-button {
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  border: 0;
+  background: var(--overlay);
+  color: var(--muted);
+  opacity: 1;
+  transition: color .16s, background .16s;
+  width: 36px;
+  height: 36px;
+}
 
-.share-button, .edit-button, .delete-button { width: 36px; height: 36px; }
-
-.modal-close { width: 40px; height: 40px; }
+.modal-close {
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--muted);
+  background: var(--card);
+  width: 40px;
+  height: 40px;
+}
 
 .cancel-button, .save-button { height: 44px; }
-
-.cancel-button { padding: 0 12px; font-size: 12px; }
-
-.save-button { padding: 0 13px; font-size: 12px; }
 
 @media (min-width: 600px) {
   .modal-close { width: 34px; height: 34px; }
 }
-
-.primary-button { border-radius: 4px; text-transform: uppercase; letter-spacing: .6px; }
 
 /* Primary buttons: lift with a green glow, the plus turns */
 .primary-button:hover:not(:disabled) { transform: translateY(-2px); box-shadow: var(--green-shadow); }
@@ -94,9 +130,18 @@
 .family-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 
 .family-chip {
-  height: 32px; padding: 0 11px; border: 1px solid var(--line); border-radius: 16px; background: var(--card);
-  display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 11px; font-weight: 500;
+  height: 32px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--card);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 500;
   transition: border-color var(--t-fast) var(--ease), background-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease), transform var(--t-fast) var(--ease);
+  padding: 0 12px;
 }
 
 .family-chip i { width: 10px; height: 10px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0,0,0,.15); }
@@ -128,8 +173,6 @@
 .favorite-button, .share-button, .edit-button, .delete-button {
   width: var(--icon-h); height: var(--icon-h); border-radius: var(--radius);
 }
-
-.family-chip { padding: 0 12px; }
 
 /* Phones: the filter chips are one row that scrolls sideways, instead of three rows of 44px buttons. */
 @media (max-width: 599px) {

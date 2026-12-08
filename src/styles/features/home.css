@@ -1,5 +1,4 @@
 /* The home page: the pick-up tile, the tiles for each part of the archive, and the first-visit welcome. */
-
 /* ---------- Home: tiles ---------- */
 .home-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
 
