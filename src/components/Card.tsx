@@ -1,3 +1,8 @@
+/*
+ * The pieces every card is built from: title, three lines of detail, and a footer.
+ * Why: cards on different pages had different shapes and sizes. Sharing the parts keeps them the same.
+ */
+
 import type { ReactNode } from "react";
 
 const dateFormat = new Intl.DateTimeFormat("en", { day: "numeric", month: "short", year: "numeric" });

@@ -1,3 +1,9 @@
+/*
+ * One mix's page (/mixes/:id).
+ * Why a page and not a pop-up: it has its own address, the phone's Back works, and there's room to read.
+ * ItemView gives it the same layout as a recipe or a paint.
+ */
+
 import { BookOpen, Copy, Folder, Hammer, LoaderCircle, Pencil, Share2, Star, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, Navigate, useParams } from "react-router";
@@ -14,6 +20,7 @@ import { PaintList } from "../components/mixes/PaintList";
 
 const dateFormat = new Intl.DateTimeFormat("en", { day: "numeric", month: "long", year: "numeric" });
 
+/** What the parent passes in. */
 interface MixPageProps {
   archive: ArchiveApi;
   shelf: PaintShelf;
@@ -49,6 +56,7 @@ export function MixPage({ archive, shelf, errors, notice, onEdit, onShare, onDup
   if (!mix) return leaving ? null : <Navigate to="/mixes" replace />;
 
   const drops = totalDrops(mix.paints);
+  // Where the mix is used. A project counts if it links the mix, or a recipe that uses it.
   const inRecipes = archive.recipes.filter((recipe) => recipe.steps.some((step) => step.mixId === mix.id));
   const uses = [
     ...archive.collections.filter((collection) => collection.mixIds.includes(mix.id))

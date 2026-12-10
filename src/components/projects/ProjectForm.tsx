@@ -1,9 +1,15 @@
+/*
+ * The form for a project: name, notes, and which recipes and mixes it uses.
+ * Why photos aren't here: they're added over weeks as you paint, so they live on the project's page.
+ */
+
 import { Check, LoaderCircle, X } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import type { Mix, Project, ProjectInput, Recipe } from "../../types";
 import { Modal } from "../Modal";
 import { useDiscardGuard } from "../../hooks/useDiscardGuard";
 
+/** What the parent passes in. */
 interface ProjectFormProps {
   project: Project | null;
   recipes: Recipe[];
@@ -14,6 +20,7 @@ interface ProjectFormProps {
   onClose: () => void;
 }
 
+/** Adds an id to a list, or takes it out if it's there. */
 const toggle = (list: string[], id: string) => (list.includes(id) ? list.filter((item) => item !== id) : [...list, id]);
 
 /** A model or army: its name, notes, and the recipes and mixes it's painted with. */
@@ -24,6 +31,7 @@ export function ProjectForm({ project, recipes, mixes, busy, saveError, onSave, 
   const [mixIds, setMixIds] = useState<string[]>(project?.mixIds || []);
   const [error, setError] = useState("");
 
+  /** Checks the name, leaves out anything deleted meanwhile, then saves. */
   function submit(event: FormEvent) {
     event.preventDefault();
     if (busy) return;

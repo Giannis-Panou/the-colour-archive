@@ -1,3 +1,7 @@
+/*
+ * Settings for "npm run test:live". Kept apart so the everyday checks never touch the real database.
+ */
+
 import { defineConfig } from "@playwright/test";
 
 const channel = process.env.PLAYWRIGHT_BUNDLED_BROWSER ? undefined : "chrome";
@@ -12,6 +16,7 @@ export default defineConfig({
   testDir: "e2e/live",
   timeout: 90_000,
   expect: { timeout: 20_000 },
+  // One test at a time, so they don't get in each other's way in the same database.
   workers: 1,
   reporter: [["list"]],
   use: { channel, baseURL: "http://localhost:5173", viewport: { width: 1300, height: 900 } },

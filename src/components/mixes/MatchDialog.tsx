@@ -1,3 +1,8 @@
+/*
+ * "Match a colour": which of my mixes is closest to this?
+ * Why: it saves mixing something new when a colour you already have is near enough.
+ */
+
 import { ImagePlus, Pipette, X } from "lucide-react";
 import { useCallback, useMemo, useRef, useState, type ChangeEvent } from "react";
 import type { Mix } from "../../types";
@@ -6,11 +11,13 @@ import { preparePhoto } from "../../lib/images";
 import { Modal } from "../Modal";
 import { ColorSampler } from "./ColorSampler";
 
+/** How many matches to show. */
 const RESULTS = 6;
 
+/** What the parent passes in. */
 interface MatchDialogProps {
   mixes: Mix[];
-  /** Opens a matched mix's details on top of this dialog. */
+  /** Opens a matched mix's page, which closes this dialog. */
   onOpenMix: (mix: Mix) => void;
   onClose: () => void;
 }
@@ -26,14 +33,17 @@ export function MatchDialog({ mixes, onOpenMix, onClose }: MatchDialogProps) {
   const [photo, setPhoto] = useState("");
   const [error, setError] = useState("");
   const fileInput = useRef<HTMLInputElement>(null);
+  // Kept the same between redraws: a new function each time would make ColorSampler load the photo again.
   const showError = useCallback((message: string) => setError(message), []);
   const pick = useCallback((color: string) => { setTarget(color); setPicked(true); }, []);
 
+  // Measured again whenever the target changes, so the list follows the colour as you pick.
   const matches = useMemo(() => mixes
     .map((mix) => ({ mix, difference: colorDifference(target, mix.color) }))
     .sort((a, b) => a.difference - b.difference)
     .slice(0, RESULTS), [mixes, target]);
 
+  /** Opens a reference photo. It's only used here, never saved. */
   async function choosePhoto(event: ChangeEvent<HTMLInputElement>) {
     const input = event.target;
     const file = input.files?.[0];

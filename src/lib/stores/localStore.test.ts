@@ -1,3 +1,7 @@
+/*
+ * Tests for saving in the browser, including what happens when storage is full or data is damaged.
+ */
+
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { MixInput } from "../../types";
 import { completeArchive } from "../archive";

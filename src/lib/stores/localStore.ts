@@ -1,8 +1,15 @@
+/*
+ * Saves the archive in this browser (localStorage), for anyone who isn't signed in.
+ * Why: the app works with no account and no server. Each list has its own key. Every change reads the list
+ * fresh first, so a change made in another tab isn't overwritten with older data.
+ */
+
 import type { Archive, Mix, OwnedPaint, Project, Recipe } from "../../types";
 import { StoreError } from "../errors";
 import { isStoredMix, isValidCollection, isValidOwnedPaint, isValidProject, isValidRecipe, paintKey, uniqueName } from "../validation";
 import type { ArchiveStore } from "./types";
 
+// Never rename these: people's saved archives are stored under them.
 export const MIXES_KEY = "the-colour-archive-mixes";
 export const COLLECTIONS_KEY = "the-colour-archive-collections";
 export const RECIPES_KEY = "the-colour-archive-recipes";
@@ -19,8 +26,10 @@ const KEYS = {
   paints: PAINTS_KEY,
 } as const satisfies Record<keyof Archive, string>;
 
+/** The usual reason a save fails: browsers allow about 5 MB, and photos fill it. */
 const FULL = "Your browser storage may be full.";
 
+/** Reads the mixes, setting aside any that are damaged rather than losing the whole list. */
 function readMixes(): { mixes: Mix[]; warning: string } {
   try {
     const stored = localStorage.getItem(MIXES_KEY);
@@ -62,6 +71,7 @@ function readList<T>(key: string, isValid: (item: unknown) => item is T, label: 
   }
 }
 
+// One reader per list, each with its own check.
 const readCollections = () => readList(COLLECTIONS_KEY, isValidCollection, "collections");
 const readRecipes = () => readList(RECIPES_KEY, isValidRecipe, "recipes");
 const readProjects = () => readList(PROJECTS_KEY, isValidProject, "projects");
@@ -78,6 +88,7 @@ export function readLocalArchive(): { archive: Archive; warning: string } {
   };
 }
 
+/** Empties this browser's archive, after it has been moved into an account. */
 export function clearLocalArchive(): void {
   Object.values(KEYS).forEach((key) => localStorage.removeItem(key));
 }
@@ -106,6 +117,7 @@ function writeLists(lists: Partial<Archive>, failureMessage: string): void {
   }
 }
 
+/** The current time, in the format every saved date uses. */
 const now = () => new Date().toISOString();
 
 /** Adds or replaces one item in a list, by id. New items go first or last. */
@@ -123,6 +135,7 @@ export const localStore: ArchiveStore = {
 
   async saveMix(values, existing) {
     const { mixes } = readMixes();
+    // Editing keeps the id and creation date; a new mix gets its own.
     const saved: Mix = existing ? { ...existing, ...values } : { ...values, id: crypto.randomUUID(), createdAt: now() };
     writeLists({ mixes: upsert(mixes, saved, "start") }, `This mix could not be saved. ${FULL}`);
     return saved;
@@ -141,6 +154,7 @@ export const localStore: ArchiveStore = {
     const { archive } = readLocalArchive();
     writeLists({
       mixes: archive.mixes.filter((item) => !ids.has(item.id)),
+      // Saved together with the mixes, so no collection is left pointing at a deleted mix.
       collections: archive.collections.map((collection) => ({ ...collection, mixIds: collection.mixIds.filter((id) => !ids.has(id)) })),
     }, `These mixes could not be removed. ${FULL}`);
   },
@@ -246,6 +260,7 @@ export const localStore: ArchiveStore = {
   async importArchive(incoming, { mode, label, failureMessage }) {
     const message = failureMessage || `The backup could not be imported. ${FULL} Your archive was left unchanged.`;
     if (mode === "replace") {
+      // A backup's collections may mention mixes it doesn't include; those mentions are dropped.
       const mixIds = new Set(incoming.mixes.map((mix) => mix.id));
       const archive: Archive = {
         ...incoming,
@@ -262,6 +277,7 @@ export const localStore: ArchiveStore = {
     }
 
     const { archive: current } = readLocalArchive();
+    // Adding: anything already here (same id) is skipped, so importing the same file twice is harmless.
     const existingMixIds = new Set(current.mixes.map((mix) => mix.id));
     const newMixes = incoming.mixes.filter((mix) => !existingMixIds.has(mix.id));
     const mixes = [...newMixes, ...current.mixes];
@@ -309,6 +325,7 @@ export const localStore: ArchiveStore = {
     };
   },
 
+  // Photos are already saved inside the archive here, so there's nothing to fetch.
   async prepareExport(archive) {
     return archive;
   },

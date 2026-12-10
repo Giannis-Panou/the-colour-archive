@@ -1,3 +1,8 @@
+/*
+ * My paints (/paints), one brand's paints (/paints?brand=…) and the shopping list (/paints/shopping).
+ * Why together: all three are views of the same list of paints, with the same form and actions.
+ */
+
 import { ArrowLeft, Check, ChevronDown, ClipboardCopy, ListChecks, LoaderCircle, PaintBucket, Plus, Search, ShoppingCart, Trash2, X } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Link, NavLink, useSearchParams } from "react-router";
@@ -17,6 +22,7 @@ import { BrandLogo } from "../components/paints/BrandLogo";
 import { PaintForm } from "../components/paints/PaintForm";
 import { SelectionBar } from "../components/SelectionBar";
 
+/** What the parent passes in. */
 interface PaintsPageProps {
   tab: "shelf" | "shopping";
   archive: ArchiveApi;
@@ -30,12 +36,15 @@ interface PaintsPageProps {
 /** The group for paints the built-in list doesn't know, on a brand's page. */
 const OTHER_RANGE = "Other paints";
 
+/** The one open dialog: the paint form, or a question before deleting. */
 type Dialog = null | { type: "form"; paint: OwnedPaint | null; initial?: Partial<PaintInput> } | { type: "deleteMany" } | { type: "deleteRange"; range: string };
 
+/** The choices in the sort menu. */
 const PAINT_SORTS = ["name", "recent"] as const;
 type PaintSort = (typeof PAINT_SORTS)[number];
 const STATUSES = Object.keys(STATUS_LABELS) as PaintStatus[];
 
+/** "Used in 2 mixes and 1 recipe". */
 const usageText = (use: PaintUse | undefined) => {
   if (!use) return "Not used yet";
   const parts = [use.mixIds.length && plural(use.mixIds.length, "mix", "mixes"), use.recipeIds.length && plural(use.recipeIds.length, "recipe")].filter(Boolean);
@@ -64,6 +73,7 @@ export function PaintsPage({ tab, archive, errors, notice, showNotice, onViewPai
   const recent = useRecentUse();
   const { paints, mixes, recipes, busy } = archive;
 
+  // Every paint the archive uses, whether or not it's on the list.
   const uses = useMemo(() => paintsInUse(mixes, recipes), [mixes, recipes]);
   const catalog = usePaintCatalog();
   /**
@@ -76,8 +86,10 @@ export function PaintsPage({ tab, archive, errors, notice, showNotice, onViewPai
   };
   const shelf = useMemo(() => new PaintShelf(paints), [paints]);
   const shopping = useMemo(() => shoppingList(paints, uses), [paints, uses]);
+  // Used in mixes but not on My paints: offered at the bottom of the page, one click to add.
   const unlisted = useMemo(() => uses.filter((use) => !shelf.find(use.brand, use.name) && (!brandParam || use.brand === brandParam)), [uses, shelf, brandParam]);
 
+  // The paints to show after searching and filtering, under their headings.
   const grouped = useMemo(() => {
     const search = query.trim().toLowerCase();
     const groups = new Map<string, OwnedPaint[]>();
@@ -120,6 +132,7 @@ export function PaintsPage({ tab, archive, errors, notice, showNotice, onViewPai
   const selection = useSelection(tab === "shelf" ? visibleIds : []);
   const selectedPaints = visiblePaints.filter((paint) => selection.selected.includes(paint.id));
 
+  /** Removes the picked paints. */
   async function removeSelected() {
     if (await archive.deletePaints(selectedPaints.map((paint) => paint.id))) {
       showNotice(`${plural(selectedPaints.length, "paint")} removed from My paints.`);
@@ -128,11 +141,13 @@ export function PaintsPage({ tab, archive, errors, notice, showNotice, onViewPai
     }
   }
 
+  /** Opens the paint form, clearing any old error first. */
   function openForm(paint: OwnedPaint | null, initial?: Partial<PaintInput>) {
     archive.setError("");
     setDialog({ type: "form", paint, initial });
   }
 
+  /** Saves the paint form. */
   async function save(values: PaintInput) {
     if (dialog?.type !== "form") return;
     const saved = await archive.savePaint(values, dialog.paint);
@@ -143,16 +158,19 @@ export function PaintsPage({ tab, archive, errors, notice, showNotice, onViewPai
     }
   }
 
+  /** Changes a paint's status from the shopping list, e.g. Bought. */
   async function setStatus(paint: OwnedPaint, status: PaintStatus) {
     markPaintUsed(paint);
     if (await archive.savePaint({ ...paint, status }, paint)) showNotice(`${paint.name}: ${STATUS_LABELS[status].toLowerCase()}.`);
   }
 
+  /** Adds a paint the mixes use, with everything already known about it. */
   async function addFromUse(use: PaintUse, status: PaintStatus) {
     const saved = await archive.savePaint({ name: use.name, brand: use.brand, range: catalog?.find(use.brand, use.name)?.range ?? "", swatch: swatchOf(use) || "#8593aa", status }, null);
     if (saved) showNotice(status === "want" ? `${use.name} added to your wishlist.` : `${use.name} added to My paints.`);
   }
 
+  /** Adds all of them, one by one. Stops at the first failure and reports how many were added. */
   async function addAllUnlisted() {
     let added = 0;
     for (const use of unlisted) {
@@ -174,6 +192,7 @@ export function PaintsPage({ tab, archive, errors, notice, showNotice, onViewPai
     && !(catalog?.rangesFor(brandParam ?? "") ?? []).includes(range)
     && brandPaints.some((paint) => (paint.range ?? "").trim() === range);
 
+  /** Copies the shopping list as plain text, to take to the shop. */
   async function copyList() {
     try {
       await navigator.clipboard.writeText(shoppingListText(shopping));

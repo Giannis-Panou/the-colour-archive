@@ -1,7 +1,15 @@
+/*
+ * Remembering a page's search, filters and sort.
+ * Why: opening a mix and coming back used to clear the search. Used instead of useState wherever a choice
+ * should still be there when you return.
+ */
+
 import { useCallback, useEffect, useState, type SetStateAction } from "react";
 
+/** Put before every name, to keep these apart from the archive's own data. */
 const PREFIX = "the-colour-archive-view:";
 
+/** The browser's storage, or null when it's blocked. */
 function storage(kind: "session" | "local"): Storage | null {
   try {
     return kind === "session" ? window.sessionStorage : window.localStorage;
@@ -10,6 +18,7 @@ function storage(kind: "session" | "local"): Storage | null {
   }
 }
 
+/** A remembered value, if there is one and it still makes sense. */
 function load<T>(kind: "session" | "local", key: string, initial: T, accept: (value: unknown) => boolean): T {
   try {
     const raw = storage(kind)?.getItem(PREFIX + key);
@@ -48,6 +57,7 @@ export function usePageState<T>(key: string, initial: T, accept: (value: unknown
     }
   }, [entry, initialJson, kind]);
 
+  /** Works like useState's setter: give it a value, or a function of the current one. */
   const set = useCallback((next: SetStateAction<T>) => {
     setEntry((previous) => ({ key: previous.key, value: typeof next === "function" ? (next as (value: T) => T)(previous.value) : next }));
   }, []);
@@ -55,6 +65,7 @@ export function usePageState<T>(key: string, initial: T, accept: (value: unknown
   return [current.value, set] as const;
 }
 
+// Ready-made checks for `accept`.
 export const isString = (value: unknown): value is string => typeof value === "string";
 export const isBoolean = (value: unknown): value is boolean => typeof value === "boolean";
 export const oneOf = <T extends string>(options: readonly T[]) => (value: unknown): value is T => options.includes(value as T);

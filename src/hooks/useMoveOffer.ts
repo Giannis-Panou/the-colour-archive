@@ -1,9 +1,15 @@
+/*
+ * The "Move this browser's mixes to your account?" question after signing in.
+ * Why: signing in switches to the account's archive, so mixes made before that would seem to have vanished.
+ */
+
 import { useMemo, useState } from "react";
 import type { Archive } from "../types";
 import type { ArchiveApi } from "./useArchive";
 import { describeCounts, isArchiveEmpty } from "../lib/archive";
 import { clearLocalArchive, readLocalArchive } from "../lib/stores/localStore";
 
+/** Remembers who answered "Keep them here", by account, so someone else signing in is still asked. */
 const MOVE_DISMISSED_KEY = "the-colour-archive-move-dismissed";
 
 /**
@@ -24,6 +30,7 @@ export function useMoveOffer({ archive, userId, showNotice }: {
     return isArchiveEmpty(local) ? null : local;
   }, [userId, archive.kind, archive.loading, archive.loadFailed, answeredFor]);
 
+  /** Copies everything into the account. This browser's copy is cleared only once that has worked. */
   async function move() {
     if (!offer || !userId) return;
     const result = await archive.importArchive(offer, {
@@ -37,6 +44,7 @@ export function useMoveOffer({ archive, userId, showNotice }: {
     showNotice(`Moved ${describeCounts(result.addedMixes, result.addedCollections)} to your account.`, 5000);
   }
 
+  /** "Keep them here": don't ask this account again. */
   function keep() {
     try { if (userId) localStorage.setItem(MOVE_DISMISSED_KEY, userId); } catch { /* storage unavailable */ }
     setAnsweredFor(userId ?? null);

@@ -1,3 +1,8 @@
+/*
+ * The starting point: puts the app on the page and registers the service worker.
+ * Why: index.html loads only this file; everything else is reached from <App />.
+ */
+
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router";
@@ -12,6 +17,8 @@ putHomeBeneathFirstPage();
 const root = document.getElementById("root");
 if (!root) throw new Error("The #root element is missing from index.html.");
 
+// StrictMode runs effects twice during development, to expose ones that don't clean up after themselves.
+// BrowserRouter gives every page a real address.
 createRoot(root).render(
   <StrictMode>
     <BrowserRouter>

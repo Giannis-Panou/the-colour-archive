@@ -1,8 +1,15 @@
+/*
+ * Who is signed in, and signing out or changing account details.
+ * Why: the one place that listens to Supabase's sign-in events, so the rest of the app just asks "is there a
+ * user?". Signing in itself happens in SignInDialog.
+ */
+
 import type { Session, User, UserAttributes } from "@supabase/supabase-js";
 import { useCallback, useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router";
 import { supabase } from "../lib/supabase";
 
+/** What a sign-in email adds to the address. */
 const AUTH_PARAMS = ["code", "error", "error_code", "error_description"];
 
 /** Reads a sign-in link error (expired, already used) from the address, once. */
@@ -21,6 +28,7 @@ export function useAuth() {
   const navigate = useNavigate();
   const location = useLocation();
   const [session, setSession] = useState<Session | null>(null);
+  // False until the first check finishes. With no accounts set up, there's nothing to wait for.
   const [ready, setReady] = useState(!supabase);
   const [recovering, setRecovering] = useState(false);
   const [linkError] = useState(readLinkError);
@@ -54,12 +62,14 @@ export function useAuth() {
     navigate({ pathname: location.pathname, search: search ? `?${search}` : "", hash: location.hash }, { replace: true });
   }, [ready, location.pathname, location.search, location.hash, navigate]);
 
+  /** Signs out. Supabase's default ends the sign-in on every device, not only this one. */
   const signOut = useCallback(async () => {
     if (!supabase) return;
     const { error } = await supabase.auth.signOut();
     if (error) throw error;
   }, []);
 
+  /** Changes the display name or password, and updates what's on screen. */
   const updateUser = useCallback(async (changes: UserAttributes): Promise<User> => {
     if (!supabase) throw new Error("Accounts aren't set up on this copy of the app.");
     const { data, error } = await supabase.auth.updateUser(changes);
@@ -69,6 +79,7 @@ export function useAuth() {
   }, []);
 
   const user = session?.user ?? null;
+  // The name they chose, else the first part of their email.
   const displayName = user ? (String(user.user_metadata?.display_name ?? "").trim() || user.email?.split("@")[0] || "You") : "";
 
   return {
@@ -84,4 +95,5 @@ export function useAuth() {
   };
 }
 
+/** What this hook gives back, as a type. */
 export type Auth = ReturnType<typeof useAuth>;

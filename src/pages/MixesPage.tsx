@@ -1,3 +1,9 @@
+/*
+ * The Mixes page (/mixes), and also one open collection (/collections/:id).
+ * Why both: a collection is the same grid with fewer mixes in it, so search, filters, sorting and select mode
+ * are written once.
+ */
+
 import { Archive, ArrowLeft, Beaker, Check, ChevronDown, Folder, ListChecks, LoaderCircle, Pipette, Plus, Search, Share2, Star, Trash2, X } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Link } from "react-router";
@@ -12,6 +18,7 @@ import type { PaintShelf } from "../lib/paints";
 import { mixLastUsed, useRecentUse, type RecentUse } from "../lib/recent";
 import { paintKey, plural } from "../lib/validation";
 
+/** The choices in the sort menu. */
 const SORT_ORDERS = ["newest", "recent", "oldest", "name", "hue"] as const;
 type SortOrder = (typeof SORT_ORDERS)[number];
 const SORTS: { id: SortOrder; label: string }[] = [
@@ -22,7 +29,9 @@ const SORTS: { id: SortOrder; label: string }[] = [
   { id: "hue", label: "By colour" },
 ];
 
+/** When a mix was made, as a number to sort by. */
 const time = (mix: Mix) => new Date(mix.createdAt).getTime();
+/** How each sort order compares two mixes. */
 const COMPARE: Record<SortOrder, (a: Mix, b: Mix, recent: RecentUse) => number> = {
   newest: (a, b) => time(b) - time(a),
   recent: (a, b, recent) => mixLastUsed(b, recent) - mixLastUsed(a, recent) || time(b) - time(a),
@@ -31,6 +40,7 @@ const COMPARE: Record<SortOrder, (a: Mix, b: Mix, recent: RecentUse) => number> 
   hue: (a, b) => hueSortKey(a.color) - hueSortKey(b.color),
 };
 
+/** What the parent passes in. */
 interface MixesPageProps {
   mixes: Mix[];
   /** The open collection, or null for the whole archive. */
@@ -71,7 +81,9 @@ export function MixesPage({
   const [favoritesOnly, setFavoritesOnly] = usePageState(`${view}:favourites`, false, isBoolean);
   const recent = useRecentUse();
 
+  // What this page is about: the collection's mixes, or all of them.
   const collectionMixes = useMemo(() => (collection ? mixes.filter((mix) => collection.mixIds.includes(mix.id)) : mixes), [mixes, collection]);
+  // For the summary cards at the top.
   const uniquePaints = useMemo(() => new Set(mixes.flatMap((mix) => mix.paints.map((paint) => `${paint.brand}:${paint.name}`))).size, [mixes]);
   const recentMixes = useMemo(() => [...mixes].sort((a, b) => time(b) - time(a)).slice(0, 6), [mixes]);
 
@@ -91,6 +103,7 @@ export function MixesPage({
   const favoriteCount = collectionMixes.filter((mix) => mix.favorite).length;
 
   const filtersActive = Boolean(query.trim() || family || paintFilter || favoritesOnly);
+  // What's left after the search and every filter, in the chosen order.
   const visibleMixes = useMemo(() => {
     const search = query.trim().toLowerCase();
     return collectionMixes
@@ -108,6 +121,7 @@ export function MixesPage({
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const selectedMixes = visibleMixes.filter((mix) => selection.selected.includes(mix.id));
 
+  /** Deletes the picked mixes. Select mode stays on if it failed, so nothing needs picking again. */
   async function deleteSelected() {
     if (await onDeleteMixes(selectedMixes)) {
       setConfirmingDelete(false);
@@ -115,6 +129,7 @@ export function MixesPage({
     }
   }
 
+  /** Back to showing everything. */
   function clearFilters() {
     setQuery("");
     setFamily(null);

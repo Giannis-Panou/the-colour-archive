@@ -1,4 +1,10 @@
 /// <reference types="vitest/config" />
+
+/*
+ * Settings for Vite (runs the app while developing, and builds it) and Vitest (the unit tests).
+ * Why: both read this file, so the tests handle the code the same way the real build does.
+ */
+
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 
@@ -18,6 +24,7 @@ export default defineConfig({
   test: {
     // Unit tests only; the browser tests in e2e/ run with Playwright.
     include: ["src/**/*.test.ts"],
+    // A pretend browser page, since much of the code expects localStorage and document.
     environment: "jsdom",
   },
 });

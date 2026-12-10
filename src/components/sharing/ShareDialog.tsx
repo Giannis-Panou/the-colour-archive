@@ -1,10 +1,17 @@
+/*
+ * Makes a share link and helps pass it on.
+ * Why the link is made as soon as this opens: by the time you reach for Copy, it's usually ready.
+ */
+
 import { Check, LoaderCircle, Share2, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { ShareLinkResult, ShareTarget } from "../../types";
 import { Modal } from "../Modal";
 
+/** Making the link, failed, or ready with it. */
 type State = { status: "creating" } | { status: "error"; message: string } | ({ status: "ready" } & ShareLinkResult);
 
+/** What the parent passes in. */
 interface ShareDialogProps {
   target: ShareTarget;
   signedIn: boolean;
@@ -20,6 +27,7 @@ export function ShareDialog({ target, signedIn, onCreate, onSignIn, onClose }: S
   const request = useRef<Promise<ShareLinkResult> | null>(null);
   const linkInput = useRef<HTMLInputElement>(null);
   const photoCount = target.mixes.filter((mix) => mix.image).length;
+  // Phones have a share menu of their own (Messages, WhatsApp and so on); most desktops don't.
   const canShare = typeof navigator.share === "function";
 
   // One request per dialog, even when React runs effects twice in development.
@@ -33,6 +41,7 @@ export function ShareDialog({ target, signedIn, onCreate, onSignIn, onClose }: S
     return () => { cancelled = true; };
   }, [onCreate, target]);
 
+  /** Copies the link. If the browser refuses, the link is selected so it can be copied by hand. */
   async function copyLink(url: string) {
     try {
       await navigator.clipboard.writeText(url);
@@ -45,6 +54,7 @@ export function ShareDialog({ target, signedIn, onCreate, onSignIn, onClose }: S
     }
   }
 
+  /** Opens the phone's share menu. Closing it without sharing isn't an error. */
   async function shareNatively(url: string) {
     try {
       await navigator.share({ title: target.title, text: `${target.title} · The Colour Archive`, url });

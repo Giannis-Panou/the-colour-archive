@@ -1,3 +1,8 @@
+/*
+ * The Recipes page (/recipes): every recipe as a card, with a search.
+ * Why the form comes from useRecipeForm: a recipe's own page needs the same one.
+ */
+
 import { BookOpen, LoaderCircle, Plus, Search, X } from "lucide-react";
 import { useMemo } from "react";
 import { useNavigate } from "react-router";
@@ -9,6 +14,7 @@ import { recipePath } from "../lib/paths";
 import { PageBanners, PageHeading } from "../components/PageHeading";
 import { RecipeCard } from "../components/recipes/RecipeCard";
 
+/** What the parent passes in. */
 interface RecipesPageProps {
   archive: ArchiveApi;
   shelf: PaintShelf;
@@ -22,8 +28,10 @@ export function RecipesPage({ archive, shelf, errors, notice, showNotice }: Reci
   const navigate = useNavigate();
   const [query, setQuery] = usePageState("recipes:query", "", isString);
   const { openForm, duplicate, remove, form } = useRecipeForm(archive, showNotice);
+  // Steps hold only a mix's id; this finds the mix, for its name and colour.
   const mixesById = useMemo(() => new Map(archive.mixes.map((mix) => [mix.id, mix])), [archive.mixes]);
 
+  // The search covers names, notes, techniques, and the paints and mixes in every step.
   const visible = useMemo(() => {
     const search = query.trim().toLowerCase();
     if (!search) return archive.recipes;

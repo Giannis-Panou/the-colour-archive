@@ -23,10 +23,12 @@ const BRANDS = [
   { file: "Monument", brand: "Pro Acryl" },
 ];
 
+// Colours are written as `#rrggbb` inside backticks in the source files.
 const HEX = /`(#[0-9A-Fa-f]{6})`/;
 
 /** Reads one brand's Markdown table by its column names (the files don't all use the same columns). */
 function parseTable(markdown, file) {
+  // Table rows start with |. The first is the column names and the second a divider, so paints start at the third.
   const lines = markdown.split(/\r?\n/).filter((line) => line.startsWith("|"));
   const cells = (line) => line.slice(1, line.endsWith("|") ? -1 : undefined).split("|").map((cell) => cell.trim());
   const header = cells(lines[0]).map((name) => name.toLowerCase());
@@ -50,6 +52,7 @@ const brands = {};
 for (const { file, brand } of BRANDS) {
   const response = await fetch(`${SOURCE}/${file}.md`);
   if (!response.ok) throw new Error(`${file}: download failed (${response.status})`);
+  // The source lists some paints twice; only the first is kept.
   const seen = new Set();
   const paints = parseTable(await response.text(), file).filter(([name, set]) => {
     const key = `${name.toLowerCase()}|${set.toLowerCase()}`;
@@ -57,6 +60,7 @@ for (const { file, brand } of BRANDS) {
     seen.add(key);
     return true;
   });
+  // Always the same order, so an update shows only what really changed.
   paints.sort((a, b) => a[0].localeCompare(b[0]) || a[1].localeCompare(b[1]));
   brands[brand] = paints;
   console.log(`${brand.padEnd(18)} ${paints.length} paints`);

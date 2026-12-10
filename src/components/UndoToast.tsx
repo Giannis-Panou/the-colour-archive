@@ -1,6 +1,12 @@
+/*
+ * The Undo message after deleting something.
+ * Why: taking a mistake back is quicker than answering "Are you sure?" every single time.
+ */
+
 import { RotateCcw, Trash2 } from "lucide-react";
 import { useEffect } from "react";
 
+/** What the parent passes in. */
 interface UndoToastProps {
   message: string;
   onUndo: () => void;

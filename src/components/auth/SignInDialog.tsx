@@ -1,3 +1,9 @@
+/*
+ * Signing in, creating an account, and asking for a password reset.
+ * Why one dialog: the three share the same email box and people often switch between them, so nothing typed is
+ * lost. The password goes straight to Supabase and is never stored by this app.
+ */
+
 import { KeyRound, Mail, X } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { describeAuthError, MIN_PASSWORD_LENGTH } from "../../lib/errors";
@@ -6,6 +12,7 @@ import { requireSupabase, setRememberMe } from "../../lib/supabase";
 import { Modal } from "../Modal";
 import { PasswordField } from "./PasswordField";
 
+/** Only catches typing slips. Whether the address is real is proved by the email itself. */
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /**
@@ -14,10 +21,15 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
  */
 export const EMAIL_LINK_SIGN_IN = false;
 
+// How to sign in, which of the three forms is showing, and which email was just sent.
 type Method = "password" | "link";
 type Mode = "signin" | "signup" | "forgot";
 type Sent = "link" | "confirm" | "reset";
 
+/**
+ * The title and text after an email is sent. The reset text says "if there's an account" on purpose, so
+ * nobody can use this form to find out who has one.
+ */
 const SENT_COPY: Record<Sent, [string, string]> = {
   link: ["Check your inbox", "We sent a sign-in link to"],
   confirm: ["Confirm your email", "Your account is created. To finish, open the confirmation link we sent to"],
@@ -35,6 +47,7 @@ export function SignInDialog({ onClose }: { onClose: () => void }) {
   const [sent, setSent] = useState<Sent | null>(null);
   const [error, setError] = useState("");
 
+  /** Changes form, clearing messages that belonged to the previous one. The email stays. */
   function switchTo(nextMethod: Method, nextMode: Mode = "signin") {
     setMethod(nextMethod);
     setMode(nextMode);
@@ -42,6 +55,7 @@ export function SignInDialog({ onClose }: { onClose: () => void }) {
     setSent(null);
   }
 
+  /** Checks what was typed, then does whichever of the jobs the form is for. */
   async function submit(event: FormEvent) {
     event.preventDefault();
     const address = email.trim();
@@ -74,6 +88,7 @@ export function SignInDialog({ onClose }: { onClose: () => void }) {
           setError("There's already an account for this email. Sign in instead, or choose “Forgot password?”.");
           return;
         }
+        // With email confirmation switched off in Supabase, a new account is signed in straight away.
         if (data.session) {
           onClose();
           return;

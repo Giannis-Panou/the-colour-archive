@@ -1,9 +1,15 @@
+/*
+ * The form for a collection: its name, and a list of mixes to tick.
+ * Why one form for both: creating and managing a collection ask for exactly the same things.
+ */
+
 import { Archive, Check, LoaderCircle, X } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import type { Collection, CollectionInput, Mix } from "../../types";
 import { Modal } from "../Modal";
 import { useDiscardGuard } from "../../hooks/useDiscardGuard";
 
+/** What the parent passes in. */
 interface CollectionFormProps {
   mixes: Mix[];
   collections: Collection[];
@@ -15,16 +21,20 @@ interface CollectionFormProps {
   onClose: () => void;
 }
 
+/** Add or manage a collection. */
 export function CollectionForm({ mixes, collections, collection, busy, saveError, onSave, onClose }: CollectionFormProps) {
   const [name, setName] = useState(collection?.name || "");
   const [selectedIds, setSelectedIds] = useState<string[]>(collection?.mixIds || []);
   const [error, setError] = useState("");
+  // Counts only mixes that still exist, in case one was deleted.
   const selectedCount = selectedIds.filter((id) => mixes.some((mix) => mix.id === id)).length;
 
+  /** Ticks or unticks a mix. */
   function toggleMix(id: string) {
     setSelectedIds((current) => (current.includes(id) ? current.filter((mixId) => mixId !== id) : [...current, id]));
   }
 
+  /** Checks the name is there and not already used, then saves. */
   function submit(event: FormEvent) {
     event.preventDefault();
     if (busy) return;

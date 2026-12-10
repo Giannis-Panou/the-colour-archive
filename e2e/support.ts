@@ -1,3 +1,8 @@
+/*
+ * Shared helpers for the browser tests: sample data, made-up photos, common steps and pretend accounts.
+ * Why: when a button or form changes, the steps that use it are fixed once here rather than in every test.
+ */
+
 import { expect, type BrowserContext, type Page } from "@playwright/test";
 import fs from "node:fs";
 import os from "node:os";
@@ -14,16 +19,19 @@ function readEnv(name: string): string {
     return "";
   }
 }
+// Tests that need Supabase are skipped when these are missing.
 export const SUPABASE_URL = readEnv("VITE_SUPABASE_URL");
 export const SUPABASE_KEY = readEnv("VITE_SUPABASE_PUBLISHABLE_KEY");
 export const HAS_SUPABASE = Boolean(SUPABASE_URL && SUPABASE_KEY);
 export const AUTH_STORAGE_KEY = HAS_SUPABASE ? `sb-${new URL(SUPABASE_URL).hostname.split(".")[0]}-auth-token` : "";
 
+/** The fixed archive most tests start from. It never changes, so tests can count on exact numbers. */
 interface SampleMix { id: string; name: string; color: string; notes: string; image: string; createdAt: string; paints: { name: string; brand: string; drops: string; swatch: string }[] }
 interface SampleCollection { id: string; name: string; mixIds: string[]; createdAt?: string }
 export const sample: { mixes: SampleMix[]; collections: SampleCollection[] } = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, "fixtures", "archive.json"), "utf8"));
 export const SAMPLE_PATH = path.join(import.meta.dirname, "fixtures", "archive.json");
 
+// Test files go in a temporary folder, outside the project.
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "colour-archive-e2e-"));
 export const tempFile = (name: string, contents: string | Buffer) => {
   const file = path.join(tmp, name);
@@ -58,9 +66,11 @@ export function makePng(name: string, width: number, height: number, pixel: (x: 
 /** Left half red, right half blue: sampling either side proves the picker reads real pixels. */
 export const TWO_TONE = makePng("two-tone.png", 400, 200, (x) => (x < 200 ? [220, 30, 30] : [30, 60, 200]));
 
+/** Whether a picked colour is close enough. JPEG changes colours slightly, so an exact match isn't fair. */
 export const near = (hex: string, rgb: [number, number, number], tolerance = 24) =>
   [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).every((channel, i) => Math.abs(channel - rgb[i]) <= tolerance);
 
+/** What the app really saved in the browser, to check beyond what's on screen. */
 export const stored = (page: Page) => page.evaluate(() => ({
   mixes: JSON.parse(localStorage.getItem("the-colour-archive-mixes") || "[]") as { id: string; name: string; image: string; color: string; createdAt: string; paints: { drops: string }[] }[],
   collections: JSON.parse(localStorage.getItem("the-colour-archive-collections") || "[]") as { id: string; name: string; mixIds: string[] }[],
@@ -73,6 +83,7 @@ export async function disableShareSheet(context: BrowserContext) {
   });
 }
 
+/** Fills in and saves the mix form, as a person would. */
 export async function addMix(page: Page, { name, paints = [["Red", "Citadel", "2"]], notes = "" }: { name: string; paints?: [string, string, string][]; notes?: string }) {
   await page.getByRole("button", { name: /New colour mix/ }).click();
   const dialog = page.getByRole("dialog");
@@ -113,6 +124,7 @@ export async function shareFromDialog(page: Page, trigger: ReturnType<Page["getB
 
 // ---------- A signed-in account without a real one: a stand-in session plus mocked Supabase ----------
 
+/** The pretend person behind mockSignedIn. */
 export const mockUser = {
   id: "11111111-2222-4333-8444-555555555555", aud: "authenticated", role: "authenticated", email: "giannis@example.com",
   created_at: "2026-10-02T09:00:00Z", last_sign_in_at: "2026-11-09T08:30:00Z",
@@ -160,8 +172,10 @@ export async function mockSignedIn(context: BrowserContext, options: { missingWo
 
 // ---------- Real accounts for the live tests (needs anonymous sign-in switched on) ----------
 
+/** A real, throwaway account in Supabase. */
 export interface LiveUser { id: string; token: string; session: string }
 
+/** Creates one. These stay in Supabase until deleted by hand (Authentication → Users). */
 export async function signUpAnonymously(): Promise<LiveUser> {
   const response = await fetch(`${SUPABASE_URL}/auth/v1/signup`, { method: "POST", headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" }, body: "{}" });
   const data = await response.json() as { access_token?: string; refresh_token: string; expires_in: number; expires_at: number; user: { id: string }; msg?: string };
@@ -173,6 +187,7 @@ export async function signUpAnonymously(): Promise<LiveUser> {
   };
 }
 
+/** For calling Supabase directly: as this user, or as a visitor when there's none. */
 export const authHeaders = (user?: LiveUser) => ({
   apikey: SUPABASE_KEY,
   "Content-Type": "application/json",

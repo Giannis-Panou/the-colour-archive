@@ -1,6 +1,13 @@
+/*
+ * A password box with a button to show what's typed.
+ * Why: used by signing in, the reset dialog and the profile page. autoComplete tells password managers whether
+ * to fill in the old password or suggest a new one.
+ */
+
 import { Eye, EyeOff } from "lucide-react";
 import { useState } from "react";
 
+/** What the parent passes in. */
 interface PasswordFieldProps {
   id: string;
   label: string;
@@ -12,6 +19,7 @@ interface PasswordFieldProps {
   hint?: string;
 }
 
+/** The label, the box, the show/hide button and an optional hint. */
 export function PasswordField({ id, label, value, onChange, autoComplete, autoFocus = false, hint = "" }: PasswordFieldProps) {
   const [visible, setVisible] = useState(false);
   return (

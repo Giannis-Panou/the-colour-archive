@@ -1,9 +1,16 @@
+/*
+ * Asks what to do with a chosen backup file.
+ * Why: "replace" deletes what's there now, so the file's contents are shown first and the safer choice, adding,
+ * is the one already selected.
+ */
+
 import { Upload } from "lucide-react";
 import type { Archive, ImportMode } from "../../types";
 import { describeOther } from "../../lib/archive";
 import { plural } from "../../lib/validation";
 import { ConfirmDialog } from "../ConfirmDialog";
 
+/** What the parent passes in. */
 interface ImportBackupDialogProps {
   backup: Archive;
   /** How many mixes are in the archive now, to warn before replacing them. */

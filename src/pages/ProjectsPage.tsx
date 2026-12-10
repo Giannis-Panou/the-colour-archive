@@ -1,3 +1,7 @@
+/*
+ * The Projects page (/projects): a card for each model or army.
+ */
+
 import { Hammer, LoaderCircle, Plus } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router";
@@ -18,6 +22,7 @@ function projectColors(project: Project, recipesById: Map<string, Recipe>, mixes
   return [...new Set(colors)].slice(0, 8);
 }
 
+/** What the parent passes in. */
 interface ProjectsPageProps {
   archive: ArchiveApi;
   errors: string[];
@@ -29,9 +34,11 @@ interface ProjectsPageProps {
 export function ProjectsPage({ archive, errors, notice, showNotice }: ProjectsPageProps) {
   const navigate = useNavigate();
   const [creating, setCreating] = useState(false);
+  // Projects hold only ids; these find each recipe and mix quickly.
   const recipesById = useMemo(() => new Map(archive.recipes.map((recipe) => [recipe.id, recipe])), [archive.recipes]);
   const mixesById = useMemo(() => new Map(archive.mixes.map((mix) => [mix.id, mix])), [archive.mixes]);
 
+  /** Saves a new project and opens it, since the next step is adding photos. */
   async function create(values: ProjectInput) {
     const saved = await archive.saveProject(values, null);
     if (!saved) return;
@@ -40,6 +47,7 @@ export function ProjectsPage({ archive, errors, notice, showNotice }: ProjectsPa
     navigate(`/projects/${saved.id}`);
   }
 
+  /** Opens an empty project form, clearing any old error first. */
   function openForm() {
     archive.setError("");
     setCreating(true);

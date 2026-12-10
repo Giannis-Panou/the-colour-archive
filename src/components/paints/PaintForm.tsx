@@ -1,3 +1,9 @@
+/*
+ * The form for a paint on My paints: name, brand, range, colour and status.
+ * Why it's longer than the others: it fills in the range and colour from the built-in list while you type, but
+ * must never overwrite something you chose yourself. Most of the state below keeps track of who set what.
+ */
+
 import { Check, ChevronDown, LoaderCircle, Trash2, X } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import type { OwnedPaint, PaintInput, PaintStatus } from "../../types";
@@ -13,6 +19,7 @@ import { useDiscardGuard } from "../../hooks/useDiscardGuard";
 /** The brand and range menus' last choice: type one that isn't listed. */
 const OTHER_CHOICE = "__other";
 
+/** What the parent passes in. */
 interface PaintFormProps {
   /** The paint to edit, or null to add one. `initial` pre-fills a new one. */
   paint: OwnedPaint | null;
@@ -26,6 +33,7 @@ interface PaintFormProps {
   onClose: () => void;
 }
 
+/** Add or edit a paint. */
 export function PaintForm({ paint, initial, paints, busy, saveError, onSave, onDeleteRange, onClose }: PaintFormProps) {
   const [confirmingRange, setConfirmingRange] = useState<string | null>(null);
   const [name, setName] = useState(paint?.name ?? initial?.name ?? "");
@@ -55,6 +63,7 @@ export function PaintForm({ paint, initial, paints, busy, saveError, onSave, onD
     .filter((option) => !listRanges.includes(option))
     .sort((a, b) => a.localeCompare(b));
   const brandRanges = [...yourRanges, ...listRanges];
+  // For the range menu: this paint's own ranges are listed apart from the brand's others.
   const paintRanges = catalog?.rangesOf(brand, name) ?? [];
   const otherRanges = listRanges.filter((option) => !paintRanges.includes(option));
   // A range that isn't in the menu (typed under Other) shows in the text field.
@@ -79,11 +88,13 @@ export function PaintForm({ paint, initial, paints, busy, saveError, onSave, onD
     }
   }
 
+  /** The name changed: look it up again. */
   function typeName(value: string) {
     setName(value);
     applyList(brand, value, range, rangeChosen);
   }
 
+  /** The brand changed: look it up again, and drop a range that isn't theirs. */
   function typeBrand(value: string) {
     setBrand(value);
     // A range from the previous brand doesn't carry over.
@@ -95,6 +106,7 @@ export function PaintForm({ paint, initial, paints, busy, saveError, onSave, onD
     applyList(value, name, keepRange ? range : "", keepRange && rangeChosen);
   }
 
+  /** A range was picked from the menu, or "Add a new range…". */
   function chooseRange(value: string) {
     setRangeChosen(true);
     if (value === OTHER_CHOICE) {
@@ -107,6 +119,7 @@ export function PaintForm({ paint, initial, paints, busy, saveError, onSave, onD
     applyList(brand, name, value, true);
   }
 
+  /** A brand was picked from the menu, or "Other…" to type one. */
   function chooseBrand(value: string) {
     if (value === OTHER_CHOICE) {
       setTypingBrand(true);
@@ -117,6 +130,7 @@ export function PaintForm({ paint, initial, paints, busy, saveError, onSave, onD
     }
   }
 
+  /** A suggestion was picked: fill in everything the list knows about it. */
   function pickFromList(paint: CatalogPaint) {
     setName(paint.name);
     setBrand(paint.brand);
@@ -129,6 +143,7 @@ export function PaintForm({ paint, initial, paints, busy, saveError, onSave, onD
     setPickedByHand(false);
   }
 
+  /** Checks for a name and for a paint that's already listed, then saves. */
   function submit(event: FormEvent) {
     event.preventDefault();
     if (busy) return;

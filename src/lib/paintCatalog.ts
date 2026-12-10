@@ -3,6 +3,7 @@
 // The colours were estimated from product photos; no brand publishes official values, so the app
 // calls them approximate and always lets the person change them.
 
+/** One paint from the built-in list. */
 export interface CatalogPaint {
   name: string;
   brand: string;
@@ -16,8 +17,10 @@ export interface CatalogFile {
   brands: Record<string, string[][]>;
 }
 
+/** Shown wherever a listed colour appears: the licence asks for credit, and people should know it's approximate. */
 export const CATALOG_CREDIT = "Paint colours from the Miniature Painter Pro paint list (MIT). Approximate.";
 
+/** For comparing names: ignores capitals, extra spaces and curly or straight apostrophes. */
 const normalise = (text: string) => text.toLowerCase().replace(/[’'`]/g, "'").replace(/\s+/g, " ").trim();
 /** Looser form for searching: punctuation ignored, so "ardcoat" finds "'Ardcoat". */
 const searchable = (text: string) => normalise(text).replace(/[^a-z0-9 ]/g, "");
@@ -38,6 +41,7 @@ const BRAND_ALIASES: Record<string, string> = {
   "monument": "pro acryl",
   "monument hobbies": "pro acryl",
 };
+/** A brand's name for comparing, after the aliases above. */
 const brandKey = (brand: string) => {
   const key = normalise(brand);
   return BRAND_ALIASES[key] ?? key;
@@ -56,6 +60,10 @@ function rangeRank(range: string): number {
   return rank;
 }
 
+/**
+ * The list, arranged for looking things up.
+ * Why: it has thousands of paints and is searched on every key press, so the work is done once here.
+ */
 export class PaintCatalog {
   readonly paints: CatalogPaint[];
   readonly brands: string[];
@@ -77,6 +85,7 @@ export class PaintCatalog {
       if (!current || rangeRank(paint.range) < rangeRank(current.range)) this.preferred.set(key, paint);
     }
     for (const paint of this.preferred.values()) this.index.push({ paint, text: searchable(paint.name) });
+    // Count each brand's ranges, so the menus can list the biggest (most likely) first.
     const counts = new Map<string, Map<string, number>>();
     for (const paint of this.paints) {
       this.exact.set(`${brandKey(paint.brand)}|${normalise(paint.name)}|${normalise(paint.range)}`, paint);
@@ -126,12 +135,14 @@ export class PaintCatalog {
    */
   search(query: string, brand = "", limit = 8): CatalogPaint[] {
     const text = searchable(query);
+    // One letter would match hundreds of paints.
     if (text.length < 2) return [];
     const preferredBrand = brand.trim() ? brandKey(brand) : "";
     const scored: { paint: CatalogPaint; score: number }[] = [];
     for (const { paint, text: name } of this.index) {
       const at = name.indexOf(text);
       if (at === -1) continue;
+      // Lower scores come first: where the match is, then whether it's another brand, then how common the range is.
       const place = at === 0 ? 0 : name[at - 1] === " " ? 1 : 2;
       const otherBrand = preferredBrand && brandKey(paint.brand) !== preferredBrand ? 3 : 0;
       // Discontinued and airbrush-only paints follow current brush paints that match as well.
@@ -144,6 +155,7 @@ export class PaintCatalog {
   }
 }
 
+/** The one download, shared by every form that asks for it. */
 let loading: Promise<PaintCatalog> | null = null;
 
 /** Loads the list once, on first use; it's a separate download so pages that don't need it stay small. */

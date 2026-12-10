@@ -11,6 +11,7 @@ const [command, first, second] = process.argv.slice(2);
 const LOOKS = [["workbench", "light"], ["workbench", "dark"], ["lamplight", "light"], ["lamplight", "dark"], ["atelier", "light"], ["atelier", "dark"]];
 const SIZES = [[390, 844], [768, 1024], [1280, 800]];
 
+// Takes the full set. Time, randomness and fonts are all pinned down, or every run would differ.
 async function capture(folder) {
   fs.mkdirSync(folder, { recursive: true });
   const browser = await chromium.launch({ channel: "chrome" });
@@ -109,6 +110,7 @@ async function capture(folder) {
   console.log(`${count} screenshots in ${folder}`);
 }
 
+// Identical files are skipped; the rest are compared pixel by pixel, with the differences marked in red.
 async function compare(before, after) {
   const names = fs.readdirSync(before).filter((name) => name.endsWith(".png")).sort();
   const missing = names.filter((name) => !fs.existsSync(path.join(after, name)));

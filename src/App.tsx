@@ -1,3 +1,9 @@
+/*
+ * Puts the whole app together: which page each address shows, the one open dialog, and what buttons do.
+ * Why: pages only show things and report clicks. The actions several pages share (saving a mix, deleting,
+ * sharing) live here once, so they behave the same wherever they're used.
+ */
+
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Navigate, Route, Routes, useLocation, useNavigate } from "react-router";
 import type { Archive, Collection, CollectionInput, Mix, MixInput, OwnedPaint, PaintInput, PaintStatus, ShareTarget } from "./types";
@@ -62,8 +68,10 @@ type Dialog =
 export default function App() {
   const navigate = useNavigate();
   const location = useLocation();
+  // Each hook looks after one job; App connects them. The order matters: later ones use earlier ones.
   const shared = useSharedLink();
   const auth = useAuth();
+  // Checked once, before the first drawing, to know whether to wait for the account.
   const [startsSignedIn] = useState(hasStoredSession);
   const archive = useArchive({ user: auth.user, authReady: auth.ready, startsSignedIn });
   const { notice, showNotice } = useNotice();
@@ -87,6 +95,7 @@ export default function App() {
 
   // My paints, shared by every page that marks paints you don't own.
   const shelf = useMemo(() => new PaintShelf(archive.paints), [archive.paints]);
+  // The number on the My paints tab.
   const shoppingCount = useMemo(() => shoppingList(archive.paints, paintsInUse(archive.mixes, archive.recipes)).length, [archive.paints, archive.mixes, archive.recipes]);
 
   // Leaving a collection that no longer exists (deleted, replaced by an import) returns to the list.
@@ -96,11 +105,13 @@ export default function App() {
   }, [missingCollection, navigate]);
 
   // ---------- Mixes ----------
+  /** Opens the mix form: for an existing mix, or a new one (optionally filled in already). */
   function openMixForm(mix: Mix | null, initial?: MixInput) {
     if (archive.kind === "cloud") archive.setError("");
     setDialog({ type: "mix", mix, initial });
   }
 
+  /** Saves the mix form. If that fails the form stays open, with the error inside it. */
   async function saveMix(values: MixInput) {
     if (dialog?.type !== "mix") return;
     const saved = await archive.saveMix(values, dialog.mix);
@@ -112,10 +123,12 @@ export default function App() {
     if (!dialog.mix && location.pathname.startsWith("/mixes/")) navigate(mixPath(saved.id));
   }
 
+  /** Hides the mix at once and deletes it a few seconds later, unless Undo is pressed. */
   function deleteMix(mix: Mix) {
     archive.deleteWithUndo({ message: `“${mix.name}” deleted.`, hidden: { mixes: [mix.id] }, commit: () => archive.deleteMix(mix) });
   }
 
+  /** Deletes several mixes. There's no Undo here, so the page asks first. */
   async function deleteMixes(mixes: Mix[]) {
     const done = await archive.deleteMixes(mixes);
     if (done) showNotice(`${plural(mixes.length, "mix", "mixes")} removed from your archive.`);
@@ -130,6 +143,7 @@ export default function App() {
     openMixForm(null, { name: `${mix.name} (copy)`.slice(0, 70), color: mix.color, notes: mix.notes, image, paints: mix.paints.map((paint) => ({ ...paint })) });
   }
 
+  /** Stars or unstars a mix. */
   async function toggleFavorite(mix: Mix) {
     markMixUsed(mix.id);
     const saved = await archive.setFavorite(mix, !mix.favorite);
@@ -137,21 +151,25 @@ export default function App() {
   }
 
   const { undoDelete } = archive;
+  /** The Undo button, and Ctrl+Z. */
   const undo = useCallback(() => {
     if (undoDelete()) showNotice("Undone. It’s back where it was.");
   }, [undoDelete, showNotice]);
 
   // ---------- Paints (from a paint's profile) ----------
+  /** Moves a paint between on the shelf, running low and wishlist. */
   async function setPaintStatus(paint: OwnedPaint, status: PaintStatus) {
     markPaintUsed(paint);
     if (await archive.savePaint({ ...paint, status }, paint)) showNotice(`${paint.name}: ${STATUS_LABELS[status].toLowerCase()}.`);
   }
 
+  /** "I own it" and "Wishlist" on the page of a paint that isn't on My paints. */
   async function addPaint(paint: PaintRef & { range: string; swatch: string }, status: PaintStatus) {
     const saved = await archive.savePaint({ name: paint.name, brand: paint.brand, range: paint.range, swatch: paint.swatch, status }, null);
     if (saved) showNotice(status === "want" ? `${paint.name} added to your wishlist.` : `${paint.name} added to My paints.`);
   }
 
+  /** Saves the paint form opened from a paint's page. */
   async function savePaintEdit(values: PaintInput) {
     if (dialog?.type !== "paint") return;
     const saved = await archive.savePaint(values, dialog.paint);
@@ -163,11 +181,13 @@ export default function App() {
     if (location.pathname === "/paints/paint") navigate(paintPath(saved), { replace: true });
   }
 
+  /** Takes a paint off My paints, with Undo. */
   function removePaint(paint: OwnedPaint) {
     archive.deleteWithUndo({ message: `${paint.name} removed from My paints.`, hidden: { paints: [paint.id] }, commit: () => archive.deletePaint(paint.id) });
   }
 
   // ---------- Collections ----------
+  /** Saves the collection form, then opens the collection. */
   async function saveCollection(values: CollectionInput) {
     if (dialog?.type !== "collection") return;
     const saved = await archive.saveCollection(values, dialog.collection);
@@ -177,6 +197,7 @@ export default function App() {
     showNotice(dialog.collection ? "Collection updated." : "Collection created.");
   }
 
+  /** Deletes a collection, with Undo. Its mixes are kept. */
   function deleteCollection(collection: Collection) {
     archive.deleteWithUndo({
       message: `“${collection.name}” deleted. Its mixes are still in your archive.`,
@@ -187,10 +208,12 @@ export default function App() {
   }
 
   // ---------- Sharing and account ----------
+  /** Opens the share dialog for a mix or a collection. */
   function share(target: ShareTarget) {
     setDialog({ type: "share", target });
   }
 
+  /** Signs out, back to the archive saved in this browser. */
   async function signOut() {
     try {
       await auth.signOut();
@@ -202,12 +225,16 @@ export default function App() {
     }
   }
 
+  // Every problem a page should show at the top.
   const banners = useMemo(() => [archive.error, backups.error, auth.linkError], [archive.error, backups.error, auth.linkError]);
 
+  // Someone opened a share link: show only that, without the rest of the app.
   if (shared) return <SharedPage state={shared} notice={notice} error={archive.error} onSave={sharing.saveSharedRecipe} />;
 
   const busy = archive.busy;
+  // Signed in, a save can fail while a form is open, so the form shows the error too.
   const dialogError = archive.kind === "cloud" ? archive.error : "";
+  // A form can't be closed halfway through saving.
   const closeUnlessBusy = () => { if (!busy) closeDialog(); };
 
   return (

@@ -1,3 +1,7 @@
+/*
+ * Tests for a project's cover: the chosen one, the random one, and what happens when it's removed.
+ */
+
 import { beforeEach, describe, expect, it } from "vitest";
 import type { Project } from "../types";
 import { allImages, imagesOf, projectCover, resetCoverPicks } from "./projects";

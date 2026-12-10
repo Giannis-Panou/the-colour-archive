@@ -1,3 +1,8 @@
+/*
+ * One paint's page (/paints/paint), in the layout shared with mixes and recipes (ItemView).
+ * Why: it answers "what do I use this paint for?" before you buy another pot, or run out.
+ */
+
 import { BookOpen, Check, ChevronDown, Folder, Hammer, Pencil, ShoppingCart, Trash2 } from "lucide-react";
 import { useEffect } from "react";
 import { Link, Navigate, useSearchParams } from "react-router";
@@ -12,6 +17,7 @@ import { plural } from "../lib/validation";
 import { ItemSection, ItemView } from "../components/ItemView";
 import { useLeave } from "../hooks/useLeave";
 
+/** What the parent passes in. */
 interface PaintPageProps {
   archive: ArchiveApi;
   shelf: PaintShelf;
@@ -58,6 +64,7 @@ export function PaintPage({ archive, shelf, errors, notice, onViewMix, onEdit, o
   const displayBrand = owned?.brand || listed?.brand || askedBrand;
   const range = owned?.range || listed?.range;
   const status = owned ? STATUS_LABELS[owned.status] : "Not on your shelf";
+  // What "I own it" and "Wishlist" save. With no known colour, a neutral grey stands in.
   const toAdd = { brand: displayBrand, name: displayName, range: range ?? "", swatch: swatch || "#8593aa" };
 
   const uses = [

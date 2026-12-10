@@ -1,3 +1,9 @@
+/*
+ * Search everything (Ctrl+K or /).
+ * Why: each page has its own search, but you don't always remember whether something was a mix or a recipe.
+ * It searches what's already loaded, so results appear as you type with no waiting.
+ */
+
 import { Archive as ArchiveIcon, BookOpen, Folder, Hammer, PaintBucket, Palette, Search, ShoppingCart, X, type LucideIcon } from "lucide-react";
 import { useId, useMemo, useState, type KeyboardEvent } from "react";
 import type { Archive, Mix } from "../types";
@@ -6,6 +12,7 @@ import { paintKey } from "../lib/validation";
 import { Modal } from "./Modal";
 import { recipePath } from "../lib/paths";
 
+/** What the parent passes in. */
 interface SearchDialogProps {
   archive: Archive;
   onViewMix: (mix: Mix) => void;
@@ -15,6 +22,7 @@ interface SearchDialogProps {
   onClose: () => void;
 }
 
+/** One line in the results, whatever kind of thing it is. */
 interface Result {
   key: string;
   group: string;
@@ -27,10 +35,12 @@ interface Result {
   open: () => void;
 }
 
+/** The most shown of each kind, so many mixes can't push everything else off the list. */
 const PER_GROUP = 6;
 /** What each group is called after a result, for screen readers ("Moss, mix"). */
 const KINDS: Record<string, string> = { Mixes: "mix", Paints: "paint", Recipes: "recipe", Projects: "project", Collections: "collection", "Go to": "page" };
 
+/** The app's pages, findable by name or by related words ("buy" finds the shopping list). */
 const PAGES: { label: string; to: string; icon: LucideIcon; words: string }[] = [
   { label: "My archive", to: "/", icon: ArchiveIcon, words: "home dashboard desk" },
   { label: "Mixes", to: "/mixes", icon: Palette, words: "colours colors" },
@@ -57,6 +67,7 @@ export function SearchDialog({ archive, onViewMix, onViewPaint, onGo, onClose }:
   const listId = useId();
   const search = query.trim().toLowerCase();
 
+  // With nothing typed yet, the list is a menu of pages.
   const results = useMemo(() => {
     const go = (to: string) => () => { onClose(); onGo(to); };
     const pages: Result[] = PAGES.map((page) => ({
@@ -65,6 +76,7 @@ export function SearchDialog({ archive, onViewMix, onViewPaint, onGo, onClose }:
     }));
     if (!search) return pages;
 
+    // A paint you own and also use in a mix should appear once.
     const owned = new Set(archive.paints.map((paint) => paintKey(paint.brand, paint.name)));
     const paints = [
       ...archive.paints.map((paint) => ({ ref: { brand: paint.brand, name: paint.name }, swatch: paint.swatch, detail: [paint.brand, paint.range].filter(Boolean).join(" · ") })),
@@ -108,8 +120,10 @@ export function SearchDialog({ archive, onViewMix, onViewPaint, onGo, onClose }:
       .slice(0, PER_GROUP));
   }, [archive, search, onClose, onGo, onViewMix, onViewPaint]);
 
+  // The highlighted line, kept in range when typing makes the list shorter.
   const current = Math.min(active, Math.max(0, results.length - 1));
 
+  /** Arrows move the highlight (round from last to first) and Enter opens it. Focus stays in the text field. */
   function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
     if (event.key === "ArrowDown" || event.key === "ArrowUp") {
       event.preventDefault();

@@ -1,3 +1,8 @@
+/*
+ * One recipe's page (/recipes/:id), in the layout shared with mixes and paints (ItemView).
+ * Why: the card has room for three steps, and you need all of them in front of you while painting.
+ */
+
 import { Copy, Hammer, LoaderCircle, Pencil, Trash2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Link, Navigate, useNavigate, useParams } from "react-router";
@@ -13,6 +18,7 @@ import { RecipeColors, RecipeSteps } from "../components/recipes/RecipeCard";
 
 const dateFormat = new Intl.DateTimeFormat("en", { day: "numeric", month: "long", year: "numeric" });
 
+/** What the parent passes in. */
 interface RecipePageProps {
   archive: ArchiveApi;
   shelf: PaintShelf;

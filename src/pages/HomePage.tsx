@@ -1,3 +1,9 @@
+/*
+ * The home page (/): a welcome for an empty archive, otherwise a dashboard.
+ * Why: an empty dashboard tells a newcomer nothing, so they get three ways to start instead. Everyone else gets
+ * back to what they were doing.
+ */
+
 import { ArrowRight, BookOpen, Camera, Folder, Hammer, LoaderCircle, PaintBucket, Palette, Plus, ShoppingCart, Sparkles, Upload } from "lucide-react";
 import { useMemo, useRef, useState, type ChangeEvent, type ReactNode } from "react";
 import { Link } from "react-router";
@@ -11,8 +17,10 @@ import { projectCover } from "../lib/projects";
 import { PageBanners, PageHeading } from "../components/PageHeading";
 
 const dateFormat = new Intl.DateTimeFormat("en", { day: "numeric", month: "short" });
+/** "1 mix" or "3 mixes". */
 const plural = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`;
 
+/** What the parent passes in. */
 interface HomePageProps {
   archive: ArchiveApi;
   shelf: PaintShelf;
@@ -25,6 +33,7 @@ interface HomePageProps {
   onLoadSample: () => Promise<void>;
 }
 
+/** Something used lately, and when (`at`). */
 type Recent =
   | { kind: "project"; item: Project; at: number }
   | { kind: "recipe"; item: Recipe; at: number }
@@ -58,15 +67,18 @@ export function HomePage({ archive, shelf, errors, notice, onViewMix, onNewMix, 
 
 // ---------- First visit ----------
 
+/** Shown while the archive is empty: start a mix, load the sample, or import a backup. */
 function Welcome({ errors, notice, onNewMix, onImportFile, onLoadSample }: Pick<HomePageProps, "errors" | "notice" | "onNewMix" | "onImportFile" | "onLoadSample">) {
   const [loadingSample, setLoadingSample] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
 
+  /** Loads the sample, with the button disabled until it's done. */
   async function loadSample() {
     setLoadingSample(true);
     try { await onLoadSample(); } finally { setLoadingSample(false); }
   }
 
+  /** Passes on a chosen backup file. */
   function chooseFile(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
     event.target.value = "";
@@ -103,6 +115,7 @@ function Welcome({ errors, notice, onNewMix, onImportFile, onLoadSample }: Pick<
 
 // ---------- The dashboard ----------
 
+/** What the parent passes in. */
 interface DashboardProps {
   archive: ArchiveApi;
   shelf: PaintShelf;
@@ -113,10 +126,12 @@ interface DashboardProps {
   onNewMix: () => void;
 }
 
+/** The tiles. Mixes, recipes and projects are sorted by when you last used them. */
 function Dashboard({ archive, shelf, recent, errors, notice, onViewMix, onNewMix }: DashboardProps) {
   const { mixes, collections, recipes, projects, paints } = archive;
   const mixesById = useMemo(() => new Map(mixes.map((mix) => [mix.id, mix])), [mixes]);
 
+  // Projects, recipes and mixes in one list, newest use first. Most tiles below pick from it.
   const byRecent = useMemo(() => {
     const items: Recent[] = [
       ...projects.map((item) => ({ kind: "project" as const, item, at: projectLastUsed(item, recent) })),
@@ -133,7 +148,9 @@ function Dashboard({ archive, shelf, recent, errors, notice, onViewMix, onNewMix
   const recentProjects = byRecent.filter((entry): entry is Extract<Recent, { kind: "project" }> => entry.kind === "project" && entry !== current).slice(0, 3).map((entry) => entry.item);
   const recentRecipes = byRecent.filter((entry): entry is Extract<Recent, { kind: "recipe" }> => entry.kind === "recipe" && entry !== current).slice(0, 3).map((entry) => entry.item);
 
+  /** A recipe's colours in order; null where the colour isn't known. */
   const stepColors = (recipe: Recipe) => recipe.steps.map((step) => (step.mixId ? mixesById.get(step.mixId)?.color : shelf.find("", step.paint)?.swatch) ?? null);
+  /** The projects a recipe is part of. */
   const usedIn = (recipe: Recipe) => projects.filter((project) => project.recipeIds.includes(recipe.id));
 
   return (
@@ -227,6 +244,7 @@ function Dashboard({ archive, shelf, recent, errors, notice, onViewMix, onNewMix
 
 // ---------- Tiles ----------
 
+/** The frame every tile shares: icon, title, count, and a link to the full page. */
 function Tile({ className, icon, title, count, to, more, children }: { className: string; icon: ReactNode; title: string; count: number; to: string; more: string; children: ReactNode }) {
   return (
     <section className={`home-tile ${className}`} aria-labelledby={`${className}-title`}>
@@ -239,6 +257,7 @@ function Tile({ className, icon, title, count, to, more, children }: { className
   );
 }
 
+/** A tile with nothing in it yet: a line of text and what to do about it. */
 function TileEmpty({ text, action }: { text: string; action: ReactNode }) {
   return <p className="tile-empty">{text} {action}</p>;
 }
@@ -252,6 +271,7 @@ function StepStrip({ colors }: { colors: (string | null)[] }) {
   );
 }
 
+/** A collection as up to five overlapping swatches. */
 function CollectionFan({ collection, mixesById }: { collection: Collection; mixesById: Map<string, Mix> }) {
   const colors = collection.mixIds.flatMap((id) => mixesById.get(id)?.color ?? []);
   return (
@@ -267,6 +287,7 @@ function CollectionFan({ collection, mixesById }: { collection: Collection; mixe
   );
 }
 
+/** My paints in numbers, and the first few things to buy. */
 function PaintsTile({ paints, mixes, recipes }: Pick<ArchiveApi, "paints" | "mixes" | "recipes">) {
   const items = useMemo(() => shoppingList(paints, paintsInUse(mixes, recipes)), [paints, mixes, recipes]);
   const owned = paints.filter((paint) => paint.status !== "want").length;
@@ -299,6 +320,7 @@ function PaintsTile({ paints, mixes, recipes }: Pick<ArchiveApi, "paints" | "mix
   );
 }
 
+/** The large tile: the last project or recipe you used. Each kind has its own picture and button. */
 function ContinueTile({ entry, alsoRecent, stepColors, usedIn, onViewMix }: {
   entry: Recent;
   alsoRecent: Recent[];

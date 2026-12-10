@@ -3,6 +3,7 @@
 /** Every image file in a paste or a drop, in order. */
 export function imagesFromTransfer(data: DataTransfer | null): File[] {
   if (!data) return [];
+  // Browsers differ: a pasted screenshot is in "items", a dropped file may only be in "files".
   const fromItems = Array.from(data.items ?? []).flatMap((item) => {
     if (item.kind !== "file" || !item.type.startsWith("image/")) return [];
     const file = item.getAsFile();
@@ -42,6 +43,7 @@ export function pastedImages(event: { clipboardData: DataTransfer | null; target
 /** Phones and tablets, where a "Take photo" button that opens the camera directly is useful. */
 export function hasTouchCamera(): boolean {
   try {
+    // "coarse" means a finger rather than a mouse.
     return window.matchMedia("(pointer: coarse)").matches;
   } catch {
     return false;

@@ -1,3 +1,8 @@
+/*
+ * A project's two lists of pictures, and which picture stands for it on cards and the home page.
+ * Why: the same question ("which photo do I show?") comes up on three pages, and must get the same answer.
+ */
+
 import type { Project, ProjectImageKind, ProjectPhoto } from "../types";
 
 /** Enough for a project's story without filling browser storage. Applies to each list separately. */

@@ -1,3 +1,7 @@
+# Settings for Netlify, which hosts the site: how to build it, and what to send along with each page.
+# Why here and not in Netlify's dashboard: changes are kept in the history with the code, and the security
+# tests read this same file.
+
 [build]
   command = "npm run build"
   publish = "dist"
@@ -28,6 +32,8 @@
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
 
+# Every address opens the same page, and the app works out what to show. Without this, reloading
+# /mixes would be "not found", because no such file exists.
 [[redirects]]
   from = "/*"
   to = "/index.html"

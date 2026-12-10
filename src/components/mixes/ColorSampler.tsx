@@ -1,13 +1,23 @@
+/*
+ * Picks a colour out of a photo: the magnifier in the mix form and in Match a colour.
+ * Why two canvases: the visible one is squeezed to fit the screen, and reading colours from a shrunken picture
+ * gives blended, wrong ones. A hidden copy at full size is what the colours are read from.
+ */
+
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { toHex } from "../../lib/images";
 
+// All in the photo's own pixels, except the magnifier's left and top, which are screen pixels.
 interface Point { x: number; y: number }
 interface Selection extends Point { width: number; height: number }
 interface Magnifier { point: Point; color?: string; left: number; top: number; below: boolean }
 
+/** Shown until a colour is picked. */
 const HELP = "Drag to target a pixel; release to sample the exact colour under the cursor.";
+/** The magnifier's width, used to keep it inside the photo. */
 const LENS_WIDTH = 130;
 
+/** What the parent passes in. */
 interface ColorSamplerProps {
   /** The photo, as a data URL or a link to stored photo. */
   image: string;
@@ -71,11 +81,13 @@ export function ColorSampler({ image, onPick, onError }: ColorSamplerProps) {
     const context = lens?.getContext("2d");
     if (lensX === undefined || lensY === undefined || !lens || !source || !context || !source.width || !source.height) return;
 
+    // The lens shows 21 by 21 photo pixels, each drawn as a 6 px square with a faint grid between them.
     const sampleSize = Math.min(21, source.width, source.height);
     const pixelX = Math.max(0, Math.min(source.width - 1, Math.floor(lensX)));
     const pixelY = Math.max(0, Math.min(source.height - 1, Math.floor(lensY)));
     lens.width = 126;
     lens.height = 126;
+    // No smoothing: hard-edged squares show exactly which pixel you'd get.
     context.imageSmoothingEnabled = false;
     context.clearRect(0, 0, lens.width, lens.height);
     context.drawImage(source, pixelX - Math.floor(sampleSize / 2), pixelY - Math.floor(sampleSize / 2), sampleSize, sampleSize, 0, 0, lens.width, lens.height);
@@ -103,6 +115,7 @@ export function ColorSampler({ image, onPick, onError }: ColorSamplerProps) {
     }
   }, [lensX, lensY, onError]);
 
+  /** Where the pointer is in the photo's own pixels, whatever size it's shown at. */
   function imagePoint(event: PointerEvent<HTMLCanvasElement>): Point {
     const canvas = event.currentTarget;
     const bounds = canvas.getBoundingClientRect();
@@ -112,6 +125,7 @@ export function ColorSampler({ image, onPick, onError }: ColorSamplerProps) {
     };
   }
 
+  /** Moves the magnifier with the pointer. Near the top edge it goes below, so it isn't cut off. */
   function updateMagnifier(event: PointerEvent<HTMLCanvasElement>) {
     // Measure now: React clears event.currentTarget before a state updater runs.
     const bounds = event.currentTarget.getBoundingClientRect();
@@ -122,6 +136,7 @@ export function ColorSampler({ image, onPick, onError }: ColorSamplerProps) {
     setMagnifier((current) => ({ point, color: current?.color, left, top: displayY, below: displayY < 155 }));
   }
 
+  /** Reads the colour at a point, reports it, and marks the spot. */
   function sampleColor(point: Point) {
     const canvas = sampleCanvas.current;
     const context = canvas?.getContext("2d", { willReadFrequently: true });
@@ -130,6 +145,7 @@ export function ColorSampler({ image, onPick, onError }: ColorSamplerProps) {
       const x = Math.max(0, Math.min(canvas.width - 1, Math.floor(point.x)));
       const y = Math.max(0, Math.min(canvas.height - 1, Math.floor(point.y)));
       const [red, green, blue, alpha] = context.getImageData(x, y, 1, 1).data;
+      // See-through parts of a PNG have no colour to pick.
       if (alpha === 0) {
         onError("No visible colour was found in that part of the photo.");
         return;
@@ -154,6 +170,7 @@ export function ColorSampler({ image, onPick, onError }: ColorSamplerProps) {
     }
   }
 
+  /** Starts aiming. Capturing the pointer keeps it working if a finger slides off the photo. */
   function handlePointerDown(event: PointerEvent<HTMLCanvasElement>) {
     if (!sampleCanvas.current?.width) return;
     event.currentTarget.setPointerCapture(event.pointerId);
@@ -163,6 +180,7 @@ export function ColorSampler({ image, onPick, onError }: ColorSamplerProps) {
     setSelection({ ...start, width: 1, height: 1 });
   }
 
+  /** Follows the pointer; while pressed, also draws the box being dragged. */
   function handlePointerMove(event: PointerEvent<HTMLCanvasElement>) {
     updateMagnifier(event);
     const start = dragStart.current;
@@ -176,12 +194,14 @@ export function ColorSampler({ image, onPick, onError }: ColorSamplerProps) {
     });
   }
 
+  /** Letting go picks the colour under the pointer. */
   function handlePointerUp(event: PointerEvent<HTMLCanvasElement>) {
     if (!dragStart.current) return;
     dragStart.current = null;
     sampleColor(imagePoint(event));
   }
 
+  /** The same without a mouse: arrows move the marker, Enter or Space picks its centre. */
   function handleKeyDown(event: KeyboardEvent<HTMLCanvasElement>) {
     if (!["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Enter", " "].includes(event.key)) return;
     event.preventDefault();

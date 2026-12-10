@@ -14,12 +14,14 @@ const id = (label) => {
   return `${h.slice(0, 8)}-${h.slice(8, 12)}-4${h.slice(13, 16)}-${"89ab"[parseInt(h[16], 16) % 4]}${h.slice(17, 20)}-${h.slice(20, 32)}`;
 };
 
+// Takes each paint from the built-in list, so the sample can't contain a misspelt or made-up one.
 function paint(brand, name, range) {
   const found = (catalog[brand] ?? []).find(([n, r]) => n === name && (!range || r === range));
   if (!found) throw new Error(`Not in the catalog: ${brand} ${name} ${range ?? ""}`);
   return { brand, name, range: found[1], swatch: found[2] };
 }
 
+// Short names for the paints used below.
 const P = {
   ushabti: paint("Citadel", "Ushabti Bone", "Layer"),
   skull: paint("Citadel", "Screaming Skull", "Layer"),
@@ -57,7 +59,9 @@ const P = {
   ivory: paint("Pro Acryl", "Bright Ivory"),
 };
 
+// Fixed dates, so the file doesn't change each time it's rebuilt.
 const day = (date, hour = 10) => new Date(`${date}T${String(hour).padStart(2, "0")}:00:00.000Z`).toISOString();
+// [paint, drops] pairs as a mix stores them.
 const uses = (...entries) => entries.map(([p, drops]) => ({ name: p.name, brand: p.brand, drops: String(drops), swatch: p.swatch }));
 
 // ---------- Mixes ----------
@@ -97,6 +101,7 @@ const collections = [
 ];
 
 // ---------- Recipes ----------
+// A recipe step: a mix by its short name, or a single paint.
 const step = (role, what, note = "") => (typeof what === "string" && mixId[what]
   ? { role, mixId: mixId[what], paint: "", note }
   : { role, mixId: null, paint: what.name, note });
@@ -153,6 +158,7 @@ const recipes = [
 
 // ---------- Projects and their photos ----------
 const photosDir = path.join(root, "scripts/sample-photos");
+// Photos go inside the file as text, exactly as in a real backup.
 const jpeg = (file) => `data:image/jpeg;base64,${fs.readFileSync(path.join(photosDir, file)).toString("base64")}`;
 const photo = (key, file, caption, date, hour) => ({ id: id(`photo:${key}`), caption, addedAt: day(date, hour), image: jpeg(file) });
 

@@ -11,6 +11,7 @@ import { RecipeForm } from "../components/recipes/RecipeForm";
 export function useRecipeForm(archive: ArchiveApi, showNotice: (message: string) => void, onSaved?: (recipe: Recipe, isNew: boolean) => void) {
   const [editing, setEditing] = useState<{ recipe: Recipe | null; initial?: RecipeInput } | null>(null);
 
+  /** Opens the form for this recipe, or for a new one (null). Clears any old error first. */
   function openForm(recipe: Recipe | null, initial?: RecipeInput) {
     archive.setError("");
     setEditing({ recipe, initial });
@@ -21,6 +22,7 @@ export function useRecipeForm(archive: ArchiveApi, showNotice: (message: string)
     openForm(null, { name: `${recipe.name} (copy)`.slice(0, 70), notes: recipe.notes, steps: recipe.steps.map((step) => ({ ...step })) });
   }
 
+  /** Saves the form. On failure it stays open, with the error inside and nothing lost. */
   async function save(values: RecipeInput) {
     if (!editing) return;
     const saved = await archive.saveRecipe(values, editing.recipe);
@@ -31,6 +33,7 @@ export function useRecipeForm(archive: ArchiveApi, showNotice: (message: string)
     onSaved?.(saved, !editing.recipe);
   }
 
+  /** Deletes a recipe, with a few seconds to undo. */
   function remove(recipe: Recipe) {
     archive.deleteWithUndo({ message: `“${recipe.name}” deleted.`, hidden: { recipes: [recipe.id] }, commit: () => archive.deleteRecipe(recipe.id) });
   }

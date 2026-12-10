@@ -1,3 +1,7 @@
+/*
+ * Tests for backup files: old and new ones open, and damaged ones are refused whole.
+ */
+
 import { describe, expect, it } from "vitest";
 import { completeArchive } from "./archive";
 import { createBackupFile, parseBackup } from "./backup";

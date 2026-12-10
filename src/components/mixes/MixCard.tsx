@@ -1,3 +1,8 @@
+/*
+ * A mix as a card, in the Mixes page's grid.
+ * Why the buttons sit on the picture: the text below stays the same size as every other card's.
+ */
+
 import { Pencil, Share2, Star, Trash2 } from "lucide-react";
 import type { MouseEvent } from "react";
 import type { Mix } from "../../types";
@@ -7,6 +12,7 @@ import { MixSwatch } from "./MixSwatch";
 import { PaintList } from "./PaintList";
 import { CardFooter } from "../Card";
 
+/** What the parent passes in. */
 interface MixCardProps {
   mix: Mix;
   /** My paints, to mark paints the mix needs that aren't owned. */
@@ -21,6 +27,7 @@ interface MixCardProps {
   selection?: { selected: boolean; onToggle: () => void };
 }
 
+/** One mix: its colour or photo, its paints and its buttons. */
 export function MixCard({ mix, shelf, onShare, onEdit, onDelete, onToggleFavorite, onView, selection }: MixCardProps) {
   const drops = totalDrops(mix.paints);
   const favoriteLabel = mix.favorite ? `Remove ${mix.name} from favourites` : `Add ${mix.name} to favourites`;

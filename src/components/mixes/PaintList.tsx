@@ -1,3 +1,7 @@
+/*
+ * A mix's paints and drops. Used on cards, on a mix's page and on shared pages, so they always read the same.
+ */
+
 import type { MixInput, Paint } from "../../types";
 import type { PaintShelf } from "../../lib/paints";
 

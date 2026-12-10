@@ -1,3 +1,8 @@
+/*
+ * Connects sharing to the archive: making a link, and saving what someone else shared.
+ * Why: lib/sharing.ts knows the link formats; this decides which kind to make and where a saved copy goes.
+ */
+
 import { useCallback } from "react";
 import type { Mix, SharedLinkState, ShareLinkResult, ShareTarget } from "../types";
 import type { ArchiveApi } from "./useArchive";
@@ -18,6 +23,7 @@ interface SharingOptions {
 export function useSharing({ archive, signedIn, shared, showNotice }: SharingOptions) {
   /** A short link when signed in (with photos); otherwise, or if that fails, a compressed link. */
   const createShareLink = useCallback(async ({ kind, title, mixes }: ShareTarget): Promise<ShareLinkResult> => {
+    // Only the mix itself: ids, dates and favourites stay private.
     const recipes = mixes.map(({ name, color, notes, image, paints }) => ({ name, color, notes, image, paints }));
     const payload = kind === "mix"
       ? { version: 1 as const, kind: "mix" as const, mix: recipes[0] }
@@ -32,6 +38,7 @@ export function useSharing({ archive, signedIn, shared, showNotice }: SharingOpt
     return createCompressedLink(payload);
   }, [signedIn]);
 
+  /** "Save to my archive" on a shared page. Resolves true when it worked. */
   async function saveSharedRecipe(): Promise<boolean> {
     if (shared?.status !== "ready") return false;
     const { payload } = shared;

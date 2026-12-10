@@ -1,3 +1,9 @@
+/*
+ * Returning to the same place on a page.
+ * Why: pages in this app change without a reload, so the browser's own scroll memory doesn't work well. Without
+ * this, going back from a mix would land at the top of the list every time.
+ */
+
 import { useEffect, useLayoutEffect } from "react";
 import { useLocation } from "react-router";
 
@@ -5,6 +11,7 @@ const STORE_KEY = "the-colour-archive-scroll";
 // Kept for this tab: each page's scroll position, by its address.
 const positions = new Map<string, number>(readStored());
 
+/** Positions from before a reload, skipping anything damaged. */
 function readStored(): [string, number][] {
   try {
     const parsed: unknown = JSON.parse(sessionStorage.getItem(STORE_KEY) || "[]");
@@ -14,6 +21,7 @@ function readStored(): [string, number][] {
   }
 }
 
+/** Saves the newest 50 positions, to survive a reload. */
 function writeStored() {
   try {
     sessionStorage.setItem(STORE_KEY, JSON.stringify([...positions].slice(-50)));

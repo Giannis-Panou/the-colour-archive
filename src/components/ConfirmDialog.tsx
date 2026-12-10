@@ -1,6 +1,12 @@
+/*
+ * A small question in the middle of the screen, with buttons to answer it.
+ * Why: deleting, importing and discarding changes all need to ask first; this gives them one look.
+ */
+
 import type { ReactNode } from "react";
 import { Modal } from "./Modal";
 
+/** What the parent passes in. */
 interface ConfirmDialogProps {
   id: string;
   icon: ReactNode;

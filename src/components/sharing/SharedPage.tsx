@@ -1,3 +1,9 @@
+/*
+ * The page behind a share link.
+ * Why it stands alone: whoever opens it may never have seen the app, so it shows only what was shared and a
+ * button to keep a copy.
+ */
+
 import { Layers3, LoaderCircle } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router";
@@ -6,6 +12,7 @@ import { sharedMixes } from "../../lib/sharing";
 import { MixSwatch } from "../mixes/MixSwatch";
 import { PaintList } from "../mixes/PaintList";
 
+/** A shared mix. A simpler card than usual: there's nothing to edit or delete. */
 function SharedMixCard({ mix }: { mix: MixInput }) {
   return (
     <article className="shared-mix-card">
@@ -18,6 +25,7 @@ function SharedMixCard({ mix }: { mix: MixInput }) {
   );
 }
 
+/** What the parent passes in. */
 interface SharedPageProps {
   state: NonNullable<SharedLinkState>;
   notice: string;

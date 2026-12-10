@@ -10,6 +10,7 @@ import { PageBanners, PageHeading } from "./PageHeading";
  * in sections below each other.
  */
 
+/** What the parent passes in. */
 interface ItemViewProps {
   /** Where the back link goes when the page was opened directly, and what it says then. */
   back: { to: string; label: string };

@@ -1,3 +1,10 @@
+/*
+ * The heart of the app: the archive on screen, and every way to change it.
+ * Why: all changes go through here, so saving, error messages, the busy state and Undo work the same for a
+ * mix, a paint or a project. Each change is saved first and shown only once that worked, so the screen never
+ * shows something that wasn't kept. Deletes are the exception: they hide at once and can be undone.
+ */
+
 import type { User } from "@supabase/supabase-js";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type {
@@ -26,6 +33,7 @@ interface Loaded {
   failed: boolean;
 }
 
+/** The lists whose items are saved and deleted the same way. Collections aren't here: they hold mix ids. */
 type ItemList = "mixes" | "recipes" | "projects" | "paints";
 
 /** How long a delete can be undone before it really happens. */
@@ -42,6 +50,7 @@ export interface HiddenItems {
   photos?: string[];
 }
 
+/** Everything needed to hide something now and delete it a little later. */
 export interface DeleteRequest {
   /** Shown with the Undo button, e.g. "“Moss” deleted." */
   message: string;
@@ -90,6 +99,7 @@ function place<T extends { id: string }>(list: T[], item: T, newAt: "start" | "e
 export function useArchive({ user, authReady, startsSignedIn }: Options) {
   const userId = user?.id ?? null;
   const store: ArchiveStore = useMemo(() => (userId ? createCloudStore(userId) : localStore), [userId]);
+  // Until Supabase confirms a saved sign-in, showing anything would flash the wrong archive.
   const waitingForAuth = startsSignedIn && !authReady;
   const [reloadCount, setReloadCount] = useState(0);
   const loadKey = `${userId ?? "local"}:${reloadCount}`;
@@ -99,10 +109,12 @@ export function useArchive({ user, authReady, startsSignedIn }: Options) {
     ? { key: "", archive: EMPTY, failed: false }
     : { key: "local:0", archive: readLocalArchive().archive, failed: false }));
   const [error, setError] = useState(() => (startsSignedIn ? "" : readLocalArchive().warning));
+  // True while something is being saved. Buttons are disabled, so a double click can't save twice.
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     if (waitingForAuth) return undefined;
+    // If the account changes while this is loading, the late answer is ignored.
     let cancelled = false;
     store.load().then(
       ({ archive, warning }) => {
@@ -133,7 +145,9 @@ export function useArchive({ user, authReady, startsSignedIn }: Options) {
   // The archive as saved, hidden items included, for deletes carried out after a wait.
   const storedRef = useRef(stored);
   useEffect(() => { storedRef.current = stored; }, [stored]);
+  // `run` below needs commitPendingDelete, which needs `run`. Going through a ref breaks the circle.
   const commitRef = useRef<() => Promise<void>>(async () => {});
+  /** Changes the copy on screen, after the store has saved the change. */
   const update = useCallback((change: (archive: Archive) => Archive) => {
     setLoaded((previous) => ({ ...previous, archive: change(previous.archive) }));
   }, []);
@@ -176,6 +190,7 @@ export function useArchive({ user, authReady, startsSignedIn }: Options) {
   const setFavorite = useCallback((mix: Mix, favorite: boolean) => saveInto("mixes",
     () => store.setFavorite(mix, favorite), "This mix couldn't be updated. Try again in a moment."), [saveInto, store]);
 
+  // Mixes have their own deletes because a deleted mix also has to leave its collections.
   const deleteMix = useCallback(async (mix: Mix) => {
     const done = await run(async () => { await store.deleteMix(mix); return true; }, "This mix couldn't be deleted. Try again in a moment.");
     if (done) update((previous) => ({
@@ -365,4 +380,5 @@ export function useArchive({ user, authReady, startsSignedIn }: Options) {
   };
 }
 
+/** What this hook gives back, as a type for the pages that receive it. */
 export type ArchiveApi = ReturnType<typeof useArchive>;

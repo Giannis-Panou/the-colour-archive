@@ -1,8 +1,16 @@
+/*
+ * What the app works out about paints: which you own, which are used and where, and what to buy.
+ * Why: nothing here is saved. It's recalculated from the mixes, recipes and My paints, so the shopping list
+ * and "not owned" marks can never be out of date.
+ */
+
 import type { Archive, Collection, Mix, OwnedPaint, Paint, PaintStatus, Project, Recipe } from "../types";
 import { paintKey } from "./validation";
 
+/** The wording for each saved status, in one place so every page matches. */
 export const STATUS_LABELS: Record<PaintStatus, string> = { have: "On the shelf", low: "Running low", want: "Wishlist" };
 
+/** Offered in the brand menus before you've added any of your own. */
 export const DEFAULT_BRANDS = ["The Army Painter", "Citadel", "Vallejo", "AK Interactive", "Scale75", "Pro Acryl", "Other"];
 
 /** A paint the archive uses: where it appears, and the swatch it was last saved with. */
@@ -16,10 +24,12 @@ export interface PaintUse {
   recipeIds: string[];
 }
 
+/** For comparing names: " Nuln  Oil" and "nuln oil" count as the same paint. */
 const nameKey = (name: string) => name.trim().toLowerCase().replace(/\s+/g, " ");
 
 /** Looks up paints on "My paints" by brand and name, or by name alone when the brand isn't known. */
 export class PaintShelf {
+  // Maps rather than searching the list each time: every paint line of every card asks this question.
   private readonly byKey = new Map<string, OwnedPaint>();
   private readonly byName = new Map<string, OwnedPaint>();
   readonly isEmpty: boolean;
@@ -73,6 +83,7 @@ export function paintsInUse(mixes: Mix[], recipes: Recipe[]): PaintUse[] {
   return [...uses.values()].sort((a, b) => a.name.localeCompare(b.name));
 }
 
+/** One line of the shopping list. "missing" is a paint the archive uses that isn't on My paints at all. */
 export type ShoppingItem =
   | { kind: "low" | "want"; paint: OwnedPaint; use?: PaintUse }
   | { kind: "missing"; use: PaintUse };
@@ -84,6 +95,7 @@ export type ShoppingItem =
  */
 export function shoppingList(paints: OwnedPaint[], uses: PaintUse[]): ShoppingItem[] {
   const shelf = new PaintShelf(paints);
+  // Links a listed paint to where it's used, so the list can say what it's needed for.
   const useFor = (paint: OwnedPaint) => uses.find((use) => (use.brand ? use.key === paintKey(paint.brand, paint.name) : nameKey(use.name) === nameKey(paint.name)));
   const listed: ShoppingItem[] = paints
     .filter((paint) => paint.status !== "have")
@@ -91,6 +103,7 @@ export function shoppingList(paints: OwnedPaint[], uses: PaintUse[]): ShoppingIt
   const missing: ShoppingItem[] = shelf.isEmpty ? [] : uses
     .filter((use) => !shelf.find(use.brand, use.name))
     .map((use) => ({ kind: "missing", use }));
+  // Running low first: those are paints already in use.
   const order = { low: 0, want: 1, missing: 2 };
   return [...listed, ...missing].sort((a, b) => order[a.kind] - order[b.kind]);
 }
@@ -127,6 +140,7 @@ export interface PaintUsage {
  */
 export function paintUsage(ref: PaintRef, archive: Pick<Archive, "mixes" | "recipes" | "collections" | "projects">): PaintUsage {
   const byName = nameKey(ref.name);
+  // With a brand, only that brand's paint counts; without one, any paint with the name does.
   const key = ref.brand.trim() ? paintKey(ref.brand, ref.name) : null;
   const matches = (paint: Paint) => (key ? paintKey(paint.brand, paint.name) === key : nameKey(paint.name) === byName);
 

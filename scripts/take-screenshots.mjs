@@ -11,6 +11,7 @@ const only = process.argv[4];
 
 const browser = await chromium.launch({ channel: "chrome" });
 
+// A clean browser each time, at desktop or phone size, with the theme already chosen.
 async function newPage({ phone = false, look = "workbench", mode = "light" } = {}) {
   const context = await browser.newContext(phone
     ? { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }
@@ -26,6 +27,7 @@ async function newPage({ phone = false, look = "workbench", mode = "light" } = {
   return page;
 }
 
+// Fills the archive. The reload clears the "sample is in" message out of the picture.
 async function loadSample(page) {
   await page.getByRole("button", { name: "Load the sample" }).click();
   await page.locator(".tile-continue").waitFor();
@@ -33,6 +35,7 @@ async function loadSample(page) {
   await page.locator(".tile-continue").waitFor();
 }
 
+// Waits for fonts and fades to finish, and moves the mouse away so nothing looks hovered.
 async function settle(page) {
   await page.evaluate(() => document.fonts.ready);
   await page.evaluate(() => (document.activeElement instanceof HTMLElement ? document.activeElement.blur() : undefined));
@@ -40,6 +43,7 @@ async function settle(page) {
   await page.waitForTimeout(800);
 }
 
+// Takes one picture, unless only another one was asked for.
 async function shot(page, name) {
   if (only && only !== name) return;
   await settle(page);
@@ -47,6 +51,7 @@ async function shot(page, name) {
   console.log("saved", name);
 }
 
+// Opens a page and waits until its content is there.
 async function go(page, url, ready) {
   await page.goto(BASE + url);
   await page.locator(ready).first().waitFor();

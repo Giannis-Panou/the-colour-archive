@@ -1,6 +1,7 @@
 // Brand logos for the six brands in the built-in paint list (public/brands/). They're the brands' own
 // trademarks, shown only to identify each brand; see THIRD_PARTY_NOTICES.md.
 
+/** The picture for each way a brand's name may be written. */
 const LOGOS: Record<string, string> = {
   "the army painter": "the-army-painter",
   "army painter": "the-army-painter",
@@ -18,6 +19,7 @@ const LOGOS: Record<string, string> = {
   "monument hobbies": "pro-acryl",
 };
 
+/** Where a brand's logo is, or null when there isn't one. */
 const brandLogoFile = (brand: string): string | null => {
   const slug = LOGOS[brand.trim().toLowerCase().replace(/\s+/g, " ")];
   return slug ? `/brands/${slug}.png` : null;

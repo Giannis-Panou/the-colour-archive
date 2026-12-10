@@ -1,3 +1,9 @@
+/*
+ * Browser tests for accounts: signing in, "Remember me", the profile page and signing out.
+ * Why most use a pretend account: no real one is needed, no emails are sent, and they can't fail because
+ * Supabase is slow. Saving to a real account is tested in e2e/live.
+ */
+
 import { expect, test } from "@playwright/test";
 import { disableShareSheet, HAS_SUPABASE, mockSignedIn, sample } from "./support";
 

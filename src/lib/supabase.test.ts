@@ -1,3 +1,7 @@
+/*
+ * Tests for "Remember me": where a sign-in is saved, and that it isn't left behind in the other place.
+ */
+
 import { beforeEach, describe, expect, it } from "vitest";
 import { authStorage, REMEMBER_KEY, setRememberMe } from "./supabase";
 

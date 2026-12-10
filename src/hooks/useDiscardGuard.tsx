@@ -8,11 +8,13 @@ import { ConfirmDialog } from "../components/ConfirmDialog";
  * first. Render `prompt` inside the form's component; it stacks on top of the form.
  */
 export function useDiscardGuard(values: unknown, onClose: () => void) {
+  // Compared as text, so typing something and changing it back counts as no change.
   const current = JSON.stringify(values);
   const [initial, setInitial] = useState(current);
   const [asking, setAsking] = useState(false);
   const changed = current !== initial;
 
+  /** What every way of closing the form should call: X, Cancel, Escape, outside click, the back gesture. */
   function requestClose() {
     if (changed) setAsking(true);
     else onClose();

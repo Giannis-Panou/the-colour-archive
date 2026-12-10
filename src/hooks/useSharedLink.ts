@@ -7,6 +7,7 @@ import { initialShareState, readShareAddress, resolveShare } from "../lib/sharin
 export function useSharedLink(): SharedLinkState {
   const { pathname, hash } = useLocation();
   const address = useMemo(() => readShareAddress(pathname, hash), [pathname, hash]);
+  // Identifies the link, so a slow answer for one link is never shown for another.
   const key = address ? JSON.stringify(address) : "";
   // Old #share= links decode synchronously; the others show "loading" until resolved below.
   const immediate = useMemo(() => initialShareState(address), [address]);

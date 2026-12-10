@@ -1,9 +1,15 @@
+/*
+ * Asks for a new password after "Forgot password?".
+ * Why: the link in the email only signs you in. Without this step the old, forgotten password would stay.
+ */
+
 import { KeyRound, X } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { describeAuthError, MIN_PASSWORD_LENGTH } from "../../lib/errors";
 import { Modal } from "../Modal";
 import { PasswordField } from "./PasswordField";
 
+/** What the parent passes in. */
 interface SetPasswordDialogProps {
   onSave: (password: string) => Promise<void>;
   onClose: () => void;
@@ -16,6 +22,7 @@ export function SetPasswordDialog({ onSave, onClose }: SetPasswordDialogProps) {
   const [error, setError] = useState("");
   const [working, setWorking] = useState(false);
 
+  /** Checks both passwords, then saves. The dialog is closed by whoever opened it. */
   async function submit(event: FormEvent) {
     event.preventDefault();
     if (password.length < MIN_PASSWORD_LENGTH) return setError(`Use at least ${MIN_PASSWORD_LENGTH} characters for your password.`);

@@ -1,8 +1,14 @@
+/*
+ * Offers to move this browser's mixes into the account just signed in to. useMoveOffer.ts decides when.
+ * Why a click outside doesn't close it: it's easy to do by accident, and this is about where your data lives.
+ */
+
 import { Upload } from "lucide-react";
 import type { Archive } from "../../types";
 import { plural } from "../../lib/validation";
 import { ConfirmDialog } from "../ConfirmDialog";
 
+/** What the parent passes in. */
 interface MoveArchiveDialogProps {
   /** What this browser has saved from before signing in. */
   local: Archive;

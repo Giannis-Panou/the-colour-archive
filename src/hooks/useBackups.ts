@@ -1,3 +1,8 @@
+/*
+ * What the Export and Import buttons and "Load the sample" do.
+ * Why: lib/backup.ts knows the file format; this connects it to the archive and the messages on screen.
+ */
+
 import { useState } from "react";
 import type { Archive, ImportMode } from "../types";
 import type { ArchiveApi } from "./useArchive";
@@ -16,6 +21,7 @@ interface BackupOptions {
 export function useBackups({ archive, showNotice, onBackupReady }: BackupOptions) {
   const [error, setError] = useState("");
 
+  /** Downloads everything as one file. Signed in, the photos are fetched first so the file is complete. */
   async function exportBackup() {
     const ready = await archive.exportableArchive();
     if (!ready) return setError("The backup could not be created. Please try again.");

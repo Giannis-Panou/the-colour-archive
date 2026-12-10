@@ -1,3 +1,12 @@
+/*
+ * The connection to Supabase, the service behind accounts and syncing.
+ * Why: created once here and shared, so there is a single sign-in for the whole app. If the two settings are
+ * missing the connection is null, and the app carries on without accounts.
+ *
+ * The key is the publishable one, which is meant to be public. What protects people's data is the row-level
+ * security in supabase/schema.sql. The secret key must never be added here.
+ */
+
 import { createClient, type SupabaseClient, type SupportedStorage } from "@supabase/supabase-js";
 
 const url: string | undefined = import.meta.env.VITE_SUPABASE_URL;
@@ -5,8 +14,10 @@ const key: string | undefined = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
 
 /** "0" when the last sign-in left "Remember me" unticked. */
 export const REMEMBER_KEY = "the-colour-archive-remember";
+/** The name Supabase gives a saved sign-in. */
 const SESSION_PATTERN = /^sb-.+-auth-token$/;
 
+/** Both kinds of browser storage. Reading either can throw when a browser blocks it, hence the care. */
 function storages(): { local: Storage | null; session: Storage | null } {
   const get = (name: "localStorage" | "sessionStorage") => {
     try {
@@ -18,6 +29,7 @@ function storages(): { local: Storage | null; session: Storage | null } {
   return { local: get("localStorage"), session: get("sessionStorage") };
 }
 
+/** Whether "Remember me" was left ticked. Yes, unless it was clearly turned off. */
 function remembers(): boolean {
   try {
     return localStorage.getItem(REMEMBER_KEY) !== "0";
@@ -54,6 +66,7 @@ export const authStorage: SupportedStorage = {
   },
   setItem(name, value) {
     const { local, session } = storages();
+    // Saved in one place and removed from the other, so an old sign-in can't come back later.
     const sessionOnly = SESSION_PATTERN.test(name) && !remembers() && session;
     const [target, other] = sessionOnly ? [session, local] : [local, session];
     target?.setItem(name, value);
@@ -100,6 +113,7 @@ export function hasStoredSession(): boolean {
   }
 }
 
+/** The connection, for code that only runs when accounts exist. Throws rather than returning null. */
 export function requireSupabase(): SupabaseClient {
   if (!supabase) throw new Error("Accounts aren't set up on this copy of the app.");
   return supabase;

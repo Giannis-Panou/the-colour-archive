@@ -1,13 +1,22 @@
+/*
+ * The form for a recipe: a name, notes, and steps that can be added, removed and reordered.
+ * Why a step takes a mix or a paint: some layers are mixed, others come straight from the pot.
+ */
+
 import { ArrowDown, ArrowUp, Check, ChevronDown, LoaderCircle, Plus, Trash2, X } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import type { Mix, OwnedPaint, Recipe, RecipeInput, RecipeStep } from "../../types";
 import { Modal } from "../Modal";
 import { useDiscardGuard } from "../../hooks/useDiscardGuard";
 
+/** The techniques in the menu, roughly in the order they're painted. */
 const STEP_ROLES = ["Primer", "Base", "Wash", "Shade", "Layer", "Highlight", "Edge highlight", "Glaze", "Drybrush", "Basing", "Varnish", "Other"];
+/** The menu's choice for "a single paint" instead of a mix. */
 const SINGLE_PAINT = "__paint";
+/** A new recipe starts with four usual steps, as an example. Unused ones aren't saved. */
 const STARTER_STEPS: RecipeStep[] = ["Base", "Shade", "Layer", "Highlight"].map((role) => ({ role, mixId: null, paint: "", note: "" }));
 
+/** What the parent passes in. */
 interface RecipeFormProps {
   recipe: Recipe | null;
   /** For a new recipe: what to start from, e.g. a copy of another recipe. */
@@ -29,7 +38,9 @@ export function RecipeForm({ recipe, initial, mixes, ownedPaints, busy, saveErro
   const [error, setError] = useState("");
   const mixIds = new Set(mixes.map((mix) => mix.id));
 
+  /** Changes part of one step. */
   const updateStep = (index: number, change: Partial<RecipeStep>) => setSteps((current) => current.map((step, stepIndex) => (stepIndex === index ? { ...step, ...change } : step)));
+  /** Moves a step up (-1) or down (1). */
   const moveStep = (index: number, by: number) => setSteps((current) => {
     const next = [...current];
     const [step] = next.splice(index, 1);
@@ -37,6 +48,7 @@ export function RecipeForm({ recipe, initial, mixes, ownedPaints, busy, saveErro
     return next;
   });
 
+  /** Drops empty steps, checks the rest, then saves. */
   function submit(event: FormEvent) {
     event.preventDefault();
     if (busy) return;

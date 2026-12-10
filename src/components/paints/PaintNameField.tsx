@@ -1,6 +1,12 @@
+/*
+ * The paint name box with suggestions.
+ * Why not the browser's own suggestion list: that can't show each paint's colour, which is how you recognise it.
+ */
+
 import { useId, useMemo, useState, type KeyboardEvent } from "react";
 import type { CatalogPaint, PaintCatalog } from "../../lib/paintCatalog";
 
+/** What the parent passes in. */
 interface PaintNameFieldProps {
   value: string;
   /** The brand chosen so far; its paints are suggested first. */
@@ -27,12 +33,14 @@ export function PaintNameField({ value, brand, catalog, onType, onPick, placehol
   const results = useMemo(() => (catalog ? catalog.search(value, brand, 8) : []), [catalog, value, brand]);
   const showing = open && results.length > 0;
 
+  /** Uses a suggestion and closes the list. */
   function pick(paint: CatalogPaint) {
     onPick(paint);
     setOpen(false);
     setActive(-1);
   }
 
+  /** The list's keyboard controls. */
   function keyDown(event: KeyboardEvent<HTMLInputElement>) {
     if (event.key === "ArrowDown") {
       event.preventDefault();

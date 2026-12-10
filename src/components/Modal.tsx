@@ -1,13 +1,22 @@
+/*
+ * The window behind every dialog and form in the app.
+ * Why: a dialog has to do a lot that's easy to get wrong, especially for people using a keyboard or a screen
+ * reader. Doing it once here means every dialog gets it right.
+ */
+
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { listenForCloseRequest } from "../lib/closeRequests";
 
+/** Everything the Tab key can land on. */
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 // Dialogs can stack (e.g. sign in from inside the share dialog). Only the top one reacts to Escape and Tab.
 const openStack: symbol[] = [];
+// Counts open dialogs, so the page scrolls again only when the last one closes.
 let scrollLocks = 0;
 let savedOverflow = "";
 
+/** What the parent passes in. */
 interface ModalProps {
   /** Called on Escape and on a click outside the dialog. */
   onClose: () => void;
@@ -29,6 +38,7 @@ interface ModalProps {
  */
 export function Modal({ onClose, labelledBy, describedBy, className, backdropClassName = "", closeOnBackdrop = true, children }: ModalProps) {
   const dialogRef = useRef<HTMLElement>(null);
+  // The newest onClose, kept in a ref so the big effect below doesn't restart each time it changes.
   const onCloseRef = useRef(onClose);
   useEffect(() => { onCloseRef.current = onClose; }, [onClose]);
   // Remember what had focus before the dialog rendered: autoFocus inside it moves focus
@@ -56,6 +66,7 @@ export function Modal({ onClose, labelledBy, describedBy, className, backdropCla
         onCloseRef.current();
         return;
       }
+      // Tab on the last control goes back to the first, so focus never wanders to the page behind.
       if (event.key !== "Tab") return;
       const focusable = [...dialog.querySelectorAll<HTMLElement>(FOCUSABLE)].filter((element) => element.offsetParent !== null || element === document.activeElement);
       if (!focusable.length) { event.preventDefault(); return; }
@@ -89,6 +100,7 @@ export function Modal({ onClose, labelledBy, describedBy, className, backdropCla
   return (
     <div
       className={`modal-backdrop ${backdropClassName}`.trim()}
+      // On press rather than click: selecting text and letting go outside the box shouldn't close it.
       onMouseDown={(event) => { if (closeOnBackdrop && event.target === event.currentTarget) onClose(); }}
     >
       <section

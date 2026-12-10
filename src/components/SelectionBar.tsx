@@ -1,5 +1,11 @@
+/*
+ * The bar shown while several mixes or paints are being picked.
+ * Why: it keeps the count and the Delete button in reach however far the list is scrolled.
+ */
+
 import { CheckCheck, Trash2, X } from "lucide-react";
 
+/** What the parent passes in. */
 interface SelectionBarProps {
   /** How many are picked, and the noun for one and for many, e.g. "mix" / "mixes". */
   count: number;

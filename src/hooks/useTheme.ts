@@ -1,11 +1,19 @@
+/*
+ * The theme (Workbench, Lamplight or Atelier) and its light or dark mode.
+ * Why: this only sets labels on the page's <html> tag and remembers the choice. The colours themselves are in
+ * src/styles, which react to those labels, so no component needs to know which theme is on.
+ */
+
 import { useCallback, useEffect, useState } from "react";
 
 /** The app's three looks. Each comes in a light and a dark version. */
 export type Look = "workbench" | "lamplight" | "atelier";
 /** Light, dark, or following the device. */
 export type ThemeChoice = "system" | "light" | "dark";
+/** What's actually showing, once "follow the device" has been worked out. */
 export type Scheme = "light" | "dark";
 
+/** One entry in the theme menu. */
 export interface LookOption {
   id: Look;
   name: string;
@@ -14,6 +22,7 @@ export interface LookOption {
   swatches: Record<Scheme, [string, string, string]>;
 }
 
+/** The themes, in menu order. */
 export const LOOK_OPTIONS: readonly LookOption[] = [
   {
     id: "workbench", name: "Workbench", description: "Cutting-mat green, primer grey, pot-cap yellow",
@@ -50,6 +59,7 @@ const LOOK_FONTS: Partial<Record<Look, string>> = {
   atelier: "family=Cormorant+Garamond:wght@500;600;700&family=Karla:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500",
 };
 
+/** Adds a theme's fonts to the page, once. */
 export function loadLookFonts(look: Look) {
   const families = LOOK_FONTS[look];
   if (!families || document.querySelector(`link[data-theme-fonts="${look}"]`)) return;
@@ -60,6 +70,7 @@ export function loadLookFonts(look: Look) {
   document.head.appendChild(link);
 }
 
+/** A saved choice, if it's one the app still knows. */
 function read<T extends string>(key: string, allowed: readonly T[], fallback: T): T {
   try {
     const saved = localStorage.getItem(key);
@@ -69,6 +80,7 @@ function read<T extends string>(key: string, allowed: readonly T[], fallback: T)
   }
 }
 
+/** Remembers a choice. The default is stored as nothing at all. */
 function save(key: string, value: string | null) {
   try {
     if (value === null) localStorage.removeItem(key);
@@ -76,7 +88,9 @@ function save(key: string, value: string | null) {
   } catch { /* storage unavailable: the choice lasts for this visit */ }
 }
 
+/** What the light/dark button steps through. */
 const MODE_ORDER: ThemeChoice[] = ["system", "light", "dark"];
+/** Whether the device is set to dark. */
 const systemPrefersDark = () => window.matchMedia("(prefers-color-scheme: dark)").matches;
 
 /**
@@ -89,6 +103,7 @@ export function useTheme() {
   const [systemDark, setSystemDark] = useState(systemPrefersDark);
 
   useEffect(() => {
+    // Follows the device live, for phones that go dark in the evening.
     const query = window.matchMedia("(prefers-color-scheme: dark)");
     const listener = (event: MediaQueryListEvent) => setSystemDark(event.matches);
     query.addEventListener("change", listener);
@@ -108,11 +123,13 @@ export function useTheme() {
     document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => meta.setAttribute("content", THEME_COLORS[look][scheme]));
   }, [look, choice, scheme]);
 
+  /** Picks a theme and remembers it. */
   const setLook = useCallback((next: Look) => {
     setLookState(next);
     save(LOOK_KEY, next === "workbench" ? null : next);
   }, []);
 
+  /** Steps to the next of device, light and dark, and remembers it. */
   const cycleMode = useCallback(() => {
     setChoice((current) => {
       const next = MODE_ORDER[(MODE_ORDER.indexOf(current) + 1) % MODE_ORDER.length];

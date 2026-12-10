@@ -1,3 +1,9 @@
+/*
+ * The profile page (/profile): display name, password, some numbers, export and sign out.
+ * Why the name and password have separate messages: they're two forms on one page, and an error in one
+ * shouldn't look like it belongs to the other.
+ */
+
 import type { User, UserAttributes } from "@supabase/supabase-js";
 import { Archive, Download, LogOut } from "lucide-react";
 import { useState, type FormEvent } from "react";
@@ -6,17 +12,20 @@ import type { Collection, Mix } from "../types";
 import { PasswordField } from "../components/auth/PasswordField";
 import { describeAuthError, MIN_PASSWORD_LENGTH } from "../lib/errors";
 
+/** How each form is doing, and what to tell the person. */
 type Status = { state: "idle" | "working" | "done" | "error"; message: string };
 const IDLE: Status = { state: "idle", message: "" };
 
 const longDate = new Intl.DateTimeFormat("en", { day: "numeric", month: "long", year: "numeric" });
 const dateTime = new Intl.DateTimeFormat("en", { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" });
 
+/** A form's success or error message. Screen readers interrupt for errors only. */
 function StatusLine({ status }: { status: Status }) {
   if (!status.message) return null;
   return <div className={status.state === "error" ? "form-error" : "form-success"} role={status.state === "error" ? "alert" : "status"}>{status.message}</div>;
 }
 
+/** What the parent passes in. */
 interface ProfilePageProps {
   user: User;
   displayName: string;
@@ -28,6 +37,7 @@ interface ProfilePageProps {
   onViewMix: (mix: Mix) => void;
 }
 
+/** The signed-in person's page. App sends anyone signed out to the home page. */
 export function ProfilePage({ user, displayName, mixes, collections, onUpdateUser, onExport, onSignOut, onViewMix }: ProfilePageProps) {
   const savedName = String(user.user_metadata?.display_name ?? "");
   const [name, setName] = useState(savedName);
@@ -38,6 +48,7 @@ export function ProfilePage({ user, displayName, mixes, collections, onUpdateUse
 
   const joined = longDate.format(new Date(user.created_at));
   const lastSignIn = user.last_sign_in_at ? dateTime.format(new Date(user.last_sign_in_at)) : "—";
+  // The numbers are counted from the archive already loaded, so there's nothing to fetch.
   const brandCounts = new Map<string, number>();
   mixes.forEach((mix) => mix.paints.forEach((paint) => brandCounts.set(paint.brand, (brandCounts.get(paint.brand) || 0) + 1)));
   const favouriteBrand = [...brandCounts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] || "—";
@@ -49,6 +60,7 @@ export function ProfilePage({ user, displayName, mixes, collections, onUpdateUse
   ];
   const recentColours = [...mixes].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()).slice(0, 8);
 
+  /** Saves the display name. Leaving it empty goes back to the name from the email address. */
   async function saveName(event: FormEvent) {
     event.preventDefault();
     const clean = name.trim();
@@ -64,6 +76,7 @@ export function ProfilePage({ user, displayName, mixes, collections, onUpdateUse
     }
   }
 
+  /** Checks and saves a new password, then empties the boxes. */
   async function savePassword(event: FormEvent) {
     event.preventDefault();
     if (password.length < MIN_PASSWORD_LENGTH) return setPasswordStatus({ state: "error", message: `Use at least ${MIN_PASSWORD_LENGTH} characters for your password.` });

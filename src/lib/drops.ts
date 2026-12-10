@@ -2,8 +2,10 @@
 
 /** The count as it should be saved, or null when it isn't one. Reads a comma as a decimal point. */
 export function cleanDrops(text: string): string | null {
+  // Many countries write 0,5. The pattern allows digits with up to two decimals, and nothing else.
   const value = text.trim().replace(",", ".");
   if (!/^(\d+(\.\d{0,2})?|\.\d{1,2})$/.test(value) || Number(value) <= 0) return null;
+  // Tidies what was typed: ".5" becomes "0.5" and "1.50" becomes "1.5".
   return String(Number(value));
 }
 

@@ -1,15 +1,22 @@
+/*
+ * The bar along the top: where you are, search, backup, account and theme.
+ * Why: these are useful on every page, so they sit outside the pages and stay in the same place.
+ */
+
 import { Download, LogIn, Monitor, Moon, Search, Sun, Upload } from "lucide-react";
 import { useRef, type ChangeEvent } from "react";
 import { Link } from "react-router";
 import type { ThemeChoice, useTheme } from "../../hooks/useTheme";
 import { LookMenu } from "./LookMenu";
 
+/** The light/dark button's description: what it's on, and what pressing it does. */
 const MODE_LABELS: Record<ThemeChoice, { label: string; next: string }> = {
   system: { label: "Light or dark: matches your device", next: "light" },
   light: { label: "Light or dark: light", next: "dark" },
   dark: { label: "Light or dark: dark", next: "your device's setting" },
 };
 
+/** What the parent passes in. */
 interface TopbarProps {
   /** Shown after "My archive /" on every page but the home page, where it is null. */
   sectionTitle: string | null;
@@ -26,6 +33,7 @@ interface TopbarProps {
   theme: ReturnType<typeof useTheme>;
 }
 
+/** The top bar. On narrow screens the styles hide the words and keep the icons. */
 export function Topbar({ sectionTitle, canExport, onExport, onImportFile, account, accountsEnabled, onSignIn, onSearch, theme }: TopbarProps) {
   // Mac keyboards show ⌘ for the shortcut; everything else shows Ctrl.
   const shortcut = /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘K" : "Ctrl K";
@@ -33,6 +41,7 @@ export function Topbar({ sectionTitle, canExport, onExport, onImportFile, accoun
   const modeTitle = `${MODE_LABELS[theme.choice].label}. Switch to ${MODE_LABELS[theme.choice].next}`;
   const fileInput = useRef<HTMLInputElement>(null);
 
+  /** Passes on the chosen backup. The box is emptied so the same file can be chosen again. */
   function chooseFile(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
     event.target.value = "";

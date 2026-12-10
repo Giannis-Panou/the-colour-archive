@@ -1,9 +1,15 @@
+/*
+ * The step between choosing photos and saving them, for captions.
+ * Why: several photos can be added at once, and this is the chance to leave out one picked by mistake.
+ */
+
 import { Check, LoaderCircle, X } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import type { ProjectImageKind } from "../../types";
 import type { NewProjectPhoto } from "../../lib/stores/types";
 import { Modal } from "../Modal";
 
+/** What the parent passes in. */
 interface PhotoDialogProps {
   /** The prepared photos, as data URLs. */
   images: string[];
@@ -16,6 +22,7 @@ interface PhotoDialogProps {
   onClose: () => void;
 }
 
+/** The wording for progress photos and for reference images. */
 const WORDS: Record<ProjectImageKind, { one: string; many: string; placeholder: string }> = {
   progress: { one: "photo", many: "photos", placeholder: "e.g. Base coats done" },
   reference: { one: "reference image", many: "reference images", placeholder: "e.g. Box art, front" },
@@ -28,15 +35,18 @@ export function PhotoDialog({ images, kind, note, busy, saveError, onSave, onClo
   const many = photos.length > 1;
   const count = many ? `${photos.length} ${words.many}` : `a ${words.one}`;
 
+  /** Saves all the photos together. */
   function submit(event: FormEvent) {
     event.preventDefault();
     if (!busy && photos.length) onSave(photos.map(({ image, caption }) => ({ image, caption: caption.trim() })));
   }
 
+  /** Changes one photo's caption. */
   function setCaption(index: number, caption: string) {
     setPhotos((current) => current.map((photo, at) => (at === index ? { ...photo, caption } : photo)));
   }
 
+  /** Drops one photo. With none left there's nothing to save, so the dialog closes. */
   function leaveOut(index: number) {
     const next = photos.filter((_, at) => at !== index);
     if (!next.length) onClose();

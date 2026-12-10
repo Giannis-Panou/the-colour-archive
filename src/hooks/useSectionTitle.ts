@@ -7,6 +7,7 @@ import type { Archive, Collection } from "../types";
  */
 export function useSectionTitle(archive: Archive, signedIn: boolean): { sectionTitle: string | null; onProfile: boolean; collectionId: string | undefined; selectedCollection: Collection | null } {
   const location = useLocation();
+  // Each asks "is this the page that's open?". React needs them all asked every time, in the same order.
   const collectionMatch = useMatch("/collections/:collectionId");
   const projectMatch = useMatch("/projects/:projectId");
   const mixMatch = useMatch("/mixes/:mixId");

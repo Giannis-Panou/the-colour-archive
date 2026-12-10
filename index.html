@@ -3,9 +3,12 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <!-- The phone's status bar colour. useTheme.ts changes it with the theme. -->
     <meta name="theme-color" content="#ebece8" />
+    <!-- What search engines show under the title. -->
     <meta name="description" content="Save your miniature paint mixes, painting recipes and projects. Match colours from photos, track your paints and build a shopping list." />
     <meta name="keywords" content="miniature painting, paint mixes, paint recipes, colour matching, colour mixing, paint tracker, paint inventory, wargaming, tabletop miniatures, Warhammer, Citadel, Vallejo, The Army Painter, hobby paints" />
+    <!-- The preview card when the link is posted in a chat or on social media. -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="The Colour Archive" />
     <meta property="og:title" content="The Colour Archive: miniature paint mixes and recipes" />
@@ -13,18 +16,21 @@
     <meta name="twitter:card" content="summary" />
     <!-- Applies a saved light or dark theme before the first paint. -->
     <script src="/theme.js"></script>
+    <!-- Lets phones and desktops install the site as an app. -->
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
     <meta name="apple-mobile-web-app-title" content="Colour Archive" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <!-- Fonts for the default theme. The other themes' fonts load only when they're chosen. -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
     <title>The Colour Archive</title>
   </head>
   <body>
+    <!-- The whole app is drawn inside this, by src/main.tsx. -->
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

@@ -1,3 +1,8 @@
+/*
+ * ESLint's settings: the automatic checks "npm run lint" makes on the code.
+ * Why: it finds mistakes that still run, such as an unused variable or a React effect that misses a change.
+ */
+
 import js from "@eslint/js";
 import reactHooks from "eslint-plugin-react-hooks";
 import reactRefresh from "eslint-plugin-react-refresh";
@@ -19,6 +24,7 @@ export default tseslint.config(
     },
     rules: {
       ...reactHooks.configs.recommended.rules,
+      // A component file that exports other things makes the page reload fully on every edit.
       "react-refresh/only-export-components": ["warn", { allowConstantExport: true }],
       // Destructuring a field away to drop it (e.g. imagePath before export) is intentional.
       "@typescript-eslint/no-unused-vars": ["error", { argsIgnorePattern: "^_", varsIgnorePattern: "^_", ignoreRestSiblings: true }],

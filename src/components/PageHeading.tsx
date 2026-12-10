@@ -1,6 +1,12 @@
+/*
+ * The title at the top of every page, and the messages under it.
+ * Why: shared so each page starts the same way and shows errors in the same place.
+ */
+
 import { Check } from "lucide-react";
 import type { ReactNode } from "react";
 
+/** What the parent passes in. */
 interface PageHeadingProps {
   /** What kind of thing the page is, when the title alone doesn't say (a project's name, say). */
   eyebrow?: string;

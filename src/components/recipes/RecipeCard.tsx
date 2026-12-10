@@ -1,9 +1,15 @@
+/*
+ * How a recipe is shown: as a card, as a band of its colours, and as its full list of steps.
+ * Why together: all three have to work out the colour and name of each step, in the same way.
+ */
+
 import { Copy, Pencil, Trash2 } from "lucide-react";
 import type { MouseEvent, ReactNode } from "react";
 import type { Mix, Recipe } from "../../types";
 import type { PaintRef, PaintShelf } from "../../lib/paints";
 import { CardFooter, CardLines, CardTitle } from "../Card";
 
+/** What the parent passes in. */
 interface RecipeCardProps {
   recipe: Recipe;
   mixesById: Map<string, Mix>;
@@ -21,6 +27,7 @@ function stepColor(step: Recipe["steps"][number], mixesById: Map<string, Mix>, s
   return step.mixId ? mixesById.get(step.mixId)?.color : shelf.find("", step.paint)?.swatch;
 }
 
+/** What a step paints with. Recipes keep their steps when a mix is deleted, so this says so. */
 function stepName(step: Recipe["steps"][number], mixesById: Map<string, Mix>) {
   return step.mixId ? mixesById.get(step.mixId)?.name ?? "A mix that was deleted" : step.paint;
 }
@@ -42,8 +49,10 @@ export function RecipeColors({ recipe, mixesById, shelf, className, children }: 
 
 /** A recipe as a card, the same shape as every other card: its colours, then the first steps. */
 export function RecipeCard({ recipe, mixesById, shelf, onView, onEdit, onDelete, onDuplicate }: RecipeCardProps) {
+  // How many different colours it needs, shown when there are no notes.
   const paints = new Set(recipe.steps.map((step) => stepName(step, mixesById).trim().toLowerCase()).filter(Boolean)).size;
 
+  /** The whole card opens the recipe, except where a button was pressed. */
   function clickCard(event: MouseEvent<HTMLElement>) {
     if ((event.target as HTMLElement).closest("button, a")) return;
     onView(recipe);
@@ -79,6 +88,7 @@ export function RecipeCard({ recipe, mixesById, shelf, onView, onEdit, onDelete,
   );
 }
 
+/** What the parent passes in. */
 interface RecipeStepsProps {
   recipe: Recipe;
   mixesById: Map<string, Mix>;

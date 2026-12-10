@@ -1,3 +1,9 @@
+/*
+ * The Collections page (/collections).
+ * Why one open collection isn't here: it needs the same search, filters and grid as all mixes, so MixesPage
+ * shows it.
+ */
+
 import { Folder, LoaderCircle, Plus } from "lucide-react";
 import { useMemo } from "react";
 import { Link } from "react-router";
@@ -6,6 +12,7 @@ import { CardFooter, CardLines, CardTitle } from "../components/Card";
 import { PageBanners, PageHeading } from "../components/PageHeading";
 import { plural } from "../lib/validation";
 
+/** What the parent passes in. */
 interface CollectionsPageProps {
   collections: Collection[];
   mixes: Mix[];
@@ -17,6 +24,7 @@ interface CollectionsPageProps {
 
 /** Every collection as a card; each opens its own page with the mixes in it. */
 export function CollectionsPage({ collections, mixes, loading, errors, notice, onNewCollection }: CollectionsPageProps) {
+  // Collections hold only ids; this finds each mix quickly.
   const mixesById = useMemo(() => new Map(mixes.map((mix) => [mix.id, mix])), [mixes]);
 
   return (

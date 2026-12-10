@@ -1,3 +1,8 @@
+/*
+ * The form for a colour mix: name, colour, paints with drops, notes and a photo.
+ * Why one form: a new mix, an edit and a duplicate differ only in what's filled in at the start.
+ */
+
 import { Camera, Check, ChevronDown, ImagePlus, LoaderCircle, Plus, X } from "lucide-react";
 import { useCallback, useMemo, useRef, useState, type ChangeEvent, type ClipboardEvent, type DragEvent, type FormEvent } from "react";
 import type { Mix, MixInput, OwnedPaint, Paint } from "../../types";
@@ -10,8 +15,10 @@ import { Modal } from "../Modal";
 import { ColorSampler } from "./ColorSampler";
 import { useDiscardGuard } from "../../hooks/useDiscardGuard";
 
+/** What a new paint row starts with. */
 const NEW_PAINT: Paint = { name: "", brand: "The Army Painter", drops: "1", swatch: "#8593aa" };
 
+/** What the parent passes in. */
 interface MixFormProps {
   /** The mix to edit, or null for a new one. */
   mix: Mix | null;
@@ -26,6 +33,7 @@ interface MixFormProps {
   onClose: () => void;
 }
 
+/** Add or edit a mix. Everything typed stays in the form until Save. */
 export function MixForm({ mix, initial, ownedPaints, busy, saveError, onSave, onClose }: MixFormProps) {
   const start = mix ?? initial;
   const [name, setName] = useState(start?.name || "");
@@ -33,6 +41,7 @@ export function MixForm({ mix, initial, ownedPaints, busy, saveError, onSave, on
   const [notes, setNotes] = useState(start?.notes || "");
   const [image, setImage] = useState(start?.image || "");
   const [imageName, setImageName] = useState(start?.image ? "Current photo" : "");
+  // Copied, so typing in the form can't change the saved mix before Save.
   const [paints, setPaints] = useState<Paint[]>(() => start?.paints.map((paint) => ({ ...paint })) || [{ ...NEW_PAINT }]);
   const [error, setError] = useState("");
   const [dropping, setDropping] = useState(false);
@@ -51,6 +60,7 @@ export function MixForm({ mix, initial, ownedPaints, busy, saveError, onSave, on
   const catalog = usePaintCatalog();
   // The row being typed in, so the suggestions follow what's typed there and its brand.
   const [typing, setTyping] = useState<{ name: string; brand: string }>({ name: "", brand: "" });
+  // Names offered while typing: your own paints first, then the built-in list.
   const suggestions = useMemo(() => {
     const owned = [...ownedPaints].sort((a, b) => a.name.localeCompare(b.name)).map((paint) => ({ key: `own-${paint.id}`, name: paint.name, label: `${paint.brand} · on your shelf` }));
     const ownedNames = new Set(owned.map((paint) => paint.name.toLowerCase()));
@@ -60,6 +70,7 @@ export function MixForm({ mix, initial, ownedPaints, busy, saveError, onSave, on
     return [...owned, ...listed];
   }, [ownedPaints, catalog, typing]);
 
+  /** Changes one field of one paint row. */
   function updatePaint(index: number, key: keyof Paint, value: string) {
     setPaints((current) => current.map((paint, paintIndex) => (paintIndex === index ? { ...paint, [key]: value } : paint)));
   }
@@ -79,6 +90,7 @@ export function MixForm({ mix, initial, ownedPaints, busy, saveError, onSave, on
     return {};
   }
 
+  /** Typing a name also fills in the brand and colour, when the paint is a known one. */
   function updatePaintName(index: number, value: string) {
     setTyping({ name: value, brand: paints[index]?.brand ?? "" });
     setPaints((current) => current.map((paint, paintIndex) => (paintIndex === index
@@ -86,6 +98,7 @@ export function MixForm({ mix, initial, ownedPaints, busy, saveError, onSave, on
       : paint)));
   }
 
+  /** Changing the brand looks up that brand's colour for the same name. */
   function updatePaintBrand(index: number, value: string) {
     setPaints((current) => current.map((paint, paintIndex) => {
       if (paintIndex !== index) return paint;
@@ -94,6 +107,7 @@ export function MixForm({ mix, initial, ownedPaints, busy, saveError, onSave, on
     }));
   }
 
+  /** Shrinks a photo and puts it in the form. However it arrives, it goes through here. */
   async function addPhoto(file: File) {
     try {
       setImage(await preparePhoto(file));
@@ -104,6 +118,7 @@ export function MixForm({ mix, initial, ownedPaints, busy, saveError, onSave, on
     }
   }
 
+  /** A photo from the file picker or camera. Emptied so the same file can be chosen again. */
   async function handleImage(event: ChangeEvent<HTMLInputElement>) {
     const input = event.target;
     const file = input.files?.[0];
@@ -119,6 +134,7 @@ export function MixForm({ mix, initial, ownedPaints, busy, saveError, onSave, on
     void addPhoto(file);
   }
 
+  /** A photo dropped on the form. */
   function handleDrop(event: DragEvent<HTMLFormElement>) {
     setDropping(false);
     const file = imageFromTransfer(event.dataTransfer);
@@ -127,6 +143,7 @@ export function MixForm({ mix, initial, ownedPaints, busy, saveError, onSave, on
     void addPhoto(file);
   }
 
+  /** Needed for dropping to work at all: browsers refuse drops unless this says yes. */
   function handleDragOver(event: DragEvent<HTMLFormElement>) {
     if (!draggingFiles(event.dataTransfer)) return;
     event.preventDefault();
@@ -134,17 +151,20 @@ export function MixForm({ mix, initial, ownedPaints, busy, saveError, onSave, on
     setDropping(true);
   }
 
+  /** Takes the photo out of the form. */
   function removePhoto() {
     setImage("");
     setImageName("");
     if (fileInput.current) fileInput.current.value = "";
   }
 
+  /** Leaves out empty paint rows, checks the rest, then saves. */
   function submit(event: FormEvent) {
     event.preventDefault();
     const cleanPaints = paints.filter((paint) => paint.name.trim());
     if (!name.trim()) return setError("Give your mix a name before saving.");
     if (!cleanPaints.length) return setError("Add at least one paint to your recipe.");
+    // Drops are tidied here (0,5 becomes 0.5). Any that aren't a proper number stop the save.
     const counted = cleanPaints.flatMap((paint) => {
       const drops = cleanDrops(paint.drops);
       return drops ? [{ ...paint, drops }] : [];

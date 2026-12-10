@@ -1,7 +1,13 @@
+/*
+ * The coloured or photo area of a mix.
+ * Why the toggle: a photo shows the model, but the saved colour is what matching and sorting use.
+ */
+
 import { Image as ImageIcon, Palette } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import type { MixInput } from "../../types";
 
+/** What the parent passes in. */
 interface MixSwatchProps {
   mix: MixInput;
   /** "mix-image" on archive cards, "shared-mix-image" on shared pages. */

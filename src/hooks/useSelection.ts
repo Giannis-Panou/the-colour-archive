@@ -8,16 +8,21 @@ import { listenForCloseRequest } from "../lib/closeRequests";
 export function useSelection(availableIds: string[]) {
   const [active, setActive] = useState(false);
   const [picked, setPicked] = useState<Set<string>>(() => new Set());
+  // `picked` is everything chosen; `selected` is only what's still on screen. Deletes use `selected`,
+  // so something hidden by a filter is never deleted without being seen.
   const available = useMemo(() => new Set(availableIds), [availableIds]);
   const selected = useMemo(() => [...picked].filter((id) => available.has(id)), [picked, available]);
 
+  /** Picks an item, or puts it back. */
   const toggle = useCallback((id: string) => setPicked((current) => {
     const next = new Set(current);
     if (next.has(id)) next.delete(id);
     else next.add(id);
     return next;
   }), []);
+  /** Picks exactly these. */
   const selectAll = useCallback((ids: string[]) => setPicked(new Set(ids)), []);
+  // Starting and stopping both begin from nothing picked.
   const start = useCallback(() => { setPicked(new Set()); setActive(true); }, []);
   const stop = useCallback(() => { setActive(false); setPicked(new Set()); }, []);
 

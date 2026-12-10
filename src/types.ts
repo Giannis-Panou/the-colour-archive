@@ -1,3 +1,13 @@
+/*
+ * The shapes of everything the app saves and passes around: mixes, collections, recipes, projects, paints.
+ * Why: one shared list of types means every page, form and store agrees on what a mix or a recipe holds,
+ * and TypeScript points at every place to update when one of them changes.
+ *
+ * Names ending in "Input" are what a form produces; the same name without it is the saved version, which
+ * also has an id and a creation date.
+ */
+
+/** One paint inside a mix: which paint, and how many drops of it. */
 export interface Paint {
   name: string;
   brand: string;
@@ -16,6 +26,7 @@ export interface MixInput {
   paints: Paint[];
 }
 
+/** A saved mix. */
 export interface Mix extends MixInput {
   id: string;
   createdAt: string;
@@ -25,6 +36,7 @@ export interface Mix extends MixInput {
   favorite?: boolean;
 }
 
+/** A named group of mixes. It holds only their ids, so a mix can be in several without being copied. */
 export interface Collection {
   id: string;
   name: string;
@@ -45,6 +57,7 @@ export interface PaintInput {
   status: PaintStatus;
 }
 
+/** A saved entry on My paints. */
 export interface OwnedPaint extends PaintInput {
   id: string;
   createdAt: string;
@@ -60,17 +73,20 @@ export interface RecipeStep {
   note: string;
 }
 
+/** What the recipe form produces. */
 export interface RecipeInput {
   name: string;
   notes: string;
   steps: RecipeStep[];
 }
 
+/** A saved recipe. */
 export interface Recipe extends RecipeInput {
   id: string;
   createdAt: string;
 }
 
+/** One picture in a project: a progress photo or a reference image. */
 export interface ProjectPhoto {
   id: string;
   /** A data: URL, or (signed in) a temporary link to the stored photo. */
@@ -81,6 +97,7 @@ export interface ProjectPhoto {
   addedAt: string;
 }
 
+/** What the project form produces. Photos are added on the project's own page instead. */
 export interface ProjectInput {
   name: string;
   notes: string;
@@ -88,6 +105,7 @@ export interface ProjectInput {
   mixIds: string[];
 }
 
+/** A saved project. */
 export interface Project extends ProjectInput {
   id: string;
   createdAt: string;
@@ -102,6 +120,7 @@ export interface Project extends ProjectInput {
 /** Which of a project's image lists: progress photos or reference images. */
 export type ProjectImageKind = "progress" | "reference";
 
+/** Everything one person has saved. This is also what a backup file holds. */
 export interface Archive {
   mixes: Mix[];
   collections: Collection[];
@@ -110,14 +129,17 @@ export interface Archive {
   paints: OwnedPaint[];
 }
 
+/** What the collection form produces. The id is missing for a new collection. */
 export interface CollectionInput {
   id?: string;
   name: string;
   mixIds: string[];
 }
 
+/** Add a backup to the archive, or swap the archive for it. */
 export type ImportMode = "merge" | "replace";
 
+/** What an import did, for the message shown afterwards. */
 export interface ImportResult {
   archive: Archive;
   addedMixes: number;
@@ -127,6 +149,7 @@ export interface ImportResult {
   addedOther: { recipes: number; projects: number; paints: number };
 }
 
+/** What a share link carries. The version lets a future format be told apart from today's links. */
 export type SharePayload =
   | { version: 1; kind: "mix"; mix: MixInput }
   | { version: 1; kind: "collection"; name: string; mixes: MixInput[] };
@@ -138,6 +161,7 @@ export type SharedLinkState =
   | { status: "ready"; payload: SharePayload }
   | { status: "error"; message: string };
 
+/** What the share dialog was opened for. */
 export interface ShareTarget {
   kind: "mix" | "collection";
   title: string;
@@ -145,6 +169,7 @@ export interface ShareTarget {
   name?: string;
 }
 
+/** The link that was made, and how many photos fitted in it. */
 export interface ShareLinkResult {
   url: string;
   short: boolean;

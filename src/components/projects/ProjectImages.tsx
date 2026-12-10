@@ -1,3 +1,8 @@
+/*
+ * A project's progress photos or reference images.
+ * Why one component: the two sections work the same way and differ only in wording (COPY).
+ */
+
 import { Camera, ImagePlus, Pin, Trash2 } from "lucide-react";
 import { useRef, useState, type ChangeEvent, type DragEvent, type ReactNode } from "react";
 import type { ProjectImageKind, ProjectPhoto } from "../../types";
@@ -6,6 +11,7 @@ import { draggingFiles, imagesFromTransfer } from "../../lib/photoInput";
 
 const dateFormat = new Intl.DateTimeFormat("en", { day: "numeric", month: "short", year: "numeric" });
 
+/** The wording for each of the two sections. */
 const COPY: Record<ProjectImageKind, { title: string; one: string; many: string; empty: string; emptyHint: string; add: string }> = {
   progress: {
     title: "Progress photos", one: "photo", many: "photos",
@@ -19,6 +25,7 @@ const COPY: Record<ProjectImageKind, { title: string; one: string; many: string;
   },
 };
 
+/** What the parent passes in. */
 interface ProjectImagesProps {
   kind: ProjectImageKind;
   photos: ProjectPhoto[];
@@ -44,14 +51,17 @@ export function ProjectImages({ kind, photos, coverId, coverChosen, busy, camera
   const fileInput = useRef<HTMLInputElement>(null);
   const cameraInput = useRef<HTMLInputElement>(null);
   const full = photos.length >= MAX_PROJECT_PHOTOS;
+  /** The caption, for button descriptions such as "Remove photo Base coats". */
   const name = (photo: ProjectPhoto) => (photo.caption ? ` ${photo.caption}` : "");
 
+  /** Photos from the file picker or camera. Emptied so the same ones can be chosen again. */
   function choose(event: ChangeEvent<HTMLInputElement>) {
     const files = Array.from(event.target.files ?? []);
     event.target.value = "";
     if (files.length) onFiles(files, kind);
   }
 
+  /** Photos dropped on the section, unless it's full. */
   function drop(event: DragEvent<HTMLElement>) {
     setDropping(false);
     const files = imagesFromTransfer(event.dataTransfer);

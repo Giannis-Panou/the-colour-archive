@@ -1,3 +1,9 @@
+/*
+ * Saves the archive to someone's Supabase account, for anyone signed in.
+ * Why: it makes the same archive appear on every device. It offers exactly what localStore.ts does, so no page
+ * needs to know which one it's using. The database itself makes sure people only reach their own rows.
+ */
+
 import type { PostgrestError, SupabaseClient } from "@supabase/supabase-js";
 import type { Archive, Mix, MixInput, OwnedPaint, Paint, PaintInput, PaintStatus, Project, ProjectPhoto, Recipe, RecipeStep } from "../../types";
 import { StoreError } from "../errors";
@@ -11,11 +17,14 @@ import type { ArchiveStore } from "./types";
 // that photo. Project photos and reference images work the same way.
 
 const BUCKET = "mix-photos";
+// The photo folder is private, so each photo is shown through a temporary link.
 const PHOTO_LINK_SECONDS = 60 * 60 * 24; // refreshed every time the archive loads
 const SCHEMA_WARNING = "Recipes, projects and My paints need a database update. Run the latest supabase/schema.sql in your Supabase project.";
 /** Reference images and a chosen cover came in a later update to the projects table. */
 const PROJECT_EXTRAS_WARNING = "Reference images and choosing a project's cover need a database update. Run the latest supabase/schema.sql in your Supabase project.";
 
+// How each table's rows look in the database, where names are written_like_this. The to… functions
+// further down turn them into the app's own types, and back.
 interface MixRow {
   id: string;
   name: string;
@@ -67,6 +76,7 @@ function fail(message: string, error: PostgrestError | Error): never {
   throw new StoreError(message, error);
 }
 
+/** A database row as the app's mix. `links` maps each stored photo to its temporary link. */
 const toMix = (row: MixRow, links: Record<string, string | undefined>): Mix => ({
   id: row.id,
   name: row.name,
@@ -79,6 +89,7 @@ const toMix = (row: MixRow, links: Record<string, string | undefined>): Mix => (
   createdAt: row.created_at,
 });
 
+/** A mix as a database row. Fields are listed one by one, so nothing unexpected is ever sent. */
 const toRow = (mix: MixInput) => ({
   name: mix.name,
   color: mix.color,
@@ -86,6 +97,7 @@ const toRow = (mix: MixInput) => ({
   paints: mix.paints.map(({ name, brand, drops, swatch }) => ({ name, brand, drops: String(drops), swatch })),
 });
 
+/** A database row as a paint on My paints. */
 const toPaint = (row: PaintRow): OwnedPaint => ({ id: row.id, name: row.name, brand: row.brand, range: row.range ?? "", swatch: row.swatch, status: row.status, createdAt: row.created_at });
 /**
  * A paint's row. The range column came in a later schema update, so it's only sent when there's a
@@ -95,6 +107,7 @@ const paintRow = ({ name, brand, range, swatch, status }: PaintInput, clearingRa
   name, brand, swatch, status, ...(range || clearingRange ? { range: range ?? "" } : {}),
 });
 
+/** A database row as a recipe. */
 const toRecipe = (row: RecipeRow): Recipe => ({
   id: row.id,
   name: row.name,
@@ -102,8 +115,10 @@ const toRecipe = (row: RecipeRow): Recipe => ({
   steps: Array.isArray(row.steps) ? row.steps : [],
   createdAt: row.created_at,
 });
+/** A recipe's steps as saved, with only the known fields. */
 const stepRows = (steps: RecipeStep[]) => steps.map(({ role, mixId, paint, note }) => ({ role, mixId, paint, note }));
 
+/** A project's saved photo list as the app's photos, with their temporary links. */
 const toPhotos = (entries: PhotoEntry[] | null | undefined, links: Record<string, string | undefined>): ProjectPhoto[] =>
   (Array.isArray(entries) ? entries : []).map((photo) => ({
     id: photo.id,
@@ -112,8 +127,10 @@ const toPhotos = (entries: PhotoEntry[] | null | undefined, links: Record<string
     caption: photo.caption,
     addedAt: photo.added_at,
   }));
+/** Where each photo in a list is stored. */
 const entryPaths = (entries: PhotoEntry[] | null | undefined) => (Array.isArray(entries) ? entries.map((photo) => photo.path) : []);
 
+/** A database row as a project. */
 const toProject = (row: ProjectRow, links: Record<string, string | undefined>): Project => ({
   id: row.id,
   name: row.name,
@@ -125,6 +142,7 @@ const toProject = (row: ProjectRow, links: Record<string, string | undefined>): 
   coverPhotoId: row.cover_photo_id ?? null,
   createdAt: row.created_at,
 });
+/** The reverse of toPhotos: what's saved is where a photo is, never its temporary link. */
 const photoEntries = (photos: ProjectPhoto[]): PhotoEntry[] => photos.flatMap((photo) => (photo.path
   ? [{ id: photo.id, path: photo.path, caption: photo.caption, added_at: photo.addedAt }]
   : []));
@@ -136,12 +154,14 @@ const photoEntries = (photos: ProjectPhoto[]): PhotoEntry[] => photos.flatMap((p
 export async function cloudIdFor(userId: string, sourceId: string): Promise<string> {
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`${userId}:${sourceId}`));
   const bytes = new Uint8Array(digest).slice(0, 16);
+  // These two lines mark the result as a proper UUID, which is the only thing the database accepts.
   bytes[6] = (bytes[6] & 0x0f) | 0x50;
   bytes[8] = (bytes[8] & 0x3f) | 0x80;
   const hex = [...bytes].map((byte) => byte.toString(16).padStart(2, "0")).join("");
   return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
 }
 
+/** Runs a task for many items, a few at a time, so importing 100 photos doesn't start 100 uploads at once. */
 async function inBatches<T>(items: T[], size: number, task: (item: T) => Promise<void>): Promise<void> {
   for (let start = 0; start < items.length; start += size) await Promise.all(items.slice(start, start + size).map(task));
 }
@@ -151,9 +171,11 @@ function requireIds(ids: (string | null | undefined)[], message: string): void {
   if (!ids.every((id) => typeof id === "string" && UUID_PATTERN.test(id))) throw new StoreError(message);
 }
 
+/** The store for one signed-in person. A new one is made when someone else signs in. */
 export function createCloudStore(userId: string, client: SupabaseClient = requireSupabase()): ArchiveStore {
   const photos = () => client.storage.from(BUCKET);
 
+  /** Temporary links for stored photos, all asked for in one request. */
   async function photoLinks(paths: string[]): Promise<Record<string, string>> {
     if (!paths.length) return {};
     const data = check(await photos().createSignedUrls(paths, PHOTO_LINK_SECONDS), "Photo links could not be created.");
@@ -187,6 +209,7 @@ export function createCloudStore(userId: string, client: SupabaseClient = requir
     return { rows: rows as T[], missing: false };
   }
 
+  /** Loads the whole archive. Everything is requested at once, which is much faster than one after another. */
   async function load(): Promise<{ archive: Archive; warning: string }> {
     const [mixRows, collectionRows, linkRows, paintRows, recipeRows, projectRows] = await Promise.all([
       client.from("mixes").select("*").order("created_at", { ascending: false }).then((result) => check(result, "Your mixes could not be loaded.") as MixRow[]),
@@ -212,6 +235,7 @@ export function createCloudStore(userId: string, client: SupabaseClient = requir
     };
   }
 
+  /** Empties the account, for "Replace archive". */
   async function clearArchive(): Promise<void> {
     const message = "Your archive could not be replaced.";
     // Removing mixes and collections also removes every link between them.
@@ -264,6 +288,7 @@ export function createCloudStore(userId: string, client: SupabaseClient = requir
       let uploadedPath: string | null = null;
       let replacedPath: string | null = null;
 
+      // A data URL is a newly chosen photo. A link is the stored one, unchanged. Empty means it was removed.
       if (values.image.startsWith("data:")) {
         uploadedPath = await uploadPhoto(id, values.image);
         replacedPath = imagePath;
@@ -279,6 +304,7 @@ export function createCloudStore(userId: string, client: SupabaseClient = requir
         : client.from("mixes").insert({ ...row, id });
       const result = await query.select().single();
       if (result.error) {
+        // The mix wasn't saved, so the photo just uploaded for it would never be used.
         await removePhotos([uploadedPath]);
         throw new StoreError("The mix could not be saved.", result.error);
       }
@@ -330,6 +356,7 @@ export function createCloudStore(userId: string, client: SupabaseClient = requir
       } else {
         row = check(await client.from("collections").insert({ name: values.name }).select().single(), "The collection could not be created.");
         if (values.mixIds.length) {
+          // If the mixes can't be added, the new empty collection is taken back out.
           const links = await client.from("collection_mixes").insert(values.mixIds.map((mixId) => ({ collection_id: row.id, mix_id: mixId })));
           if (links.error) {
             await client.from("collections").delete().eq("id", row.id);
@@ -453,6 +480,7 @@ export function createCloudStore(userId: string, client: SupabaseClient = requir
     async importArchive(archive, { mode, label }) {
       if (mode === "replace") await clearArchive();
 
+      // What the account already has, so nothing is added twice.
       const existing = { mixes: new Set<string>(), recipes: new Set<string>(), projects: new Set<string>(), paints: new Set<string>() };
       const existingCollections: { id: string; name: string }[] = [];
       const knownPaints = new Set<string>();
@@ -499,6 +527,7 @@ export function createCloudStore(userId: string, client: SupabaseClient = requir
           if (imagePath) uploaded.push(imagePath);
           rows.push({ ...toRow(mix), id, image_path: imagePath, created_at: mix.createdAt || new Date().toISOString() });
         });
+        // In groups, so a large archive doesn't become one enormous request.
         for (let start = 0; start < rows.length; start += 200) {
           ok(await client.from("mixes").insert(rows.slice(start, start + 200)), "The mixes could not be imported.");
         }
@@ -535,6 +564,7 @@ export function createCloudStore(userId: string, client: SupabaseClient = requir
       }
 
       const addedOther = { recipes: 0, projects: 0, paints: 0 };
+      /** Adds rows to one of the newer tables and counts them for the message afterwards. */
       const insertRows = async (table: keyof typeof addedOther, rows: Record<string, unknown>[], message: string) => {
         if (!rows.length) return;
         const result = await client.from(table).insert(rows);
@@ -560,6 +590,7 @@ export function createCloudStore(userId: string, client: SupabaseClient = requir
         recipeIdMap.set(recipe.id, id);
         if (existing.recipes.has(id)) continue;
         existing.recipes.add(id);
+        // The mixes were given new ids above, so each step is pointed at the new one.
         const steps = recipe.steps.map((step) => ({ ...step, mixId: step.mixId ? idMap.get(step.mixId) ?? null : null }));
         recipeRows.push({ id, name: recipe.name, notes: recipe.notes, steps: stepRows(steps), created_at: recipe.createdAt });
       }
@@ -613,6 +644,7 @@ export function createCloudStore(userId: string, client: SupabaseClient = requir
     },
 
     async prepareExport(archive) {
+      // The links expire within a day, so a backup needs the photos themselves.
       const embed = (image: string) => (image && !image.startsWith("data:") ? imageToDataUrl(image) : Promise.resolve(image));
       return {
         ...archive,

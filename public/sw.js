@@ -8,14 +8,18 @@
 // Signed out, the archive lives in this browser, so the whole app works offline. Signed in, it
 // opens offline but needs a connection to load your account.
 
+// Change the number to make every device drop its stored copies and start again.
 const CACHE = "colour-archive-v1";
+// The least the app needs to open offline, stored as soon as it's installed.
 const SHELL = ["/", "/manifest.webmanifest", "/favicon.svg", "/theme.js", "/icons/icon-192.png"];
 const FONT_HOSTS = ["fonts.googleapis.com", "fonts.gstatic.com"];
 
+// Runs once per new version. skipWaiting: take over now, not after every tab is closed.
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(SHELL)).then(() => self.skipWaiting()));
 });
 
+// Clears out copies left by older versions.
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys()
@@ -24,6 +28,7 @@ self.addEventListener("activate", (event) => {
   );
 });
 
+// The newest page if there's a connection, otherwise the stored one.
 async function networkFirst(request) {
   const cache = await caches.open(CACHE);
   try {
@@ -38,6 +43,7 @@ async function networkFirst(request) {
   }
 }
 
+// The stored copy if there is one; otherwise fetch it and store it.
 async function cacheFirst(request) {
   const cache = await caches.open(CACHE);
   const cached = await cache.match(request);
@@ -47,10 +53,12 @@ async function cacheFirst(request) {
   return response;
 }
 
+// The stored copy at once, for speed, while a fresh one is fetched for next time.
 async function staleWhileRevalidate(request, event) {
   const cache = await caches.open(CACHE);
   const cached = await cache.match(request);
   const refresh = fetch(request).then(async (response) => {
+    // Responses from Google Fonts can be "opaque": usable, but their status is hidden from us.
     if (response.ok || response.type === "opaque") await cache.put(request, response.clone());
     return response;
   });
@@ -61,6 +69,7 @@ async function staleWhileRevalidate(request, event) {
   return refresh;
 }
 
+// Every request the page makes passes through here. Only GETs: anything that saves data is left alone.
 self.addEventListener("fetch", (event) => {
   const { request } = event;
   if (request.method !== "GET") return;

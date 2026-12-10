@@ -1,11 +1,19 @@
+/*
+ * The main navigation.
+ * Why it's one component: the same links are a rail on wide screens and tabs on phones. Only the styles differ
+ * (navigation.css), so the two can't get out of step.
+ */
+
 import { BookOpen, Folder, Hammer, House, Layers3, Palette, PaintBucket } from "lucide-react";
 import { Link, NavLink } from "react-router";
 
+/** What the parent passes in. */
 interface SidebarProps {
   /** Shown on My paints: how many things are on the shopping list. */
   shoppingCount: number;
 }
 
+// `end` is for Home only: every address starts with /, so without it Home would always look selected.
 const SECTIONS = [
   { to: "/", label: "Home", icon: House, end: true },
   { to: "/mixes", label: "Mixes", icon: Palette, end: false },

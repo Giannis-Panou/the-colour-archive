@@ -1,13 +1,24 @@
+/*
+ * Checks that saved or incoming data has the right shape.
+ * Why: data arrives from places the app doesn't control: share links, backup files and browser storage that
+ * can be edited or damaged. Checking it here means the rest of the code can trust what it's given, and a
+ * hostile link can't slip anything harmful in.
+ */
+
 import type { Collection, Mix, MixInput, OwnedPaint, Project, Recipe, SharePayload } from "../types";
 
+/** The form of a database id. Ids are checked against it before they go into a query. */
 export const UUID_PATTERN = /^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/i;
 const HEX_COLOR = /^#[\da-f]{6}$/i;
+// Only real photo formats. SVG is left out on purpose, because it can contain scripts.
 const DATA_IMAGE = /^data:image\/(?:jpeg|png|webp);base64,[\da-z+/=]+$/i;
 
 const SUPABASE_URL: string = import.meta.env.VITE_SUPABASE_URL || "";
+// Shared photos may only come from this project's own share folder, never from an address in a link.
 const SHARE_PHOTO_PREFIX = SUPABASE_URL ? `${SUPABASE_URL}/storage/v1/object/public/share-photos/` : null;
 const SHARE_PHOTO_PATH = /^[A-Za-z0-9]{10}\/\d{1,3}\.(?:jpg|png|webp)$/;
 
+/** An object whose fields can be read safely. (In JavaScript, null also calls itself an object.) */
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null;
 
 /** A photo copy inside the public share-photos bucket, as used by short links. */
@@ -16,6 +27,7 @@ export function isSharePhotoUrl(value: unknown): value is string {
     && SHARE_PHOTO_PATH.test(value.slice(SHARE_PHOTO_PREFIX.length)));
 }
 
+/** A photo written out as text, in one of the accepted formats. */
 export function isDataImage(value: string): boolean {
   return DATA_IMAGE.test(value);
 }
@@ -48,12 +60,15 @@ export function isStoredMix(mix: unknown): mix is Mix {
     && (mix.favorite === undefined || typeof mix.favorite === "boolean");
 }
 
+// Small checks the larger ones below are built from.
 const isDate = (value: unknown) => typeof value === "string" && !Number.isNaN(new Date(value).getTime());
 const isId = (value: unknown) => typeof value === "string" && value !== "";
 const isStringList = (value: unknown) => Array.isArray(value) && value.every((item) => typeof item === "string");
 
+/** Every status a paint can have. The database allows the same three. */
 export const PAINT_STATUSES = ["have", "low", "want"] as const;
 
+/** A paint on My paints. */
 export function isValidOwnedPaint(paint: unknown): paint is OwnedPaint {
   return isRecord(paint)
     && isId(paint.id)
@@ -65,6 +80,7 @@ export function isValidOwnedPaint(paint: unknown): paint is OwnedPaint {
     && isDate(paint.createdAt);
 }
 
+/** A recipe, with every step complete. */
 export function isValidRecipe(recipe: unknown): recipe is Recipe {
   return isRecord(recipe)
     && isId(recipe.id)
@@ -86,6 +102,7 @@ const isPhotoList = (value: unknown) => Array.isArray(value) && value.every((pho
   && typeof photo.caption === "string"
   && isDate(photo.addedAt));
 
+/** A project, with its photos. */
 export function isValidProject(project: unknown): project is Project {
   return isRecord(project)
     && isId(project.id)
@@ -103,6 +120,7 @@ export function isValidProject(project: unknown): project is Project {
 /** The key two paint entries share when they're the same paint: brand and name, ignoring case and spacing. */
 export const paintKey = (brand: string, name: string) => `${brand.trim().toLowerCase()}|${name.trim().toLowerCase().replace(/\s+/g, " ")}`;
 
+/** A collection. */
 export function isValidCollection(collection: unknown): collection is Collection {
   return isRecord(collection)
     && typeof collection.id === "string"
@@ -111,6 +129,7 @@ export function isValidCollection(collection: unknown): collection is Collection
     && collection.mixIds.every((id) => typeof id === "string");
 }
 
+/** What a share link holds, of either kind. */
 export function isValidSharePayload(payload: unknown, options?: { allowSharePhotos?: boolean }): payload is SharePayload {
   if (!isRecord(payload) || payload.version !== 1) return false;
   if (payload.kind === "mix") return isValidMix(payload.mix, options);
@@ -132,4 +151,5 @@ export function uniqueName(baseName: string, label: string, takenNames: Iterable
   return name;
 }
 
+/** "1 mix" or "3 mixes". */
 export const plural = (count: number, one: string, many = `${one}s`) => `${count} ${count === 1 ? one : many}`;

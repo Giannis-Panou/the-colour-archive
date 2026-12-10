@@ -4,6 +4,8 @@
 
 -- ---------- Tables ----------
 
+-- One row per mix. "references auth.users ... on delete cascade" means deleting an account deletes its data.
+-- The check rules repeat the app's own limits, because someone could skip the app and call the database directly.
 create table if not exists public.mixes (
   id          uuid primary key default gen_random_uuid(),
   user_id     uuid not null default auth.uid() references auth.users (id) on delete cascade,
@@ -19,6 +21,7 @@ create table if not exists public.mixes (
 );
 create index if not exists mixes_user_id_idx on public.mixes (user_id);
 
+-- Named groups of mixes.
 create table if not exists public.collections (
   id          uuid primary key default gen_random_uuid(),
   user_id     uuid not null default auth.uid() references auth.users (id) on delete cascade,
@@ -62,6 +65,8 @@ alter table public.mixes enable row level security;
 alter table public.collections enable row level security;
 alter table public.collection_mixes enable row level security;
 
+-- "using" decides which rows someone can reach, "with check" what they may save. Each policy is dropped
+-- first so this file can be run again.
 drop policy if exists "Own mixes: read" on public.mixes;
 drop policy if exists "Own mixes: add" on public.mixes;
 drop policy if exists "Own mixes: edit" on public.mixes;

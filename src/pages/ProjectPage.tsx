@@ -1,3 +1,8 @@
+/*
+ * One project's page (/projects/:id): photos, reference images, and its recipes and mixes.
+ * Why it handles its own dialogs: adding photos and captions happens only here, so App needn't know about it.
+ */
+
 import { ArrowLeft, LoaderCircle, Pencil, Trash2, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, Navigate, useNavigate, useParams } from "react-router";
@@ -18,8 +23,10 @@ import { ProjectImages } from "../components/projects/ProjectImages";
 import { RecipeCard } from "../components/recipes/RecipeCard";
 
 const dateFormat = new Intl.DateTimeFormat("en", { day: "numeric", month: "short", year: "numeric" });
+/** "photo" or "photos", for each of the two lists. */
 const WORD: Record<ProjectImageKind, [string, string]> = { progress: ["photo", "photos"], reference: ["reference image", "reference images"] };
 
+/** What the parent passes in. */
 interface ProjectPageProps {
   archive: ArchiveApi;
   shelf: PaintShelf;
@@ -29,6 +36,7 @@ interface ProjectPageProps {
   onViewMix: (mix: Mix) => void;
 }
 
+/** The one open dialog, with what it needs. */
 type Dialog =
   | null
   | { type: "edit" }
@@ -44,6 +52,7 @@ export function ProjectPage({ archive, shelf, errors, notice, showNotice, onView
   const [touchCamera] = useState(hasTouchCamera);
   const project = archive.projects.find((item) => item.id === projectId);
   const mixesById = useMemo(() => new Map(archive.mixes.map((mix) => [mix.id, mix])), [archive.mixes]);
+  // A dialog can't be closed halfway through saving.
   const close = () => { if (!archive.busy) setDialog(null); };
   const { setError } = archive;
   const canPastePhoto = Boolean(project) && (project?.photos.length ?? 0) < MAX_PROJECT_PHOTOS && !dialog;
@@ -102,12 +111,14 @@ export function ProjectPage({ archive, shelf, errors, notice, showNotice, onView
   }
   if (!project) return <Navigate to="/projects" replace />;
 
+  // The project holds ids; any whose recipe or mix was deleted is skipped.
   const recipes = project.recipeIds.flatMap((id) => archive.recipes.find((recipe) => recipe.id === id) ?? []);
   const mixes = project.mixIds.flatMap((id) => mixesById.get(id) ?? []);
   const dialogError = archive.kind === "cloud" ? archive.error : "";
   const cover = projectCover(project);
   const coverChosen = Boolean(chosenCover(project));
 
+  /** Saves the photos from the caption dialog. */
   async function savePhotos(photos: NewProjectPhoto[]) {
     if (dialog?.type !== "addPhotos" || !project) return;
     const { kind } = dialog;
@@ -118,6 +129,7 @@ export function ProjectPage({ archive, shelf, errors, notice, showNotice, onView
     }
   }
 
+  /** Removes a photo, with a few seconds to undo. */
   function deletePhoto(photo: ProjectPhoto, kind: ProjectImageKind) {
     if (!project) return;
     const projectId = project.id;
@@ -138,6 +150,7 @@ export function ProjectPage({ archive, shelf, errors, notice, showNotice, onView
     }
   }
 
+  /** Saves the project form. */
   async function save(values: ProjectInput) {
     if (!project) return;
     if (await archive.saveProject(values, project)) {
@@ -146,6 +159,7 @@ export function ProjectPage({ archive, shelf, errors, notice, showNotice, onView
     }
   }
 
+  /** Deletes the project, with Undo, and goes back to the list. */
   function remove() {
     if (!project) return;
     const { id, name } = project;

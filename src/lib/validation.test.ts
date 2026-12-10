@@ -1,3 +1,7 @@
+/*
+ * Tests for the checks on incoming data: good data passes, and each kind of damage is caught.
+ */
+
 import { describe, expect, it } from "vitest";
 import { isStoredMix, isValidCollection, isValidMix, isValidSharePayload, plural, uniqueName } from "./validation";
 

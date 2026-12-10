@@ -1,3 +1,9 @@
+/*
+ * The list of everything the app can do with an archive, whichever place it's saved in.
+ * Why: localStore.ts and cloudStore.ts both promise to do all of this, so the pages are written once and work
+ * the same signed in or out.
+ */
+
 import type {
   Archive, Collection, CollectionInput, ImportMode, ImportResult, Mix, MixInput,
   OwnedPaint, PaintInput, Project, ProjectImageKind, ProjectInput, Recipe, RecipeInput,

@@ -1,3 +1,7 @@
+/*
+ * Tests for drop counts: dots, commas, what's refused, and totals that add up.
+ */
+
 import { describe, expect, it } from "vitest";
 import { cleanDrops, totalDrops } from "./drops";
 
