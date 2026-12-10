@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { Link, Navigate, useParams } from "react-router";
 import type { Mix } from "../types";
 import type { ArchiveApi } from "../hooks/useArchive";
+import { totalDrops } from "../lib/drops";
 import type { PaintRef, PaintShelf } from "../lib/paints";
 import { recipePath } from "../lib/paths";
 import { markMixUsed } from "../lib/recent";
@@ -47,7 +48,7 @@ export function MixPage({ archive, shelf, errors, notice, onEdit, onShare, onDup
   }
   if (!mix) return leaving ? null : <Navigate to="/mixes" replace />;
 
-  const totalDrops = mix.paints.reduce((total, paint) => total + (Number(paint.drops) || 0), 0);
+  const drops = totalDrops(mix.paints);
   const inRecipes = archive.recipes.filter((recipe) => recipe.steps.some((step) => step.mixId === mix.id));
   const uses = [
     ...archive.collections.filter((collection) => collection.mixIds.includes(mix.id))
@@ -67,7 +68,7 @@ export function MixPage({ archive, shelf, errors, notice, onEdit, onShare, onDup
         <>
           <span className="item-hex">{mix.color.toUpperCase()}</span>
           {" · "}{mix.paints.length} {mix.paints.length === 1 ? "paint" : "paints"}
-          {" · "}{totalDrops} {totalDrops === 1 ? "drop" : "drops"}
+          {" · "}{drops} {drops === 1 ? "drop" : "drops"}
           {" · "}Saved <time dateTime={mix.createdAt}>{dateFormat.format(new Date(mix.createdAt))}</time>
         </>
       )}

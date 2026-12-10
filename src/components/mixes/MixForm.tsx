@@ -2,6 +2,7 @@ import { Camera, Check, ChevronDown, ImagePlus, LoaderCircle, Plus, X } from "lu
 import { useCallback, useMemo, useRef, useState, type ChangeEvent, type ClipboardEvent, type DragEvent, type FormEvent } from "react";
 import type { Mix, MixInput, OwnedPaint, Paint } from "../../types";
 import { usePaintCatalog } from "../../hooks/usePaintCatalog";
+import { cleanDrops } from "../../lib/drops";
 import { preparePhoto } from "../../lib/images";
 import { draggingFiles, hasTouchCamera, imageFromTransfer, pastedImage } from "../../lib/photoInput";
 import { DEFAULT_BRANDS } from "../../lib/paints";
@@ -144,11 +145,13 @@ export function MixForm({ mix, initial, ownedPaints, busy, saveError, onSave, on
     const cleanPaints = paints.filter((paint) => paint.name.trim());
     if (!name.trim()) return setError("Give your mix a name before saving.");
     if (!cleanPaints.length) return setError("Add at least one paint to your recipe.");
-    if (cleanPaints.some((paint) => !Number.isInteger(Number(paint.drops)) || Number(paint.drops) < 1)) {
-      return setError("Each paint needs a whole number of drops (at least 1).");
-    }
+    const counted = cleanPaints.flatMap((paint) => {
+      const drops = cleanDrops(paint.drops);
+      return drops ? [{ ...paint, drops }] : [];
+    });
+    if (counted.length < cleanPaints.length) return setError("Each paint needs a number of drops above 0, such as 2 or 0.5 (up to two decimals).");
     if (busy) return;
-    onSave({ name: name.trim(), color, notes: notes.trim(), image, paints: cleanPaints });
+    onSave({ name: name.trim(), color, notes: notes.trim(), image, paints: counted });
   }
 
   // Closing with unsaved changes (Escape, outside click, X or Cancel) asks first.
@@ -192,7 +195,7 @@ export function MixForm({ mix, initial, ownedPaints, busy, saveError, onSave, on
                     <select value={paint.brand} onChange={(event) => updatePaintBrand(index, event.target.value)}>{brands.map((brand) => <option key={brand}>{brand}</option>)}</select>
                     <ChevronDown size={15} className="select-chevron" aria-hidden="true" />
                   </label>
-                  <label className="ingredient-input drops-field"><span className="sr-only">Number of drops</span><input type="number" min="1" step="1" value={paint.drops} onChange={(event) => updatePaint(index, "drops", event.target.value)} /><small>drops</small></label>
+                  <label className="ingredient-input drops-field"><span className="sr-only">Number of drops</span><input inputMode="decimal" maxLength={6} autoComplete="off" value={paint.drops} onChange={(event) => updatePaint(index, "drops", event.target.value)} /><small>drops</small></label>
                 </div>
               ))}
             </div>

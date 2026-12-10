@@ -1,6 +1,7 @@
 import { Pencil, Share2, Star, Trash2 } from "lucide-react";
 import type { MouseEvent } from "react";
 import type { Mix } from "../../types";
+import { totalDrops } from "../../lib/drops";
 import type { PaintShelf } from "../../lib/paints";
 import { MixSwatch } from "./MixSwatch";
 import { PaintList } from "./PaintList";
@@ -21,7 +22,7 @@ interface MixCardProps {
 }
 
 export function MixCard({ mix, shelf, onShare, onEdit, onDelete, onToggleFavorite, onView, selection }: MixCardProps) {
-  const totalDrops = mix.paints.reduce((total, paint) => total + Number(paint.drops), 0);
+  const drops = totalDrops(mix.paints);
   const favoriteLabel = mix.favorite ? `Remove ${mix.name} from favourites` : `Add ${mix.name} to favourites`;
 
   // A click anywhere on the card opens its details (or, in select mode, picks it),
@@ -61,7 +62,7 @@ export function MixCard({ mix, shelf, onShare, onEdit, onDelete, onToggleFavorit
       </MixSwatch>
       <div className="mix-card-body card-body">
         <PaintList mix={mix} shelf={shelf} />
-        <CardFooter text={mix.notes || `${totalDrops} ${totalDrops === 1 ? "drop" : "drops"}`} date={mix.createdAt} />
+        <CardFooter text={mix.notes || `${drops} ${drops === 1 ? "drop" : "drops"}`} date={mix.createdAt} />
       </div>
     </article>
   );

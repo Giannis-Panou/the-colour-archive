@@ -62,7 +62,7 @@ export const near = (hex: string, rgb: [number, number, number], tolerance = 24)
   [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).every((channel, i) => Math.abs(channel - rgb[i]) <= tolerance);
 
 export const stored = (page: Page) => page.evaluate(() => ({
-  mixes: JSON.parse(localStorage.getItem("the-colour-archive-mixes") || "[]") as { id: string; name: string; image: string; color: string; createdAt: string }[],
+  mixes: JSON.parse(localStorage.getItem("the-colour-archive-mixes") || "[]") as { id: string; name: string; image: string; color: string; createdAt: string; paints: { drops: string }[] }[],
   collections: JSON.parse(localStorage.getItem("the-colour-archive-collections") || "[]") as { id: string; name: string; mixIds: string[] }[],
 }));
 

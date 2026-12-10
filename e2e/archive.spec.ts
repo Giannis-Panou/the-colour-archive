@@ -60,11 +60,10 @@ test("the mix form checks the name, paints and drop counts", async () => {
   await dialog.getByRole("button", { name: /Save mix/ }).click();
   await expect(dialog.getByText("Add at least one paint")).toBeVisible();
   await dialog.getByLabel("Paint name").fill("Blue");
-  for (const bad of ["0", "1.5"]) {
+  for (const bad of ["0", "two", ""]) {
     await dialog.getByLabel("Number of drops").fill(bad);
     await dialog.getByRole("button", { name: /Save mix/ }).click();
-    expect(await dialog.getByLabel("Number of drops").evaluate((input: HTMLInputElement) => !input.validity.valid)).toBe(true);
-    await expect(dialog).toBeVisible();
+    await expect(dialog.getByText("Each paint needs a number of drops above 0")).toBeVisible();
   }
 });
 
@@ -110,6 +109,16 @@ test("sort orders by newest, oldest, name and colour", async () => {
   await sort.selectOption({ label: "Oldest first" });
   await expect(page.locator(".mix-card h3")).toHaveText(["Stormy blue", "Autumn rust", "Bone white"]);
   await sort.selectOption({ label: "Newest first" });
+});
+
+test("drops can be decimals, typed with a dot or a comma, and the total adds up", async () => {
+  await addMix(page, { name: "Half measures", paints: [["Kraken Ink", "The Army Painter", "0,1"], ["Abaddon Black", "Citadel", "0.2"]] });
+  const mix = page.locator(".mix-card", { hasText: "Half measures" });
+  await expect(mix.locator(".paint-line strong")).toHaveText(["0.1 drops", "0.2 drops"]);
+  await expect(mix.locator(".card-footer")).toContainText("0.3 drops");
+  expect((await stored(page)).mixes.find((item) => item.name === "Half measures")?.paints.map((paint) => paint.drops)).toEqual(["0.1", "0.2"]);
+  await page.getByRole("button", { name: "Delete Half measures" }).click();
+  await finishDelete(page, "“Half measures” deleted.");
 });
 
 test("editing a mix keeps its id and date", async () => {
