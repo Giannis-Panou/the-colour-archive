@@ -79,8 +79,8 @@ async function capture(folder) {
       if (width !== 768) {
         await go("/mixes", ".mix-card");
         await page.locator(".mix-card", { hasText: "Carapace bone" }).getByRole("button", { name: "View Carapace bone" }).click();
-        await page.getByRole("dialog").waitFor(); await shot("mix-detail");
-        await page.keyboard.press("Escape");
+        await page.locator(".item-view").waitFor(); await shot("mix-page");
+        await page.goBack();
         await page.getByRole("button", { name: /New colour mix/ }).first().click();
         await page.getByRole("dialog").waitFor(); await shot("mix-form");
         await page.keyboard.press("Escape");
@@ -93,8 +93,7 @@ async function capture(folder) {
         await page.keyboard.press("Escape");
         await go("/paints?brand=Citadel", ".paint-card");
         await page.locator(".paint-card").first().click();
-        await page.getByRole("dialog").waitFor(); await shot("paint-profile");
-        await page.keyboard.press("Escape");
+        await page.locator(".item-view").waitFor(); await shot("paint-page");
         await page.keyboard.press("Control+k");
         await page.getByRole("dialog").waitFor();
         await page.keyboard.type("bone"); await shot("search");

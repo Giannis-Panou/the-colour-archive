@@ -70,9 +70,10 @@ async function go(page, url, ready) {
   await shot(page, "mixes");
 
   await page.locator(".mix-card", { hasText: "Carapace bone" }).getByRole("button", { name: "View Carapace bone" }).click();
-  await page.getByRole("dialog").waitFor();
+  await page.locator(".item-view").waitFor();
   await shot(page, "mix-details");
-  await page.keyboard.press("Escape");
+  await page.goBack();
+  await page.locator(".mix-card").first().waitFor();
 
   if (!only || only === "match-a-colour") {
     await page.getByRole("button", { name: /Match a colour/ }).click();
